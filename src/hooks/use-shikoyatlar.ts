@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
+import { hasAccessToken } from "../lib/auth-storage";
 import type { Paginated } from "../types/api";
 
 export type CreateShikoyatPayload = {
@@ -42,6 +43,7 @@ export function useCreateShikoyat() {
 export function useMyShikoyatlar() {
   return useQuery({
     queryKey: ["my-shikoyatlar"],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<Complaint>>("/shikoyatlar", {
         params: { page: 1, limit: 50 },

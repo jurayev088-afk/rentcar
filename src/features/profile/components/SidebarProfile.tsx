@@ -57,12 +57,16 @@ export default function SidebarProfile() {
     <>
       <div className="mb-5 rounded-2xl border border-[#dce8e0] bg-[linear-gradient(145deg,#0f2a1c,#165a36_55%,#00863e)] p-4 text-white shadow-[0_10px_24px_rgba(0,134,62,0.18)]">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-lg font-bold backdrop-blur-sm">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-lg font-bold text-[#00863e]">
             {initial}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold">{fullName}</p>
-            <p className="mt-0.5 text-xs text-white/75">{roleLabel}</p>
+            <p className="truncate text-[15px] font-bold leading-tight text-white">
+              {fullName}
+            </p>
+            <p className="mt-1 text-[12px] font-semibold leading-none text-white">
+              {roleLabel}
+            </p>
           </div>
         </div>
       </div>
@@ -100,14 +104,14 @@ export default function SidebarProfile() {
               className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 text-[15px] font-medium transition ${
                 active
                   ? "bg-[#eaf6ef] text-[#00863e] shadow-[inset_0_0_0_1px_rgba(0,134,62,0.12)]"
-                  : "text-[#3f4b44] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                  : "text-[#1f2d25] hover:bg-[#f3f6f4] hover:text-[#00863e]"
               }`}
             >
               <span
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${
                   active
                     ? "bg-[#00863e] text-white shadow-[0_6px_14px_rgba(0,134,62,0.25)]"
-                    : "bg-[#eef2f0] text-[#5a675f]"
+                    : "bg-[#eef2f0] text-[#2f3a34]"
                 }`}
               >
                 <Icon size={18} />
@@ -136,7 +140,7 @@ export default function SidebarProfile() {
               <Menu size={18} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#87938b]">
+              <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#5a675f]">
                 Profil menyusi
               </p>
               <p className="truncate text-sm font-bold text-[#1f2d25]">
@@ -178,7 +182,7 @@ export default function SidebarProfile() {
         >
           <div className="flex items-center justify-between border-b border-[#eef2f0] px-4 py-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#87938b]">
+              <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#5a675f]">
                 {roleLabel}
               </p>
               <p className="text-sm font-bold text-[#1f2d25]">Kabinet menyusi</p>

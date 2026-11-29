@@ -17,9 +17,16 @@ import {
   KeyRound,
 } from "lucide-react";
 import { Button, Input, Form, message } from "antd";
+import {
+  useChangePassword,
+  useUpdateProfile,
+} from "@/src/hooks/use-profile";
+import { getErrorMessage } from "@/src/lib/get-error-message";
 
 export default function Malumotlar() {
   const { user } = useUser();
+  const updateProfile = useUpdateProfile();
+  const changePassword = useChangePassword();
 
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
@@ -52,22 +59,37 @@ export default function Malumotlar() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      console.log("Profil ma'lumotlari:", values);
+      await updateProfile.mutateAsync({
+        fullName: values.fullName,
+        email: values.email,
+      });
       message.success("Ma'lumotlar saqlandi");
       setEditing(false);
-    } catch {
-      message.error("Ma'lumotlarni tekshiring");
+    } catch (error) {
+      if (error && typeof error === "object" && "errorFields" in error) {
+        message.error("Ma'lumotlarni tekshiring");
+        return;
+      }
+      message.error(getErrorMessage(error, "Ma'lumotlarni saqlab bo‘lmadi"));
     }
   };
 
   const handlePasswordChange = async () => {
     try {
-      await passwordForm.validateFields();
+      const values = await passwordForm.validateFields();
+      await changePassword.mutateAsync({
+        currentPassword: values.oldPassword,
+        newPassword: values.newPassword,
+      });
       message.success("Parol muvaffaqiyatli o'zgartirildi");
       passwordForm.resetFields();
       setChangingPassword(false);
-    } catch {
-      message.error("Ma'lumotlarni to'g'ri kiriting");
+    } catch (error) {
+      if (error && typeof error === "object" && "errorFields" in error) {
+        message.error("Ma'lumotlarni to'g'ri kiriting");
+        return;
+      }
+      message.error(getErrorMessage(error, "Parolni o‘zgartirib bo‘lmadi"));
     }
   };
 
@@ -82,7 +104,7 @@ export default function Malumotlar() {
         <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
           Shaxsiy ma&apos;lumotlar
         </h1>
-        <p className="mt-1 text-sm text-[#6d7a73]">
+        <p className="mt-1 text-sm text-[#2f3a34]">
           Profilingiz va hisob xavfsizligini boshqaring
         </p>
       </div>
@@ -100,7 +122,7 @@ export default function Malumotlar() {
               <h2 className="text-xl font-bold text-[#1f2d25]">
                 {user?.fullName || "Foydalanuvchi"}
               </h2>
-              <p className="mt-1 text-sm text-[#6d7a73]">{user?.email}</p>
+              <p className="mt-1 text-sm text-[#2f3a34]">{user?.email}</p>
             </div>
 
             <div className="sm:ml-auto sm:pb-2">
@@ -121,7 +143,7 @@ export default function Malumotlar() {
             </div>
             <div>
               <h2 className="font-bold text-[#1f2d25]">Asosiy ma&apos;lumotlar</h2>
-              <p className="mt-1 text-xs text-[#8d9892]">
+              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
                 Shaxsiy ma&apos;lumotlaringiz
               </p>
             </div>
@@ -147,6 +169,7 @@ export default function Malumotlar() {
               <Button
                 type="primary"
                 onClick={handleSave}
+                loading={updateProfile.isPending}
                 icon={<Save size={15} />}
                 className="!h-10 !rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
               >
@@ -174,13 +197,14 @@ export default function Malumotlar() {
             <Form.Item
               label="Telefon raqam"
               name="phone"
-              rules={[{ required: true, message: "Telefon raqam kiriting" }]}
+              extra="Telefon raqamni o‘zgartirish qo‘llab-quvvatlanmaydi"
             >
               <Input
                 prefix={<Phone size={16} className="text-[#8d9892]" />}
                 placeholder="+998 93 105 54 75"
                 size="large"
                 className="!rounded-xl"
+                disabled
               />
             </Form.Item>
 
@@ -223,7 +247,7 @@ export default function Malumotlar() {
             </div>
             <div>
               <h2 className="font-bold text-[#1f2d25]">Parol va xavfsizlik</h2>
-              <p className="mt-1 text-xs text-[#8d9892]">
+              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
                 Hisobingiz parolini boshqaring
               </p>
             </div>
@@ -244,11 +268,11 @@ export default function Malumotlar() {
           <div className="flex items-center justify-between rounded-2xl bg-[#f6faf7] p-4">
             <div>
               <p className="text-sm font-medium text-[#1f2d25]">Hisob paroli</p>
-              <p className="mt-1 text-xs text-[#8d9892]">
+              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
                 Parolingiz maxfiy saqlanadi
               </p>
             </div>
-            <span className="font-bold tracking-[5px] text-[#8d9892]">
+            <span className="font-bold tracking-[5px] text-[#2f3a34]">
               ••••••••
             </span>
           </div>
@@ -361,6 +385,7 @@ export default function Malumotlar() {
               <Button
                 type="primary"
                 htmlType="submit"
+                loading={changePassword.isPending}
                 icon={<Save size={16} />}
                 className="!h-10 !rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
               >
@@ -373,7 +398,7 @@ export default function Malumotlar() {
 
       <div className="flex items-start gap-3 rounded-2xl border border-[#c6e5d1] bg-[#eff8f2] p-4">
         <ShieldCheck size={20} className="shrink-0 text-[#00863e]" />
-        <p className="text-xs leading-5 text-[#2f6b49]">
+        <p className="text-xs leading-5 font-medium text-[#1f2d25]">
           Hisobingiz xavfsizligi uchun parolingizni hech kimga bermang. Yangi
           parol kamida 8 ta belgidan iborat bo&apos;lishi kerak.
         </p>

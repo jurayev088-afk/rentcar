@@ -2,11 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
+import { hasAccessToken } from "../lib/auth-storage";
 import type { ApiCar, CarsQuery, Paginated } from "../types/api";
 
 export function useMyCars(params?: CarsQuery) {
   return useQuery({
     queryKey: ["my-cars", params],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiCar>>("/mashinalar/mening", {
         params,
@@ -24,7 +26,7 @@ export function useMyCars(params?: CarsQuery) {
 export function useMyCar(id?: string) {
   return useQuery({
     queryKey: ["my-car", id],
-    enabled: Boolean(id),
+    enabled: Boolean(id) && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<ApiCar>(`/mashinalar/mening/${id}`);
       return data;

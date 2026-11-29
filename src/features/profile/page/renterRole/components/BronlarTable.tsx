@@ -37,6 +37,7 @@ type Row = {
   car: string;
   startDate: string;
   endDate: string;
+  startAtIso?: string;
   price: string;
   status: CarRenterStatus;
   rawStatus: string;
@@ -66,6 +67,7 @@ function mapBooking(item: ApiBooking): Row {
       : "Avtomobil",
     startDate: formatDate(item.startAt),
     endDate: formatDate(item.endAt),
+    startAtIso: item.startAt,
     price: formatPrice(item.totalAmount),
     status: STATUS_UI[item.status] || CarRenterStatus.Kutilmoqda,
     rawStatus: item.status,
@@ -234,14 +236,21 @@ export default function BronlarTable() {
       key: "action",
       width: 180,
       render: (_, record) => {
-        if (
-          record.rawStatus === "PENDING_COMPANY" ||
-          record.rawStatus === "CONFIRMED"
-        ) {
+        const startMs = record.startAtIso
+          ? Date.parse(record.startAtIso)
+          : NaN;
+        const canCancelConfirmed =
+          record.rawStatus === "CONFIRMED" &&
+          !Number.isNaN(startMs) &&
+          startMs > Date.now();
+        const canCancel =
+          record.rawStatus === "PENDING_COMPANY" || canCancelConfirmed;
+
+        if (canCancel) {
           return (
             <Popconfirm
               title="Bronni bekor qilmoqchimisiz?"
-              description="Bu amalni qaytarib bo‘lmaydi."
+              description="Ijara boshlanishidan oldin bekor qilishingiz mumkin."
               okText="Ha, bekor qilish"
               cancelText="Yo‘q"
               okButtonProps={{ danger: true }}

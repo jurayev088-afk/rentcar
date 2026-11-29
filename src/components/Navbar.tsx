@@ -250,7 +250,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 <span className="block truncate text-[12px] font-bold leading-tight text-[#1f2d25]">
                   {accountLabel}
                 </span>
-                <span className="block text-[10px] font-medium leading-tight text-[#7a8780]">
+                <span className="block text-[10px] font-semibold leading-tight text-[#00863e]">
                   {accountSubLabel}
                 </span>
               </span>

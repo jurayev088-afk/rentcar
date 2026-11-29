@@ -20,19 +20,35 @@ export function useMe() {
   const query = useQuery({
     queryKey: meQueryKey,
     enabled: ready && enabled,
-    queryFn: async () => {
-      const { data } = await api.get<ApiUser>("/auth/men");
-      return data;
+    queryFn: async ({ signal }) => {
+      const controller = new AbortController();
+      const onAbort = () => controller.abort();
+      signal.addEventListener("abort", onAbort);
+      const timer = window.setTimeout(() => controller.abort(), 4000);
+      try {
+        const { data } = await api.get<ApiUser>("/auth/men", {
+          signal: controller.signal,
+        });
+        return data;
+      } finally {
+        window.clearTimeout(timer);
+        signal.removeEventListener("abort", onAbort);
+      }
     },
     retry: false,
     staleTime: 60_000,
   });
 
+  const authPending = enabled && (query.isLoading || query.isFetching);
+  // Xato / timeout bo‘lsa ham loadingda qotib qolmasin
+  const isLoading =
+    !ready || (authPending && !query.isError && !query.isFetched);
+
   return {
-    user: enabled ? query.data ?? null : null,
-    isLoading: !ready || (enabled && query.isLoading),
+    user: enabled && !query.isError ? query.data ?? null : null,
+    isLoading,
     isError: query.isError,
     refetch: query.refetch,
-    isLoggedIn: Boolean(enabled && query.data),
+    isLoggedIn: Boolean(enabled && query.data && !query.isError),
   };
 }

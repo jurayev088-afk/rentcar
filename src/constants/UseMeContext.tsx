@@ -45,6 +45,7 @@ function mapUser(user: ApiUser): Account {
     email: user.email ?? undefined,
     role: mapRole(user.role),
     companyName: user.company?.name,
+    stir: user.company?.stir ?? undefined,
     avatarUrl: user.avatarUrl,
   };
 }

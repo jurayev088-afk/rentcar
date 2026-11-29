@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Ant Design unlayered CSS Tailwind utilitylardan kuchliroq — layer tartibi */
+@layer theme, base, antd, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 @custom-variant short (@media (max-height: 760px));
 
@@ -215,4 +220,692 @@ button:disabled,
 .ant-btn:disabled,
 .ant-btn.ant-btn-loading {
   cursor: not-allowed;
+}
+
+/* ── Kompakt sana/vaqt tanlash (mobil + desktop) ── */
+.rent-picker.ant-picker {
+  border-radius: 12px !important;
+}
+
+/* ── Bron page layout + scroll ── */
+.rent-bron-page {
+  width: 100%;
+}
+
+.rent-bron-shell {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.rent-bron-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.rent-bron-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 16px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rent-bron-footer {
+  flex-shrink: 0;
+  border-top: 1px solid #eef2f0;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.rent-bron-submit.ant-btn {
+  height: 48px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, #00a34c 0%, #00863e 100%) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 24px rgba(0, 134, 62, 0.28) !important;
+}
+
+.rent-bron-submit.ant-btn:hover {
+  background: linear-gradient(180deg, #009445 0%, #006f35 100%) !important;
+}
+
+/* Mobil: fixed shell + ICHKI scroll */
+@media (max-width: 1023px) {
+  .rent-bron-shell {
+    position: fixed;
+    inset: 56px 0 calc(64px + env(safe-area-inset-bottom, 0px)) 0;
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  .rent-bron-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 20px;
+  }
+
+  body.keyboard-open nav[aria-label="Mobil navigatsiya"] {
+    transform: translateY(110%);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform 0.18s ease,
+      opacity 0.18s ease;
+  }
+}
+
+/* Desktop: sahifa scroll (ichki overflow YO‘Q) */
+@media (min-width: 1024px) {
+  .rent-bron-page {
+    min-height: calc(100vh - 88px);
+    padding: 40px 16px 56px;
+    background:
+      radial-gradient(900px 380px at 50% -8%, #dff3e8 0%, transparent 55%),
+      linear-gradient(180deg, #eef3f0 0%, #f4f6f5 40%, #f4f6f5 100%);
+  }
+
+  .rent-bron-shell {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    overflow: visible;
+    border: 1px solid rgba(229, 233, 231, 0.95);
+    border-radius: 28px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 22px 60px rgba(16, 37, 26, 0.1);
+  }
+
+  .rent-bron-form {
+    flex: none;
+  }
+
+  .rent-bron-scroll {
+    flex: none;
+    overflow: visible;
+    padding: 16px 22px 8px;
+    gap: 18px;
+  }
+
+  .rent-bron-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 14px 22px 18px;
+    border-radius: 0 0 28px 28px;
+  }
+}
+
+.rent-bron-head {
+  flex-shrink: 0;
+  padding: 16px 16px 14px;
+  background:
+    linear-gradient(135deg, rgba(0, 134, 62, 0.08) 0%, transparent 42%),
+    linear-gradient(180deg, #f4faf6 0%, #ffffff 100%);
+  border-bottom: 1px solid #eef2f0;
+}
+
+@media (min-width: 1024px) {
+  .rent-bron-head {
+    padding: 22px 22px 16px;
+    border-radius: 28px 28px 0 0;
+  }
+}
+
+.rent-bron-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #00863e;
+}
+
+.rent-bron-title {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1f2d25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rent-bron-sub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5a675f;
+}
+
+.rent-bron-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #eaf6ef;
+  color: #00863e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 0 1px rgba(0, 134, 62, 0.12);
+}
+
+.rent-bron-card {
+  border: 1px solid #e6ebe8;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faf8 100%);
+  padding: 16px 14px 14px;
+  box-shadow: 0 8px 20px rgba(16, 37, 26, 0.03);
+}
+
+.rent-bron-card__title {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #1f2d25;
+}
+
+.rent-bron-form.ant-form-vertical .ant-form-item {
+  margin-bottom: 12px !important;
+}
+
+.rent-bron-form.ant-form-vertical .ant-form-item-label {
+  padding: 0 0 4px !important;
+}
+
+.rent-bron-form.ant-form-vertical .ant-form-item-label > label {
+  height: auto !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #3f4b44 !important;
+}
+
+.rent-bron-form .ant-form-item-explain {
+  font-size: 11px !important;
+  min-height: 0 !important;
+}
+
+.rent-bron-input.ant-input,
+.rent-bron-input.ant-input-affix-wrapper,
+.rent-bron-form .rent-picker.ant-picker {
+  height: 46px !important;
+  min-height: 46px !important;
+  border-radius: 14px !important;
+  border-color: #d5ddd8 !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 37, 26, 0.03) !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease !important;
+}
+
+.rent-bron-input.ant-input:hover,
+.rent-bron-input.ant-input-affix-wrapper:hover,
+.rent-bron-form .rent-picker.ant-picker:hover {
+  border-color: #b9dfc6 !important;
+}
+
+.rent-bron-input.ant-input:focus,
+.rent-bron-input.ant-input-affix-wrapper-focused,
+.rent-bron-form .rent-picker.ant-picker-focused {
+  border-color: #00863e !important;
+  box-shadow: 0 0 0 3px rgba(0, 134, 62, 0.12) !important;
+}
+
+.rent-bron-input.ant-input,
+.rent-bron-input.ant-input-affix-wrapper input {
+  font-size: 14px !important;
+  color: #1f2d25 !important;
+}
+
+.rent-bron-input.ant-input::placeholder,
+.rent-bron-input.ant-input-affix-wrapper input::placeholder {
+  color: #9aa39d !important;
+}
+
+.rent-bron-upload {
+  display: block !important;
+  width: 100% !important;
+  line-height: 1 !important;
+}
+
+.rent-bron-upload .ant-upload-list {
+  display: flex !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.rent-bron-upload .ant-upload-select,
+.rent-bron-upload .ant-upload-list-item-container,
+.rent-bron-upload .ant-upload-list-item {
+  width: 100% !important;
+  height: 88px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+}
+
+.rent-bron-upload .ant-upload.ant-upload-select {
+  border: 1.5px dashed #b9dfc6 !important;
+  background: #f6faf7 !important;
+}
+
+.rent-bron-upload__hint {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.rent-bron-form .rent-time-section {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f0;
+}
+
+.rent-bron-form .rent-time-boxes {
+  height: 44px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* Oy / yil Select header */
+.rent-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px 6px;
+  border-bottom: 1px solid #eef2f0;
+}
+
+.rent-picker-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: #f3f6f4;
+  color: #1f2d25;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rent-picker-nav:hover {
+  background: #eaf6ef;
+  color: #008b50;
+}
+
+.rent-picker-month-select {
+  width: 108px !important;
+}
+
+.rent-picker-year-select {
+  width: 88px !important;
+}
+
+.rent-nk {
+  position: relative;
+  min-width: 0;
+}
+
+.rent-nk__btn {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d7ddd9;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #1f2d25;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rent-time-boxes .rent-nk__btn {
+  border: 0;
+  border-radius: 0;
+  min-height: 36px;
+  font-size: 14px;
+  background: transparent;
+}
+
+.rent-nk-menu {
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 4px;
+  background: #fff;
+  box-shadow:
+    0 10px 28px rgba(20, 23, 24, 0.16),
+    0 0 0 1px rgba(20, 23, 24, 0.06);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+
+.rent-nk-menu__item {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 8px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #1f2d25;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rent-nk-menu__item.is-active {
+  background: #eaf6ef;
+  font-weight: 600;
+  color: #008b50;
+}
+
+/* Barcha Select popup — bottom nav (z-60) ustida, scroll ichida silliq */
+.ant-select-dropdown,
+.rent-select-dropdown.ant-select-dropdown,
+.rent-picker-select-dropdown.ant-select-dropdown,
+.rent-time-boxes-dropdown.ant-select-dropdown {
+  z-index: 3200 !important;
+  pointer-events: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ant-select-dropdown .rc-virtual-list-holder,
+.rent-select-dropdown .rc-virtual-list-holder,
+.rent-picker-select-dropdown .rc-virtual-list-holder,
+.rent-time-boxes-dropdown .rc-virtual-list-holder {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.rent-select-dropdown.ant-select-dropdown,
+.rent-picker-select-dropdown.ant-select-dropdown {
+  border-radius: 12px !important;
+  padding: 4px !important;
+  box-shadow:
+    0 10px 28px rgba(20, 23, 24, 0.16),
+    0 0 0 1px rgba(20, 23, 24, 0.06) !important;
+}
+
+@media (max-width: 640px) {
+  .ant-select-dropdown {
+    max-width: min(100vw - 24px, 420px) !important;
+  }
+
+  /* Faqat Select — DatePicker ustiga mask qo‘ymaymiz (sana tanlash buziladi) */
+  body:has(.ant-select-dropdown:not(.ant-select-dropdown-hidden))::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 3150;
+    background: transparent;
+    pointer-events: auto;
+  }
+
+}
+
+/* Sana — input fokususlanmasin / klaviatura ochilmasin */
+.rent-picker-wrap {
+  width: 100%;
+}
+
+.rent-picker.ant-picker input {
+  pointer-events: none !important;
+  caret-color: transparent !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  font-size: 16px !important;
+}
+
+.rent-picker-select-dropdown .ant-select-item {
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  padding: 8px 12px !important;
+}
+
+.rent-picker-select-dropdown .ant-select-item-option-selected {
+  background: #eaf6ef !important;
+  font-weight: 600 !important;
+  color: #008b50 !important;
+}
+
+.rent-picker-select-dropdown .ant-select-item-option-selected .ant-select-item-option-state {
+  color: #008b50 !important;
+}
+
+/* Default ant header — custom Select header bor */
+.rent-picker-popup--custom-header .rent-picker-panel-body .ant-picker-header {
+  display: none !important;
+}
+
+.rent-picker-panel-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rent-picker-popup.ant-picker-dropdown {
+  z-index: 3200 !important;
+}
+
+.rent-picker-popup .ant-picker-panel-container {
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow:
+    0 12px 40px rgba(20, 23, 24, 0.14),
+    0 0 0 1px rgba(20, 23, 24, 0.06) !important;
+}
+
+.rent-picker-popup .ant-picker-header {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid #eef2f0 !important;
+}
+
+.rent-picker-popup .ant-picker-header-view button {
+  font-weight: 600 !important;
+  font-size: 14px !important;
+}
+
+.rent-picker-popup .ant-picker-content th {
+  font-size: 11px !important;
+  color: #8d9892 !important;
+  font-weight: 500 !important;
+}
+
+.rent-picker-popup .ant-picker-cell {
+  padding: 2px 0 !important;
+}
+
+.rent-picker-popup .ant-picker-cell-inner {
+  min-width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+}
+
+.rent-picker-popup .ant-picker-cell-selected .ant-picker-cell-inner,
+.rent-picker-popup
+  .ant-picker-cell-range-start
+  .ant-picker-cell-inner,
+.rent-picker-popup .ant-picker-cell-range-end .ant-picker-cell-inner {
+  background: #008b50 !important;
+}
+
+.rent-picker-popup .ant-picker-time-panel-column > li.ant-picker-time-panel-cell
+  .ant-picker-time-panel-cell-inner {
+  font-size: 13px !important;
+  padding-inline: 8px !important;
+}
+
+.rent-picker-popup .ant-picker-footer {
+  border-top: 1px solid #eef2f0 !important;
+}
+
+.rent-picker-popup .ant-picker-now-btn,
+.rent-picker-popup .ant-picker-ok button {
+  color: #008b50 !important;
+}
+
+/* Vaqt — rentcar.uz uslubi: HH : mm qutilari */
+.rent-time-section {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid #eef2f0;
+}
+
+.rent-time-section__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8d9892;
+  margin-bottom: 6px;
+}
+
+.rent-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rent-time-field__label {
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.rent-time-boxes {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  border: 1px solid #d7ddd9;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.rent-time-boxes__part {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.rent-time-boxes__colon {
+  flex: 0 0 auto;
+  width: 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5c6b64;
+  user-select: none;
+}
+
+.rent-time-boxes-dropdown.ant-select-dropdown {
+  min-width: 72px !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.rent-time-boxes-dropdown .ant-select-item {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  /* ~70% kenglik, markazda — transform YO‘Q */
+  .rent-picker-popup.ant-picker-dropdown {
+    position: fixed !important;
+    top: 10vh !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 70% !important;
+    max-width: 320px !important;
+    max-height: min(70dvh, 420px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    transform: none !important;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rent-picker-popup .ant-picker-panel-container,
+  .rent-picker-popup .ant-picker-panel-layout,
+  .rent-picker-popup .ant-picker-panels {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .rent-picker-popup .ant-picker-panels {
+    flex-direction: column !important;
+  }
+
+  .rent-picker-popup .ant-picker-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-inline-end: none !important;
+  }
+
+  .rent-picker-popup .ant-picker-date-panel,
+  .rent-picker-popup .ant-picker-datetime-panel {
+    width: 100% !important;
+  }
+
+  .rent-picker-popup .ant-picker-body {
+    padding: 4px 6px !important;
+  }
+
+  .rent-picker-popup .ant-picker-content {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .rent-picker-popup .ant-picker-cell-inner {
+    min-width: 28px !important;
+    height: 28px !important;
+    line-height: 28px !important;
+    font-size: 12px !important;
+  }
+
+  .rent-picker-popup .ant-picker-time-panel {
+    display: none !important;
+  }
+
+  .rent-picker-popup .ant-picker-footer {
+    display: none !important;
+  }
 }

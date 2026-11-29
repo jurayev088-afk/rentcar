@@ -28,62 +28,37 @@ export default function WishlistCard() {
     return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   };
 
-  const getTransmission = (value?: Car["transmission"]) => {
-    if (!value) return "Avtomat";
-
-    const values: Record<string, string> = {
-      automatic: "Avtomat",
-      manual: "Mexanika",
-    };
-
-    return values[value.toLowerCase()] ?? value;
-  };
-
-    const getFuel = (fuel?: Car["fuel"]) => {
-    if (!fuel) return "Benzin";
-
-    const values: Record<string, string> = {
-      propane: "Propan",
-      methane: "Metan",
-      petrol: "Benzin",
-      gasoline: "Benzin",
-      diesel: "Dizel",
-      electric: "Elektro",
-      hybrid: "Gibrid",
-    };
-
-    return values[fuel.toLowerCase()] ?? fuel;
-  };
-
   return (
     <div className="min-h-screen py-10 bg-[#f7f8fa]">
       <div className="max-w-[1250px] mx-auto px-5">
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-9">
           <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400 mb-3">
+            <div className="mb-3 flex items-center gap-2 text-sm text-[#2f3a34]">
               <span>Bosh sahifa</span>
               <span>/</span>
-              <span className="text-[#0B1F33]">Sevimlilar</span>
+              <span className="font-semibold text-[#1f2d25]">Sevimlilar</span>
             </div>
 
-            <h1 className="text-3xl font-bold text-[#0B1F33]">Sevimlilar ❤️</h1>
+            <h1 className="text-3xl font-bold text-[#1f2d25]">Sevimlilar</h1>
 
-            <p className="text-gray-500 mt-2">
+            <p className="mt-2 text-[#2f3a34]">
               Siz yoqtirgan avtomobillar bir joyda
             </p>
           </div>
 
-          <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border border-gray-100">
-            <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
-              <Heart size={21} className="text-red-500 fill-red-500" />
+          <div className="flex items-center gap-3 rounded-2xl border border-[#e5e9e7] bg-white px-5 py-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
+              <Heart size={21} className="fill-red-500 text-red-500" />
             </div>
 
             <div>
-              <p className="text-xl font-bold text-[#0B1F33]">
-                {wishlist?.length} ta
+              <p className="text-xl font-bold text-[#1f2d25]">
+                {wishlist?.length ?? 0} ta
               </p>
-              <p className="text-xs text-gray-400">Sevimli mashinalar</p>
+              <p className="text-xs font-medium text-[#2f3a34]">
+                Sevimli mashinalar
+              </p>
             </div>
           </div>
         </div>
@@ -284,20 +259,21 @@ export default function WishlistCard() {
               <Heart size={35} className="text-red-400" />
             </div>
 
-            <h2 className="text-xl font-bold text-[#0B1F33]">
-              Hozircha sevimlilar yo'q
+            <h2 className="text-xl font-bold text-[#1f2d25]">
+              Hozircha sevimlilar yo&apos;q
             </h2>
 
-            <p className="text-gray-400 text-sm mt-2 max-w-sm mx-auto">
-              O'zingizga yoqqan avtomobillarni yurakcha orqali sevimlilarga
-              qo'shing.
+            <p className="mx-auto mt-2 max-w-sm text-sm text-[#2f3a34]">
+              O&apos;zingizga yoqqan avtomobillarni yurakcha orqali sevimlilarga
+              qo&apos;shing.
             </p>
 
             <button
+              type="button"
               onClick={() => router.push("/cars")}
-              className="mt-7 bg-[#0B1F33] text-white px-7 py-3 rounded-xl hover:bg-[#193b5c] transition"
+              className="mt-7 rounded-xl bg-[#00863e] px-7 py-3 text-white transition hover:bg-[#006f35]"
             >
-              Mashinalarni ko'rish
+              Mashinalarni ko&apos;rish
             </button>
           </div>
         )}

@@ -2,11 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import api from "../services/api";
+import { hasAccessToken } from "../lib/auth-storage";
 import type { Company } from "../types/api";
 
 export function useMyCompany() {
   return useQuery({
     queryKey: ["my-company"],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<
         Company & {

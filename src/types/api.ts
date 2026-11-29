@@ -19,6 +19,7 @@ export type ApiUser = {
     phone?: string | null;
     email?: string | null;
     address?: string | null;
+    stir?: string | null;
     ratingAvg?: number;
     ratingCount?: number;
   } | null;

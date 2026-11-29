@@ -107,7 +107,7 @@ export default function ProfileRenter() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#1f2d25] sm:text-3xl">
             Xush kelibsiz, {firstName}!
           </h1>
-          <p className="mt-2 text-sm text-[#6d7a73]">
+          <p className="mt-2 text-sm text-[#1f2d25]">
             Ijaralaringiz va bronlaringiz — real ma’lumotlar.
           </p>
         </div>
@@ -131,7 +131,7 @@ export default function ProfileRenter() {
       </div>
 
       {loading && (
-        <p className="text-sm text-[#6d7a73]">Dashboard yuklanmoqda...</p>
+        <p className="text-sm text-[#1f2d25]">Dashboard yuklanmoqda...</p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -148,15 +148,17 @@ export default function ProfileRenter() {
                 >
                   <Icon size={22} />
                 </div>
-                <ArrowUpRight size={18} className="text-[#9aa59e]" />
+                <ArrowUpRight size={18} className="text-[#2f3a34]" />
               </div>
-              <h2 className="mt-5 text-sm font-medium text-[#6d7a73]">
+              <h2 className="mt-5 text-sm font-semibold text-[#1f2d25]">
                 {item.title}
               </h2>
               <p className="mt-1 text-2xl font-bold text-[#1f2d25]">
                 {item.value}
               </p>
-              <p className="mt-2 text-xs text-[#8d9892]">{item.description}</p>
+              <p className="mt-2 text-xs font-medium text-[#2f3a34]">
+                {item.description}
+              </p>
             </div>
           );
         })}
@@ -168,15 +170,17 @@ export default function ProfileRenter() {
             <>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm text-white/70">Hozirgi faol ijara</p>
-                  <h2 className="mt-1 text-xl font-bold">
+                  <p className="text-sm font-medium text-white">
+                    Hozirgi faol ijara
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold text-white">
                     {activeBooking.car
                       ? `${activeBooking.car.brand} ${activeBooking.car.model}`
                       : "Avtomobil"}
                   </h2>
                 </div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 text-xs font-semibold text-[#b7f0c8]">
-                  <span className="h-2 w-2 rounded-full bg-[#7dff9d]" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white px-3.5 py-2 text-xs font-extrabold text-[#006f35] shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-[#00863e]" />
                   {bookingStatusLabel(activeBooking.status)}
                 </span>
               </div>
@@ -191,12 +195,12 @@ export default function ProfileRenter() {
 
               <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-bold text-white">
                     {activeBooking.car
                       ? `${activeBooking.car.brand} ${activeBooking.car.model}`
                       : "Avtomobil"}
                   </h3>
-                  <p className="mt-1 text-sm text-white/70">
+                  <p className="mt-1 text-sm font-medium text-white">
                     {activeBooking.code || activeBooking.id.slice(0, 8)}
                     {activeBooking.company?.name
                       ? ` · ${activeBooking.company.name}`
@@ -204,24 +208,30 @@ export default function ProfileRenter() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xl font-bold">
+                  <p className="text-xl font-bold text-white">
                     {formatMoney(activeBooking.totalAmount)}
                   </p>
-                  <p className="text-xs text-white/70">Jami summa</p>
+                  <p className="text-xs font-medium text-white">
+                    Jami summa
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+              <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-white/15 p-4 backdrop-blur-sm">
                 <div>
-                  <p className="text-xs text-white/70">Olish sanasi</p>
-                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                  <p className="text-xs font-medium text-white">
+                    Olish sanasi
+                  </p>
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-white">
                     <CalendarDays size={16} />
                     {formatDateShort(activeBooking.startAt)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/70">Qaytarish sanasi</p>
-                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                  <p className="text-xs font-medium text-white">
+                    Qaytarish sanasi
+                  </p>
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-white">
                     <CalendarDays size={16} />
                     {formatDateShort(activeBooking.endAt)}
                   </p>
@@ -230,9 +240,13 @@ export default function ProfileRenter() {
             </>
           ) : (
             <div className="flex min-h-[280px] flex-col items-start justify-center">
-              <p className="text-sm text-white/70">Hozirgi faol ijara</p>
-              <h2 className="mt-2 text-2xl font-bold">Hali faol bron yo‘q</h2>
-              <p className="mt-2 max-w-md text-sm text-white/75">
+              <p className="text-sm font-medium text-white">
+                Hozirgi faol ijara
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-white">
+                Hali faol bron yo‘q
+              </h2>
+              <p className="mt-2 max-w-md text-sm font-medium text-white">
                 Mashina bron qilib, kompaniya tasdiqlagach bu yerda ko‘rinadi.
               </p>
               <Link
@@ -247,8 +261,8 @@ export default function ProfileRenter() {
 
         <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] sm:p-6">
           <h2 className="text-lg font-bold text-[#1f2d25]">Tezkor amallar</h2>
-          <p className="mt-1 text-sm text-[#8d9892]">
-            Kerakli bo&apos;limga tez o&apos;ting
+          <p className="mt-1 text-sm text-[#1f2d25]">
+            Kerakli bo‘limga tez o‘ting
           </p>
 
           <div className="mt-6 space-y-3">
@@ -287,9 +301,11 @@ export default function ProfileRenter() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-[#1f2d25]">{title}</p>
-                  <p className="mt-1 text-xs text-[#8d9892]">{desc}</p>
+                  <p className="mt-1 text-xs font-medium text-[#2f3a34]">
+                    {desc}
+                  </p>
                 </div>
-                <ChevronRight size={18} className="text-[#9aa59e]" />
+                <ChevronRight size={18} className="text-[#2f3a34]" />
               </Link>
             ))}
           </div>
@@ -301,8 +317,8 @@ export default function ProfileRenter() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-[#1f2d25]">Oxirgi bronlar</h2>
-              <p className="mt-1 text-sm text-[#8d9892]">
-                Sizning so&apos;nggi bronlaringiz
+              <p className="mt-1 text-sm text-[#1f2d25]">
+                Sizning so‘nggi bronlaringiz
               </p>
             </div>
             <Link
@@ -315,7 +331,7 @@ export default function ProfileRenter() {
 
           <div className="mt-6 space-y-3">
             {recentBookings.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[#d7e8dd] px-4 py-8 text-center text-sm text-[#8d9892]">
+              <p className="rounded-2xl border border-dashed border-[#d7e8dd] px-4 py-8 text-center text-sm text-[#2f3a34]">
                 Hozircha bronlar yo‘q
               </p>
             ) : (
@@ -334,7 +350,7 @@ export default function ProfileRenter() {
                     className="h-20 w-full rounded-xl object-cover sm:w-28"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-[#8d9892]">
+                    <p className="text-xs text-[#2f3a34]">
                       {booking.code || booking.id.slice(0, 8)}
                     </p>
                     <h3 className="mt-1 font-semibold text-[#1f2d25]">
@@ -342,7 +358,7 @@ export default function ProfileRenter() {
                         ? `${booking.car.brand} ${booking.car.model}`
                         : "Avtomobil"}
                     </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-[#8d9892]">
+                    <p className="mt-1 flex items-center gap-1 text-xs text-[#2f3a34]">
                       <CalendarDays size={13} />
                       {formatDateRange(booking.startAt, booking.endAt)}
                     </p>
@@ -355,7 +371,7 @@ export default function ProfileRenter() {
                           ? "bg-[#eaf6ef] text-[#00863e]"
                           : booking.status === "PENDING_COMPANY"
                             ? "bg-[#fff4e5] text-[#c47a10]"
-                            : "bg-[#eef2f0] text-[#5a675f]"
+                            : "bg-[#eef2f0] text-[#2f3a34]"
                       }`}
                     >
                       {bookingStatusLabel(booking.status)}
@@ -374,7 +390,7 @@ export default function ProfileRenter() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#1f2d25]">Xarajatlar</h2>
-              <p className="mt-1 text-sm text-[#8d9892]">Oylik statistika</p>
+              <p className="mt-1 text-sm text-[#2f3a34]">Oylik statistika</p>
             </div>
             <div className="rounded-xl bg-[#eaf6ef] p-2 text-[#00863e]">
               <TrendingUp size={20} />
@@ -382,7 +398,7 @@ export default function ProfileRenter() {
           </div>
 
           <div className="mt-7">
-            <p className="text-sm text-[#8d9892]">Joriy oy xarajatlari</p>
+            <p className="text-sm text-[#2f3a34]">Joriy oy xarajatlari</p>
             <h3 className="mt-1 text-2xl font-bold text-[#1f2d25]">
               {formatMoney(currentMonthSpend)}
             </h3>
@@ -404,14 +420,14 @@ export default function ProfileRenter() {
                     style={{ height: `${item.amountPct}%` }}
                   />
                 </div>
-                <span className="text-[11px] text-[#8d9892]">{item.month}</span>
+                <span className="text-[11px] text-[#2f3a34]">{item.month}</span>
               </div>
             ))}
           </div>
 
           <div className="mt-5 flex items-center gap-2 rounded-2xl bg-[#eaf6ef] p-3">
             <TrendingUp size={17} className="text-[#00863e]" />
-            <p className="text-xs text-[#2f6b49]">
+            <p className="text-xs font-medium text-[#1f2d25]">
               Xarajatlar bronlaringiz asosida hisoblanadi.
             </p>
           </div>
@@ -426,7 +442,7 @@ export default function ProfileRenter() {
           <h3 className="font-semibold text-[#1f2d25]">
             Avtomobil ijaraga olishga tayyormisiz?
           </h3>
-          <p className="mt-1 text-sm text-[#668071]">
+          <p className="mt-1 text-sm font-medium text-[#1f2d25]">
             O&apos;zingizga mos avtomobilni toping va bron qiling.
           </p>
         </div>

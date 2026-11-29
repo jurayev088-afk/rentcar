@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
+import { hasAccessToken } from "../lib/auth-storage";
 import type { Paginated } from "../types/api";
 
 export type CreateMurojaatPayload = {
@@ -39,6 +40,7 @@ export function useCreateMurojaat() {
 export function useMyMurojaatlar() {
   return useQuery({
     queryKey: ["my-murojaatlar"],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<SupportTicket>>("/murojaatlar", {
         params: { page: 1, limit: 50 },

@@ -112,6 +112,10 @@ export default function HeaderSearch() {
                   value: region.id,
                 }))}
                 className={selectClass}
+                listHeight={240}
+                getPopupContainer={() => document.body}
+                classNames={{ popup: { root: "rent-select-dropdown" } }}
+                placement="bottomLeft"
               />
             </Form.Item>
           </div>
@@ -131,6 +135,10 @@ export default function HeaderSearch() {
                 optionFilterProp="label"
                 options={brandOptions}
                 className={selectClass}
+                listHeight={240}
+                getPopupContainer={() => document.body}
+                classNames={{ popup: { root: "rent-select-dropdown" } }}
+                placement="bottomLeft"
                 onChange={(value: string) => {
                   setSelectedBrand(value);
                   form.setFieldValue("model", undefined);
@@ -160,6 +168,10 @@ export default function HeaderSearch() {
                 optionFilterProp="label"
                 options={modelOptions}
                 className={selectClass}
+                listHeight={240}
+                getPopupContainer={() => document.body}
+                classNames={{ popup: { root: "rent-select-dropdown" } }}
+                placement="bottomLeft"
               />
             </Form.Item>
           </div>

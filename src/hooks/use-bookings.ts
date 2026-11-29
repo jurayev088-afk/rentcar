@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
+import { hasAccessToken } from "../lib/auth-storage";
 import type { Paginated } from "../types/api";
 
 export type ApiBooking = {
@@ -36,6 +37,7 @@ export type ApiBooking = {
 export function useMyBookings() {
   return useQuery({
     queryKey: ["my-bookings"],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>("/bronlar/mening", {
         params: { page: 1, limit: 50 },
@@ -52,6 +54,7 @@ export function useMyBookings() {
 export function useCompanyBookings() {
   return useQuery({
     queryKey: ["company-bookings"],
+    enabled: hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>(
         "/bronlar/kompaniya",
