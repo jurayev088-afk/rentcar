@@ -83,9 +83,9 @@ export default function HomeBrands({ data }: { data: HomeData }) {
 
       {brandCards.length > 0 && (
         <>
-          {/* Mobile: 2 tadan — bir swipe = bitta sahifa */}
+          {/* Mobile: 2 tadan snap */}
           <div className="sm:hidden">
-            <MobileSnapRow showDots>
+            <MobileSnapRow>
               {pages.map((pair, pageIndex) => (
                 <SnapPage key={`brands-${pageIndex}`}>
                   {pair.map((item) => (

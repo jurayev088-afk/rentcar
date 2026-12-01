@@ -178,9 +178,9 @@ export default function TopCompanies({ data }: { data: HomeData }) {
           </p>
         ) : (
           <>
-            {/* Mobile: 2 tadan — bir swipe = bitta sahifa */}
+            {/* Mobile: 2 tadan snap-scroll */}
             <div className="sm:hidden">
-              <MobileSnapRow showDots>
+              <MobileSnapRow>
                 {pages.map((pair, pageIndex) => (
                   <SnapPage key={`page-${pageIndex}`}>
                     {pair.map((company, i) => (
