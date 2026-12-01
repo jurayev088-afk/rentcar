@@ -468,8 +468,25 @@ button:disabled,
 
 .rent-bron-input.ant-input,
 .rent-bron-input.ant-input-affix-wrapper input {
-  font-size: 14px !important;
+  font-size: 16px !important;
   color: #1f2d25 !important;
+}
+
+/* iOS zoom: input < 16px bo‘lsa ekran yaqinlashadi */
+@media (max-width: 1023px) {
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-input-affix-wrapper input,
+  .ant-input-password input,
+  .ant-select-selector,
+  .ant-picker-input > input,
+  .rent-auth-form .ant-input,
+  .rent-auth-form .ant-input-affix-wrapper input {
+    font-size: 16px !important;
+  }
 }
 
 .rent-bron-input.ant-input::placeholder,

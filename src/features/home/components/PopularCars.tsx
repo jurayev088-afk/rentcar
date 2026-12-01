@@ -19,6 +19,7 @@ export default function PopularCars({ data }: { data: HomeData }) {
     () => (data.topCars ?? []).slice(0, 10).map(mapApiCarToUi),
     [data.topCars],
   );
+  const cars2 = cars.filter((item) => item.status == "MAVJUD");
 
   return (
     <section
@@ -36,14 +37,14 @@ export default function PopularCars({ data }: { data: HomeData }) {
         </Link>
       </div>
 
-      {cars.length === 0 ? (
+      {cars2.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-[#f6faf7] px-4 py-6 text-sm text-[#6d7a73]">
           Hozircha mashinalar yo‘q.
         </p>
       ) : (
         <UseWishlistContext>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {cars.map((car) => (
+            {cars2.map((car) => (
               <CarCard key={car.id} car={car} />
             ))}
           </div>

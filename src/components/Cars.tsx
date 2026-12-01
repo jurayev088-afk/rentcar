@@ -515,6 +515,11 @@ export default function Cars({
     );
   }
 
+  const asd = cars.filter(item => item?.status == "MAVJUD")
+
+  console.log(asd);
+  
+
   return (
     <section className="mt-3 w-full min-w-0 overflow-x-hidden sm:mt-4">
       {availableCars.length > 0 ? (

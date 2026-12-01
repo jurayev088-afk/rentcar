@@ -61,6 +61,9 @@ function NoKeyboardMenu({
   useEffect(() => {
     if (!open) return;
 
+    // Ochilish animatsiyasi / joylashuv paytida scroll yopib yubormasin
+    let ignoreScrollUntil = Date.now() + 450;
+
     const place = () => {
       const btn = btnRef.current;
       if (!btn) return;
@@ -93,13 +96,21 @@ function NoKeyboardMenu({
 
     place();
 
-    // Tanlangan soatni ko‘rinadigan joyga surish
+    // scrollIntoView(fixed) sahifani siljitib menyuni yopardi — faqat menu.scrollTop
     window.requestAnimationFrame(() => {
-      document
-        .querySelector<HTMLElement>(
-          `[data-nk-menu="${listId}"] .rent-nk-menu__item.is-active`,
-        )
-        ?.scrollIntoView({ block: "nearest" });
+      const menu = document.querySelector<HTMLElement>(
+        `[data-nk-menu="${listId}"]`,
+      );
+      const active = menu?.querySelector<HTMLElement>(
+        ".rent-nk-menu__item.is-active",
+      );
+      if (menu && active) {
+        menu.scrollTop = Math.max(
+          0,
+          active.offsetTop - menu.clientHeight / 2 + active.clientHeight / 2,
+        );
+      }
+      ignoreScrollUntil = Date.now() + 200;
     });
 
     const isInsideMenu = (t: EventTarget | null) =>
@@ -112,21 +123,22 @@ function NoKeyboardMenu({
       setOpen(false);
     };
 
-    // Faqat tashqi scroll — menyu ichidagi scroll yopmasin
     const onScroll = (e: Event) => {
+      if (Date.now() < ignoreScrollUntil) return;
       if (isInsideMenu(e.target)) return;
       setOpen(false);
     };
 
     window.addEventListener("resize", place);
+    // click/touchend — ochish clicki bilan race bo‘lmasin
     document.addEventListener("mousedown", onDoc);
-    document.addEventListener("touchstart", onDoc, { passive: true });
+    document.addEventListener("touchend", onDoc, { passive: true });
     window.addEventListener("scroll", onScroll, true);
 
     return () => {
       window.removeEventListener("resize", place);
       document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("touchstart", onDoc);
+      document.removeEventListener("touchend", onDoc);
       window.removeEventListener("scroll", onScroll, true);
     };
   }, [open, align, listId]);
@@ -174,7 +186,14 @@ function NoKeyboardMenu({
         aria-haspopup="listbox"
         aria-expanded={open}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => setOpen((v) => !v)}
+        onPointerDown={(e) => {
+          // Birinchi bosishda ochilib darhol yopilishini oldini olish
+          if (e.pointerType === "touch") e.stopPropagation();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
       >
         {selected?.label ?? "—"}
       </button>

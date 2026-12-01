@@ -14,7 +14,10 @@ export default function HomeCarousel({
 
   return (
     <div className="relative">
-      <div className="flex gap-3 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
+      <div
+        className="flex gap-3 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
+        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+      >
         {children}
       </div>
     </div>

@@ -1227,8 +1227,17 @@ export default function AddCar() {
             size="large"
             block
             loading={saving}
-            // Klaviatura ochiq bo‘lsa click yo‘qolmasin
             onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => {
+              if (e.pointerType === "touch" || e.pointerType === "pen") {
+                e.preventDefault();
+              }
+            }}
+            onTouchEnd={(e) => {
+              if (saving) return;
+              e.preventDefault();
+              onSubmit();
+            }}
             onClick={onSubmit}
             className="!h-12 !rounded-full !border-0 !bg-[#00863e] !text-[15px] !font-bold hover:!bg-[#006f35]"
           >

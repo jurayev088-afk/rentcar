@@ -20,10 +20,12 @@ export const metadata: Metadata = {
   description: "O‘zbekiston bo‘ylab avtomobil ijarasi",
 };
 
-/** Mobil klaviatura ochilganda layout qisqarsin */
+/** Mobil: klaviatura layoutni qisqartiradi; input zoom yo‘q (16px + scale) */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
 };

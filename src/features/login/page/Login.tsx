@@ -21,6 +21,7 @@ import {
   uzPhoneDigits,
 } from "@/src/lib/input-masks";
 import type { AuthRole } from "@/src/features/login/authDestination";
+import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 
 type Credentials = { phone: string; password: string };
 type Registration = {
@@ -79,6 +80,7 @@ export default function Login({
   const { user, loading } = useUser();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
+  const [form] = Form.useForm();
   const [role, setRole] = useState<AuthRole>(initialRole);
   const [isRegister, setIsRegister] = useState(initialRegister);
   const text = copy[role];
@@ -228,11 +230,12 @@ export default function Login({
 
             <Form
               key={`${role}-${isRegister ? "reg" : "login"}`}
+              form={form}
               layout="vertical"
               requiredMark={false}
               validateTrigger={["onBlur", "onSubmit"]}
               onFinish={isRegister ? signUp : signIn}
-              className="mt-5"
+              className="mt-5 rent-auth-form"
             >
               {isRegister && role === "COMPANY" && (
                 <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
@@ -333,6 +336,10 @@ export default function Login({
                 block
                 size="large"
                 className="!mt-1 !h-12 !cursor-pointer !rounded-xl !border-0 !bg-[#00863e] !font-bold hover:!bg-[#006f35]"
+                {...touchSubmitButtonProps({
+                  disabled: busy,
+                  onSubmit: () => form.submit(),
+                })}
               >
                 {busy
                   ? isRegister

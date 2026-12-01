@@ -11,7 +11,7 @@ function isInsideSelectPopup(target: EventTarget | null) {
   if (!(target instanceof Element)) return false;
   return Boolean(
     target.closest(
-      ".ant-select-dropdown, .rc-virtual-list, .rent-select-dropdown, .rent-picker-select-dropdown, .rent-time-boxes-dropdown",
+      ".ant-select-dropdown, .rc-virtual-list, .rent-select-dropdown, .rent-picker-select-dropdown, .rent-time-boxes-dropdown, .rent-nk-menu, [data-nk-menu]",
     ),
   );
 }

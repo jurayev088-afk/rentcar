@@ -24,6 +24,7 @@ import {
 } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import { useCreateBooking } from "@/src/hooks/use-bookings";
+import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 import { useCar } from "@/src/hooks/use-cars";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
@@ -600,6 +601,16 @@ export default function BookingCar() {
               disabled={isLoading}
               onClick={submitted ? goToBronlarim : undefined}
               className="rent-bron-submit"
+              {...touchSubmitButtonProps({
+                disabled: isLoading,
+                onSubmit: () => {
+                  if (submitted) {
+                    goToBronlarim();
+                    return;
+                  }
+                  form.submit();
+                },
+              })}
             >
               {submitted ? "Mening bronlarim" : "Bron yuborish"}
             </Button>
