@@ -65,25 +65,25 @@ export default function Footer({ home = false }: { home?: boolean }) {
             <h4 className="mb-1.5 text-[12px] font-bold text-white sm:text-[13px]">
               Aloqa
             </h4>
-            <div className="space-y-1.5 text-[11px] sm:text-xs">
+            <div className="space-y-1.5 text-[11px] text-[#dfe2e3] sm:text-xs">
               <a
                 href="mailto:jurayev088@icloud.com"
-                className="flex items-start gap-1.5 transition hover:text-[#67df85] sm:items-center"
+                className="flex items-start gap-1.5 text-[#dfe2e3] transition hover:text-[#67df85] sm:items-center"
               >
-                <Mail className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b8bec1]" aria-hidden />
                 <span className="break-all leading-snug">
                   jurayev088@icloud.com
                 </span>
               </a>
               <a
                 href="tel:+998931055475"
-                className="flex items-center gap-1.5 transition hover:text-[#67df85]"
+                className="flex items-center gap-1.5 text-[#dfe2e3] transition hover:text-[#67df85]"
               >
-                <Phone className="h-3 w-3 shrink-0" aria-hidden />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[#b8bec1]" aria-hidden />
                 +998 93 105 54 75
               </a>
               <p className="flex items-center gap-1.5 text-[#b8bec1]">
-                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 Toshkent
               </p>
             </div>

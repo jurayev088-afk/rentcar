@@ -112,9 +112,9 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
         </Link>
       </div>
 
-      {/* Mobile: 1 tadan snap */}
+      {/* Mobile: 1 tadan snap + nuqtalar (yonida yana bor) */}
       <div className="sm:hidden">
-        <MobileSnapRow perPage={1} gapClassName="gap-0">
+        <MobileSnapRow perPage={1} gapClassName="gap-0" showDots>
           {categories.map((category, index) => (
             <SnapSlide key={category.id} perPage={1} className="px-0.5">
               <CategoryCard category={category} index={index} />

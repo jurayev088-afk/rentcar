@@ -23,10 +23,12 @@ import { useFavorites } from "@/src/hooks/use-favorites";
 import { carPrimaryImage } from "@/src/lib/media";
 import {
   bookingStatusLabel,
+  EARNING_BOOKING_STATUSES,
   formatDateRange,
   formatDateShort,
   formatMoney,
   monthBucketsFromBookings,
+  toMoneyNumber,
 } from "@/src/lib/format";
 
 export default function ProfileRenter() {
@@ -39,17 +41,20 @@ export default function ProfileRenter() {
   const favoritesCount = favoritesQuery.data?.length ?? 0;
 
   const stats = useMemo(() => {
-    const active = bookings.filter((b) =>
-      ["CONFIRMED", "ACTIVE"].includes(b.status),
+    const now = Date.now();
+    const active = bookings.filter(
+      (b) =>
+        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
+        new Date(b.endAt).getTime() >= now,
     ).length;
     const pending = bookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
     const spent = bookings
       .filter((b) =>
-        ["CONFIRMED", "ACTIVE", "COMPLETED"].includes(b.status),
+        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
       )
-      .reduce((sum, b) => sum + Number(b.totalAmount ?? 0), 0);
+      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
 
     return [
       {
@@ -76,24 +81,33 @@ export default function ProfileRenter() {
       {
         title: "Jami xarajat",
         value: formatMoney(spent),
-        description: "So‘m hisobida",
+        description: "Faqat tasdiqlangan",
         icon: Wallet,
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
     ];
   }, [bookings]);
 
-  const activeBooking =
-    bookings.find((b) => b.status === "ACTIVE") ||
-    bookings.find((b) => b.status === "CONFIRMED") ||
-    null;
+  const activeBooking = useMemo(() => {
+    const now = Date.now();
+    const stillOpen = (endAt?: string) =>
+      endAt ? new Date(endAt).getTime() >= now : false;
+    return (
+      bookings.find(
+        (b) => b.status === "ACTIVE" && stillOpen(b.endAt),
+      ) ||
+      bookings.find(
+        (b) => b.status === "CONFIRMED" && stillOpen(b.endAt),
+      ) ||
+      null
+    );
+  }, [bookings]);
 
   const recentBookings = bookings.slice(0, 5);
-  const expenses = useMemo(() => {
-    const all = monthBucketsFromBookings(bookings);
-    const month = new Date().getMonth();
-    return all.slice(Math.max(0, month - 5), month + 1);
-  }, [bookings]);
+  const expenses = useMemo(
+    () => monthBucketsFromBookings(bookings, { months: 6 }),
+    [bookings],
+  );
   const currentMonthSpend = expenses[expenses.length - 1]?.raw ?? 0;
   const loading = bookingsQuery.isLoading;
 
@@ -134,29 +148,29 @@ export default function ProfileRenter() {
         <p className="text-sm text-[#1f2d25]">Dashboard yuklanmoqda...</p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.title}
-              className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)]"
+              className="rounded-2xl border border-[#e5e9e7] bg-white p-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] sm:rounded-3xl sm:p-5"
             >
               <div className="flex items-center justify-between">
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.tone}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${item.tone}`}
                 >
-                  <Icon size={22} />
+                  <Icon size={20} />
                 </div>
-                <ArrowUpRight size={18} className="text-[#2f3a34]" />
+                <ArrowUpRight size={16} className="text-[#2f3a34]" />
               </div>
-              <h2 className="mt-5 text-sm font-semibold text-[#1f2d25]">
+              <h2 className="mt-3 text-xs font-semibold text-[#1f2d25] sm:mt-5 sm:text-sm">
                 {item.title}
               </h2>
-              <p className="mt-1 text-2xl font-bold text-[#1f2d25]">
+              <p className="mt-1 text-lg font-bold leading-tight text-[#1f2d25] sm:text-2xl">
                 {item.value}
               </p>
-              <p className="mt-2 text-xs font-medium text-[#2f3a34]">
+              <p className="mt-1.5 text-[11px] font-medium text-[#2f3a34] sm:mt-2 sm:text-xs">
                 {item.description}
               </p>
             </div>
@@ -404,31 +418,49 @@ export default function ProfileRenter() {
             </h3>
           </div>
 
-          <div className="mt-8 flex h-40 items-end justify-between gap-2">
-            {expenses.map((item) => (
-              <div
-                key={item.month}
-                className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-              >
-                <div className="flex h-full w-full items-end overflow-hidden rounded-t-md bg-[#eef2f0]">
-                  <div
-                    className={`w-full rounded-t-md ${
-                      item === expenses[expenses.length - 1]
-                        ? "bg-[#00863e]"
-                        : "bg-[#b7d9c4]"
-                    }`}
-                    style={{ height: `${item.amountPct}%` }}
-                  />
+          <div className="mt-8 flex h-44 items-end justify-between gap-2">
+            {expenses.map((item, index) => {
+              const isCurrent = index === expenses.length - 1;
+              return (
+                <div
+                  key={`${item.month}-${index}`}
+                  className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                  title={
+                    item.raw > 0
+                      ? formatMoney(item.raw)
+                      : "Xarajat yo‘q"
+                  }
+                >
+                  {item.raw > 0 ? (
+                    <span className="max-w-full truncate text-[9px] font-semibold text-[#1f2d25] sm:text-[10px]">
+                      {item.income >= 0.01
+                        ? `${item.income}`
+                        : formatMoney(item.raw).replace(/\s*so[ʻ']m$/i, "")}
+                    </span>
+                  ) : (
+                    <span className="text-[9px] text-transparent">0</span>
+                  )}
+                  <div className="flex h-full w-full items-end overflow-hidden rounded-t-md bg-[#eef2f0]">
+                    <div
+                      className={`w-full rounded-t-md transition-all ${
+                        isCurrent ? "bg-[#00863e]" : "bg-[#7fbf95]"
+                      }`}
+                      style={{
+                        height: item.amountPct > 0 ? `${item.amountPct}%` : "0%",
+                        minHeight: item.amountPct > 0 ? 4 : 0,
+                      }}
+                    />
+                  </div>
+                  <span className="text-[11px] text-[#2f3a34]">{item.month}</span>
                 </div>
-                <span className="text-[11px] text-[#2f3a34]">{item.month}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-5 flex items-center gap-2 rounded-2xl bg-[#eaf6ef] p-3">
             <TrendingUp size={17} className="text-[#00863e]" />
             <p className="text-xs font-medium text-[#1f2d25]">
-              Xarajatlar bronlaringiz asosida hisoblanadi.
+              Faqat tasdiqlangan bronlar oylik xarajatga qo‘shiladi.
             </p>
           </div>
         </div>

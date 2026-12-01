@@ -21,6 +21,7 @@ import { useMyCompany } from "@/src/hooks/use-my-company";
 import { carPrimaryImage } from "@/src/lib/media";
 import {
   bookingStatusLabel,
+  EARNING_BOOKING_STATUSES,
   formatDateShort,
   formatMoney,
   monthBucketsFromBookings,
@@ -47,25 +48,29 @@ export default function ProfileOwner() {
   const company = companyQuery.data;
 
   const stats = useMemo(() => {
-    const active = bookings.filter((b) =>
-      ["CONFIRMED", "ACTIVE"].includes(b.status),
+    const approvedCars = cars.filter((c) => c.status === "APPROVED").length;
+    const now = Date.now();
+    const active = bookings.filter(
+      (b) =>
+        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
+        new Date(b.endAt).getTime() >= now,
     ).length;
     const pending = bookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
     const income = bookings
       .filter((b) =>
-        ["CONFIRMED", "ACTIVE", "COMPLETED"].includes(b.status),
+        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
       )
-      .reduce((sum, b) => sum + Number(b.totalAmount ?? 0), 0);
+      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
 
     return [
       {
         title: "Jami mashinalar",
-        value: String(cars.length),
+        value: String(approvedCars),
         description: company?.status
           ? `Kompaniya: ${company.status}`
-          : "Avtoparkdagi e’lonlar",
+          : "Tasdiqlangan e’lonlar",
         icon: CarFront,
         tone: "bg-[#eaf6ef] text-[#00863e]",
       },
@@ -79,7 +84,7 @@ export default function ProfileOwner() {
       {
         title: "Jami daromad",
         value: formatMoney(income),
-        description: "Tasdiqlangan bronlar bo‘yicha",
+        description: "Faqat tasdiqlangan bronlar",
         icon: Wallet,
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
@@ -91,10 +96,10 @@ export default function ProfileOwner() {
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
     ];
-  }, [bookings, cars.length, company?.status]);
+  }, [bookings, cars, company?.status]);
 
   const chartData = useMemo(
-    () => monthBucketsFromBookings(bookings),
+    () => monthBucketsFromBookings(bookings, { months: 12 }),
     [bookings],
   );
   const yearIncome = chartData.reduce((s, m) => s + m.raw, 0);
@@ -145,26 +150,28 @@ export default function ProfileOwner() {
         <p className="text-sm text-[#6d7a73]">Dashboard yuklanmoqda...</p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.title}
-              className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)]"
+              className="rounded-2xl border border-[#e5e9e7] bg-white p-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] sm:rounded-3xl sm:p-5"
             >
               <div
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.tone}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${item.tone}`}
               >
-                <Icon size={22} />
+                <Icon size={20} />
               </div>
-              <p className="mt-5 text-sm font-medium text-[#6d7a73]">
+              <p className="mt-3 text-xs font-medium text-[#6d7a73] sm:mt-5 sm:text-sm">
                 {item.title}
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#1f2d25]">
+              <h2 className="mt-1 text-lg font-bold leading-tight text-[#1f2d25] sm:mt-2 sm:text-2xl">
                 {item.value}
               </h2>
-              <p className="mt-2 text-xs text-[#8d9892]">{item.description}</p>
+              <p className="mt-1.5 text-[11px] text-[#8d9892] sm:mt-2 sm:text-xs">
+                {item.description}
+              </p>
             </div>
           );
         })}
@@ -178,7 +185,7 @@ export default function ProfileOwner() {
                 Daromadlar statistikasi
               </h2>
               <p className="mt-1 text-sm text-[#6d7a73]">
-                Joriy yil bronlari bo‘yicha
+                Oxirgi 12 oy — faqat tasdiqlangan bronlar
               </p>
             </div>
           </div>
