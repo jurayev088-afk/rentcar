@@ -24,9 +24,22 @@ function hasOpenSelect() {
   );
 }
 
+/** Select search / selector fokusda — klaviatura ochiq, scroll bilan yopilmasin */
+function isSelectInteractionActive() {
+  const active = document.activeElement;
+  if (!(active instanceof Element)) return false;
+  return Boolean(
+    active.closest(
+      ".ant-select-dropdown, .ant-select-selection-search, .ant-select-selection-search-input, .ant-select",
+    ),
+  );
+}
+
 /** Faqat Select — DatePicker ni HECH QACHON avtomatik yopmaymiz (iOS viewport/klaviatura) */
 function closeOpenSelects() {
   if (!hasOpenSelect()) return;
+  // Klaviatura / qidiruv input fokusida yopmaslik (1-bosishda yopilib ketmasin)
+  if (isSelectInteractionActive()) return;
 
   const active = document.activeElement;
   if (
@@ -44,22 +57,68 @@ function closeOpenSelects() {
 
 export default function AntdProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
+    let ignoreCloseUntil = 0;
+    const bumpIgnore = (ms = 700) => {
+      ignoreCloseUntil = Math.max(ignoreCloseUntil, Date.now() + ms);
+    };
+
+    const shouldIgnoreClose = () =>
+      Date.now() < ignoreCloseUntil || isSelectInteractionActive();
+
     const onScroll = (event: Event) => {
       if (isInsideSelectPopup(event.target)) return;
+      if (shouldIgnoreClose()) return;
       closeOpenSelects();
     };
 
     const onTouchMove = (event: TouchEvent) => {
       if (isInsideSelectPopup(event.target)) return;
+      if (shouldIgnoreClose()) return;
       closeOpenSelects();
+    };
+
+    // Select ochilishi / search input fokusus — klaviatura viewportni suradi
+    const onFocusIn = (event: FocusEvent) => {
+      const t = event.target;
+      if (!(t instanceof Element)) return;
+      if (
+        t.closest(
+          ".ant-select, .ant-select-dropdown, .ant-select-selection-search-input",
+        )
+      ) {
+        bumpIgnore(800);
+      }
+    };
+
+    const onSelectOpen = () => bumpIgnore(900);
+
+    const onVisualViewportChange = () => {
+      // iOS klaviatura ochilishi/yopilishi — scroll event keladi
+      if (hasOpenSelect() || isSelectInteractionActive()) {
+        bumpIgnore(900);
+      }
     };
 
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("touchmove", onTouchMove, { passive: true });
+    document.addEventListener("focusin", onFocusIn, true);
+    window.addEventListener("rent-select-open", onSelectOpen);
+    window.visualViewport?.addEventListener("resize", onVisualViewportChange);
+    window.visualViewport?.addEventListener("scroll", onVisualViewportChange);
 
     return () => {
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("touchmove", onTouchMove);
+      document.removeEventListener("focusin", onFocusIn, true);
+      window.removeEventListener("rent-select-open", onSelectOpen);
+      window.visualViewport?.removeEventListener(
+        "resize",
+        onVisualViewportChange,
+      );
+      window.visualViewport?.removeEventListener(
+        "scroll",
+        onVisualViewportChange,
+      );
     };
   }, []);
 

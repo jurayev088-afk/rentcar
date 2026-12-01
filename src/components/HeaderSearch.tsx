@@ -85,6 +85,10 @@ export default function HeaderSearch() {
   const selectClass =
     "!h-auto w-full !border-0 !bg-transparent !p-0 !shadow-none [&_.ant-select-selector]:!h-auto [&_.ant-select-selector]:!min-h-0 [&_.ant-select-selector]:!border-0 [&_.ant-select-selector]:!bg-transparent [&_.ant-select-selector]:!p-0 [&_.ant-select-selector]:!shadow-none [&_.ant-select-selection-item]:!text-[15px] [&_.ant-select-selection-item]:!font-semibold [&_.ant-select-selection-item]:!leading-[1.4] [&_.ant-select-selection-item]:!text-[#17211c] [&_.ant-select-selection-placeholder]:!text-[14px] [&_.ant-select-selection-placeholder]:!font-medium [&_.ant-select-selection-placeholder]:!text-[#9aa19d] [&_.ant-select-arrow]:!text-[#8a9690]";
 
+  const onSelectOpenChange = (open: boolean) => {
+    if (open) window.dispatchEvent(new Event("rent-select-open"));
+  };
+
   return (
     <Form
       form={form}
@@ -116,6 +120,7 @@ export default function HeaderSearch() {
                 getPopupContainer={() => document.body}
                 classNames={{ popup: { root: "rent-select-dropdown" } }}
                 placement="bottomLeft"
+                onOpenChange={onSelectOpenChange}
               />
             </Form.Item>
           </div>
@@ -139,6 +144,7 @@ export default function HeaderSearch() {
                 getPopupContainer={() => document.body}
                 classNames={{ popup: { root: "rent-select-dropdown" } }}
                 placement="bottomLeft"
+                onOpenChange={onSelectOpenChange}
                 onChange={(value: string) => {
                   setSelectedBrand(value);
                   form.setFieldValue("model", undefined);
@@ -172,6 +178,7 @@ export default function HeaderSearch() {
                 getPopupContainer={() => document.body}
                 classNames={{ popup: { root: "rent-select-dropdown" } }}
                 placement="bottomLeft"
+                onOpenChange={onSelectOpenChange}
               />
             </Form.Item>
           </div>
