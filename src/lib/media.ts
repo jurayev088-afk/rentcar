@@ -1,3 +1,5 @@
+import { formatMoneyAmount } from "./format";
+
 /** Brand logo — faqat ishonchli manbalar (404 bo‘lmasin) */
 const CAR_LOGO = (slug: string) =>
   `https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@master/logos/optimized/${slug}.png`;
@@ -242,11 +244,7 @@ export function categoryImage(category: {
 }
 
 export function formatPrice(value: number | string | null | undefined) {
-  const number = Number(value ?? 0);
-  if (Number.isNaN(number)) return "0";
-  return Math.round(number)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return formatMoneyAmount(value);
 }
 
 export function normalizePhoneInput(phone: string) {

@@ -131,9 +131,10 @@ export default function AntdProvider({ children }: { children: ReactNode }) {
           token: {
             zIndexPopupBase: 3100,
             colorPrimary: "#00863e",
-            colorLink: "#1f2d25",
-            colorLinkHover: "#00863e",
-            colorLinkActive: "#006f35",
+            // Next Link / Tailwind ranglarini client navigatsiyadan keyin ezmasin
+            colorLink: "inherit",
+            colorLinkHover: "inherit",
+            colorLinkActive: "inherit",
           },
         }}
       >

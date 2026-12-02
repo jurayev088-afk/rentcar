@@ -4,6 +4,7 @@ import "../globals.css";
 import QueryProvider from "@/src/provider/QueryProvider";
 import AntdProvider from "@/src/provider/AntdProvider";
 import UseMeContext from "@/src/constants/UseMeContext";
+import UseWishlistContext from "@/src/constants/UseWishlist";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,7 +41,9 @@ export default function RootLayout({
       >
         <QueryProvider>
           <AntdProvider>
-            <UseMeContext>{children}</UseMeContext>
+            <UseMeContext>
+              <UseWishlistContext>{children}</UseWishlistContext>
+            </UseMeContext>
           </AntdProvider>
         </QueryProvider>
       </body>

@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import Cars from "@/src/components/Cars";
-import UseWishlistContext from "@/src/constants/UseWishlist";
 import { useHome } from "@/src/hooks/use-home";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import type { HomeData } from "@/src/types/api";
@@ -10,7 +9,10 @@ import type { HomeData } from "@/src/types/api";
 export default function TopCarsPage({ data: initialData }: { data: HomeData }) {
   const { data, isFetching, isError } = useHome(initialData);
   const cars = useMemo(
-    () => (data?.topCars ?? []).map(mapApiCarToUi),
+    () =>
+      (data?.topCars ?? [])
+        .map(mapApiCarToUi)
+        .filter((car) => car.status === "MAVJUD"),
     [data?.topCars],
   );
 
@@ -35,14 +37,12 @@ export default function TopCarsPage({ data: initialData }: { data: HomeData }) {
         <p className="mb-4 text-sm text-red-600">Yuklashda xatolik.</p>
       )}
 
-      <UseWishlistContext>
-        <Cars
-          cars={cars}
-          filteredCars={cars}
-          isLoading={false}
-          forceEmpty={cars.length === 0}
-        />
-      </UseWishlistContext>
+      <Cars
+        cars={cars}
+        filteredCars={cars}
+        isLoading={false}
+        forceEmpty={cars.length === 0}
+      />
     </div>
   );
 }

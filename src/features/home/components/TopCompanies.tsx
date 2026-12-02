@@ -145,7 +145,7 @@ function chunkPairs<T>(items: T[]): T[][] {
 }
 
 export default function TopCompanies({ data }: { data: HomeData }) {
-  const companies = (data.topCompanies ?? []).slice(0, 10);
+  const companies = (data.topCompanies ?? []).slice(0, 5);
   const pages = chunkPairs(companies);
 
   return (

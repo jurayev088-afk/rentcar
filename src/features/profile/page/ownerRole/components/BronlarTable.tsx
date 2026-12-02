@@ -15,6 +15,8 @@ import {
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { formatMoney } from "@/src/lib/format";
+import { carPrimaryImage } from "@/src/lib/media";
 
 const statusStyles: Record<string, string> = {
   PENDING_COMPANY: "bg-[#fff4e5] text-[#c47a10] ring-[#f0d4a8]",
@@ -50,6 +52,14 @@ export default function BronlarTable() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
 
+  const bookingDays = (record: ApiBooking) => {
+    if (record.days && record.days > 0) return record.days;
+    const start = new Date(record.startAt).getTime();
+    const end = new Date(record.endAt).getTime();
+    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return 0;
+    return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+  };
+
   const handleConfirm = async (id: string) => {
     try {
       await confirmBooking.mutateAsync(id);
@@ -79,10 +89,31 @@ export default function BronlarTable() {
 
   const columns: ColumnsType<ApiBooking> = [
     {
+      title: "Mashina",
+      key: "carImage",
+      width: 96,
+      fixed: "left",
+      render: (_, record) => {
+        const src = carPrimaryImage(record.car?.images);
+        const label = record.car
+          ? `${record.car.brand} ${record.car.model}`
+          : "Mashina";
+        return (
+          <Image
+            src={src}
+            alt={label}
+            width={72}
+            height={52}
+            className="rounded-xl object-cover"
+            preview={{ src }}
+          />
+        );
+      },
+    },
+    {
       title: "Mijoz",
       key: "customer",
-      width: 190,
-      fixed: "left",
+      width: 170,
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-lg text-[#00863e]">
@@ -95,11 +126,6 @@ export default function BronlarTable() {
             <p className="mt-1 text-xs text-[#8d9892]">
               {record.code || record.id}
             </p>
-            {record.car && (
-              <p className="mt-1 text-xs text-[#6d7a73]">
-                {record.car.brand} {record.car.model}
-              </p>
-            )}
           </div>
         </div>
       ),
@@ -165,6 +191,29 @@ export default function BronlarTable() {
             {formatDate(date)}
           </span>
         </div>
+      ),
+    },
+    {
+      title: "Kunlar",
+      key: "days",
+      width: 100,
+      render: (_, record) => {
+        const days = bookingDays(record);
+        return (
+          <span className="inline-flex rounded-full bg-[#eaf6ef] px-3 py-1.5 text-xs font-bold text-[#00863e]">
+            {days > 0 ? `${days} kun` : "—"}
+          </span>
+        );
+      },
+    },
+    {
+      title: "Umumiy summa",
+      key: "totalAmount",
+      width: 160,
+      render: (_, record) => (
+        <span className="text-sm font-bold text-[#00863e]">
+          {formatMoney(record.totalAmount)}
+        </span>
       ),
     },
     {

@@ -21,7 +21,7 @@ import {
 import Link from "next/link";
 import SafeImage from "@/src/components/SafeImage";
 import { useCar } from "@/src/hooks/use-cars";
-import { toMoneyNumber } from "@/src/lib/format";
+import { formatMoneyAmount } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 
 export default function MoshinaDetails() {
@@ -59,8 +59,7 @@ export default function MoshinaDetails() {
     );
   }
 
-  const formatPrice = (price: number | string) =>
-    toMoneyNumber(price).toLocaleString("uz-UZ");
+  const formatPrice = (price: number | string) => formatMoneyAmount(price);
 
   const fuelLabels: Record<string, string> = {
     hybrid: "Gibrid",

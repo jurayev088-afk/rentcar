@@ -32,6 +32,7 @@ import {
   useMyCar,
   useUpdateCar,
 } from "@/src/hooks/use-my-cars";
+import { formatMoneyAmount } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { uploadImageFile } from "@/src/lib/upload-media";
@@ -491,9 +492,9 @@ export default function AddCar() {
       }
       case "price":
         return draft.price != null
-          ? `${Number(draft.price).toLocaleString("uz-UZ")} so‘m / kun${
+          ? `${formatMoneyAmount(draft.price)} so‘m / kun${
               depositEnabled && draft.deposit
-                ? ` · garov ${Number(draft.deposit).toLocaleString("uz-UZ")}`
+                ? ` · garov ${formatMoneyAmount(draft.deposit)}`
                 : ""
             }`
           : null;

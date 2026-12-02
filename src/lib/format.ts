@@ -55,13 +55,25 @@ export function toMoneyNumber(value: unknown, fallback = 0): number {
   return fallback;
 }
 
-export function formatMoney(value?: number | string | null) {
+/**
+ * To‘liq summa (tiyin bilan), so‘msiz — 8321000.5 → 8 321 000,50
+ * SSR/client bir xil (Intl locale hydration mismatch yo‘q).
+ */
+export function formatMoneyAmount(value?: number | string | null) {
   const n = toMoneyNumber(value, 0);
-  if (n >= 1_000_000) {
-    const mln = n / 1_000_000;
-    return `${mln % 1 === 0 ? mln.toFixed(0) : mln.toFixed(1)} mln`;
-  }
-  return `${Math.round(n).toLocaleString("uz-UZ")} so‘m`;
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  const hasTiyin = Math.abs(abs % 1) >= 0.005;
+  const fixed = hasTiyin ? abs.toFixed(2) : String(Math.round(abs));
+  const [intPart, frac] = fixed.split(".");
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const body = frac != null ? `${grouped},${frac}` : grouped;
+  return neg ? `-${body}` : body;
+}
+
+/** To‘liq summa + so‘m (mln qisqartmasiz) */
+export function formatMoney(value?: number | string | null) {
+  return `${formatMoneyAmount(value)} so‘m`;
 }
 
 export function formatDateShort(value?: string | null) {

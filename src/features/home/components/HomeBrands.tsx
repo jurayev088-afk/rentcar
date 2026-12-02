@@ -50,7 +50,7 @@ function chunkPairs<T>(items: T[]): T[][] {
 export default function HomeBrands({ data }: { data: HomeData }) {
   const fromApi = data.brandCards ?? [];
   const brandCards = (() => {
-    if (fromApi.length >= 10) return fromApi.slice(0, 10);
+    if (fromApi.length >= 10) return fromApi.slice(0, 5);
 
     const seen = new Set(fromApi.map((b) => b.brand.toLowerCase()));
     const filled = [...fromApi];

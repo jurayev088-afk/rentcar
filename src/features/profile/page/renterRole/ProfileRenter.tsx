@@ -19,7 +19,7 @@ import {
 import Link from "next/link";
 import { useUser } from "@/src/constants/UseMeContext";
 import { useMyBookings } from "@/src/hooks/use-bookings";
-import { useFavorites } from "@/src/hooks/use-favorites";
+import { UseWishlist } from "@/src/constants/UseWishlist";
 import { carPrimaryImage } from "@/src/lib/media";
 import {
   bookingStatusLabel,
@@ -35,10 +35,10 @@ export default function ProfileRenter() {
   const { user } = useUser();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "foydalanuvchi";
   const bookingsQuery = useMyBookings();
-  const favoritesQuery = useFavorites();
+  const { wishlist } = UseWishlist();
 
   const bookings = bookingsQuery.data?.items ?? [];
-  const favoritesCount = favoritesQuery.data?.length ?? 0;
+  const favoritesCount = wishlist.length;
 
   const stats = useMemo(() => {
     const now = Date.now();
@@ -432,10 +432,8 @@ export default function ProfileRenter() {
                   }
                 >
                   {item.raw > 0 ? (
-                    <span className="max-w-full truncate text-[9px] font-semibold text-[#1f2d25] sm:text-[10px]">
-                      {item.income >= 0.01
-                        ? `${item.income}`
-                        : formatMoney(item.raw).replace(/\s*so[ʻ']m$/i, "")}
+                    <span className="max-w-full truncate text-[8px] font-semibold leading-tight text-[#1f2d25] sm:text-[10px]">
+                      {formatMoney(item.raw).replace(/\s*so[ʻ']m$/i, "")}
                     </span>
                   ) : (
                     <span className="text-[9px] text-transparent">0</span>

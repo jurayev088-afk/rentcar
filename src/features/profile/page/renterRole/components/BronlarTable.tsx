@@ -21,6 +21,7 @@ import {
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { formatMoney } from "@/src/lib/format";
 import { CarRenterStatus } from "@/src/types";
 
 const STATUS_UI: Record<string, CarRenterStatus> = {
@@ -55,8 +56,7 @@ function formatDate(value?: string) {
 }
 
 function formatPrice(value?: number | string) {
-  const n = Number(value ?? 0);
-  return `${n.toLocaleString("uz-UZ")} so‘m`;
+  return formatMoney(value);
 }
 
 function mapBooking(item: ApiBooking): Row {

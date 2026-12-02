@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ListFilter, X } from "lucide-react";
 import { useBrands } from "@/src/hooks/use-brands";
 import { useCategories } from "@/src/hooks/use-categories";
+import { formatMoneyAmount } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
 
 /** Eski importlar uchun */
@@ -95,8 +96,7 @@ export default function Filter() {
   const [open, setOpen] = useState(false);
   const filterDrivenRef = useRef(false);
 
-  const formatPrice = (value: number) =>
-    new Intl.NumberFormat("ru-RU").format(value);
+  const formatPrice = (value: number) => formatMoneyAmount(value);
 
   const { data: brandsPage } = useBrands({ limit: 500 });
   const { data: categoriesData = [] } = useCategories();

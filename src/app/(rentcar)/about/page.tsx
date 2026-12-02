@@ -8,9 +8,7 @@ import {
   Search,
   ShieldCheck,
   CalendarCheck,
-  Users,
   CheckCircle2,
-  MapPin,
   Handshake,
 } from "lucide-react";
 
@@ -18,37 +16,37 @@ const services = [
   {
     icon: Search,
     number: "01",
-    title: "Avtomobil topish",
+    title: "Avtomobil ijaraga olish",
     description:
-      "Turli rusumdagi avtomobillarni ko‘rib chiqing, narxi va xususiyatlarini solishtiring hamda o‘zingizga mosini tanlang.",
+      "Turli rusumdagi avtomobillarni ko‘rib chiqing, narxlari va xususiyatlarini solishtiring hamda o‘zingizga mos avtomobilni tanlang.",
   },
   {
     icon: CarFront,
     number: "02",
-    title: "E'lon joylashtirish",
+    title: "Avtomobilni ijaraga berish",
     description:
-      "Avtomobilingiz haqida ma'lumot va rasmlarni joylashtiring. E'loningiz orqali xaridorlar bilan bog‘laning.",
+      "O‘z avtomobilingizni platformaga joylashtiring va uni ijaraga berish orqali qo‘shimcha daromad olish imkoniyatidan foydalaning.",
   },
   {
     icon: CalendarCheck,
     number: "03",
-    title: "Avtomobil ijarasi",
+    title: "Onlayn bron qilish",
     description:
-      "Ijaraga avtomobil izlang yoki o‘z avtomobilingizni ijaraga berish uchun e'lon joylashtiring.",
+      "O‘zingizga mos avtomobilni tanlang, ijara muddatini belgilang va qulay tarzda bron so‘rovini yuboring.",
   },
   {
     icon: ShieldCheck,
     number: "04",
     title: "Qulay boshqaruv",
     description:
-      "Shaxsiy kabinetingiz orqali e'lonlaringiz, bronlaringiz va avtomobillaringizni bir joyda boshqaring.",
+      "Shaxsiy kabinetingiz orqali bronlaringiz, avtomobillaringiz va ijara jarayonlariga oid ma'lumotlarni bir joyda boshqaring.",
   },
 ];
 
 const benefits = [
   "Qulay va tushunarli foydalanish",
-  "Avtomobillarni bir joyda ko‘rish",
-  "Sotish va ijaraga berish imkoniyati",
+  "Turli rusumdagi avtomobillar",
+  "Ijaraga olish va ijaraga berish",
   "Shaxsiy kabinet orqali boshqaruv",
 ];
 
@@ -74,37 +72,38 @@ export default function About() {
           </div>
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-[#10251a] sm:text-4xl lg:text-[52px]">
-            Avtomobil olamida
+            Avtomobil ijarasida
             <span className="text-[#00863e]"> yangi imkoniyatlar</span>
           </h2>
 
           <p className="mx-auto mt-5 max-w-[650px] text-sm leading-7 text-[#68766e] sm:text-base sm:leading-8">
-            Avto Bozor — avtomobil sotish, sotib olish va ijaraga berish
-            jarayonlarini bir platformada birlashtiruvchi qulay xizmat.
-            Maqsadimiz — avtomobil bilan bog‘liq jarayonlarni siz uchun
-            osonroq va qulayroq qilish.
+            RentCar — avtomobil ijaraga olish va ijaraga berish
+            jarayonlarini yagona platformada birlashtiruvchi qulay
+            xizmat. Maqsadimiz — avtomobil ijarasi jarayonlarini
+            siz uchun oson, tezkor va qulay qilish.
           </p>
         </div>
 
-        {/* MAIN ABOUT CARD */}
+        {/* OUR GOAL */}
         <div className="mb-20 grid items-center gap-10 overflow-hidden rounded-[28px] border border-[#e8eee9] bg-white p-5 shadow-[0_20px_60px_rgba(16,37,26,0.05)] sm:p-8 lg:grid-cols-2 lg:gap-14 lg:p-12">
 
-          {/* Left content */}
           <div>
             <span className="text-xs font-bold uppercase tracking-[2px] text-[#00863e]">
               Bizning maqsadimiz
             </span>
 
             <h3 className="mt-4 text-2xl font-extrabold leading-snug text-[#10251a] sm:text-3xl lg:text-[38px]">
-              Avtomobil bilan bog‘liq barcha imkoniyatlar — bir joyda.
+              Avtomobil ijarasi uchun barcha imkoniyatlar — bir joyda.
             </h3>
 
             <p className="mt-5 text-sm leading-7 text-[#68766e] sm:text-base sm:leading-8">
-              Avto Bozor foydalanuvchilarga avtomobil topish, sotish va
-              ijaraga berish uchun yagona platformani taqdim etadi.
-              Biz murakkab jarayonlarni soddalashtirish, kerakli
-              ma'lumotlarni bir joyga jamlash va foydalanuvchilarga
-              qulay raqamli muhit yaratishni maqsad qilganmiz.
+              RentCar foydalanuvchilarga o‘zlariga mos avtomobilni
+              topish, ijaraga olish va shaxsiy avtomobillarini
+              ijaraga berish imkoniyatini taqdim etadi.
+              Biz avtomobil ijarasi jarayonlarini soddalashtirish,
+              kerakli ma'lumotlarni bir joyga jamlash va
+              foydalanuvchilar uchun qulay raqamli muhit yaratishni
+              maqsad qilganmiz.
             </p>
 
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -138,10 +137,10 @@ export default function About() {
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-medium text-white/50">
-                      AVTO BOZOR
+                      RENTCAR
                     </p>
                     <p className="mt-1 text-xl font-bold text-white">
-                      Sizning avtomobil platformangiz
+                      Sizning ijara platformangiz
                     </p>
                   </div>
 
@@ -157,10 +156,10 @@ export default function About() {
                     </div>
                     <div>
                       <p className="text-sm font-bold text-white">
-                        O‘zingizga mos avtomobil
+                        Avtomobilni ijaraga olish
                       </p>
                       <p className="mt-1 text-xs text-white/50">
-                        Qidiring va tanlang
+                        Qidiring va o‘zingizga mosini tanlang
                       </p>
                     </div>
                   </div>
@@ -173,10 +172,10 @@ export default function About() {
                     </div>
                     <div>
                       <p className="text-sm font-bold text-white">
-                        Sotish va sotib olish
+                        Avtomobilni ijaraga berish
                       </p>
                       <p className="mt-1 text-xs text-white/50">
-                        E'lonlar orqali bog‘laning
+                        Avtomobilingizdan daromad oling
                       </p>
                     </div>
                   </div>
@@ -189,10 +188,10 @@ export default function About() {
                     </div>
                     <div>
                       <p className="text-sm font-bold text-white">
-                        Ijara xizmatlari
+                        Qulay bron qilish
                       </p>
                       <p className="mt-1 text-xs text-white/50">
-                        Ijaraga oling yoki bering
+                        Sanani belgilang va bron qiling
                       </p>
                     </div>
                   </div>
@@ -222,7 +221,7 @@ export default function About() {
           </div>
 
           <p className="max-w-[400px] text-sm leading-7 text-[#68766e]">
-            Avtomobilga oid ehtiyojlaringiz uchun kerakli xizmatlar
+            Avtomobil ijarasiga oid barcha kerakli xizmatlar
             va imkoniyatlarni bir joyga jamladik.
           </p>
         </div>
@@ -268,12 +267,12 @@ export default function About() {
           <div className="relative z-10 flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
             <div>
               <h3 className="max-w-[650px] text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-[38px]">
-                Avtomobil izlashni bugundan boshlang!
+                O‘zingizga mos avtomobilni bugun toping!
               </h3>
 
               <p className="mt-3 max-w-[550px] text-sm leading-7 text-white/75">
-                Avto Bozor imkoniyatlaridan foydalaning va o‘zingizga
-                mos avtomobilni toping.
+                RentCar orqali avtomobil ijaraga oling yoki
+                o‘z avtomobilingizni ijaraga berishni boshlang.
               </p>
             </div>
 

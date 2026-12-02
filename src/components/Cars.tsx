@@ -23,6 +23,7 @@ import { WishlistContext } from "../constants/UseWishlist";
 import type { Car } from "../types";
 import { useUser } from "../constants/UseMeContext";
 import { brandLabel } from "../lib/media";
+import { formatMoneyAmount } from "../lib/format";
 import CarsLoadingGrid from "./CarsLoadingGrid";
 
 const fallbackImage =
@@ -33,8 +34,7 @@ const carsGridClass =
   "grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4";
 
 function formatPrice(price: Car["price"]) {
-  const number = Number(String(price).replace(/\D/g, ""));
-  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return formatMoneyAmount(price);
 }
 
 function transmissionLabel(value?: string) {
@@ -514,11 +514,6 @@ export default function Cars({
       </section>
     );
   }
-
-  const asd = cars.filter(item => item?.status == "MAVJUD")
-
-  console.log(asd);
-  
 
   return (
     <section className="mt-3 w-full min-w-0 overflow-x-hidden sm:mt-4">

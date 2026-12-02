@@ -6,7 +6,6 @@ import Cars from "@/src/components/Cars";
 import CarsLoadingGrid from "@/src/components/CarsLoadingGrid";
 import Filter from "../components/Filter";
 import MobileCategoryChips from "../components/MobileCategoryChips";
-import UseWishlistContext from "@/src/constants/UseWishlist";
 import { useInfiniteCars } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 
@@ -89,37 +88,35 @@ export default function CarsPage() {
         <Filter />
         <div className="min-w-0 w-full flex-1 lg:min-w-0">
           <MobileCategoryChips />
-          <UseWishlistContext>
-            {isFilterLoading ? (
-              <CarsLoadingGrid count={8} />
-            ) : (
-              <>
-                <Cars
-                  cars={cars}
-                  filteredCars={cars}
-                  isLoading={false}
-                  forceEmpty={showEmpty}
-                />
+          {isFilterLoading ? (
+            <CarsLoadingGrid count={8} />
+          ) : (
+            <>
+              <Cars
+                cars={cars}
+                filteredCars={cars}
+                isLoading={false}
+                forceEmpty={showEmpty}
+              />
 
-                <div ref={sentinelRef} className="h-8 w-full" aria-hidden />
+              <div ref={sentinelRef} className="h-8 w-full" aria-hidden />
 
-                {isFetchingNextPage && (
-                  <div className="mt-2 flex justify-center py-4">
-                    <span className="inline-flex items-center gap-2 text-sm font-medium text-[#00863e]">
-                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#d7e8dd] border-t-[#00863e]" />
-                      Yana yuklanmoqda...
-                    </span>
-                  </div>
-                )}
+              {isFetchingNextPage && (
+                <div className="mt-2 flex justify-center py-4">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-[#00863e]">
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#d7e8dd] border-t-[#00863e]" />
+                    Yana yuklanmoqda...
+                  </span>
+                </div>
+              )}
 
-                {!hasNextPage && cars.length > 0 && (
-                  <p className="mt-2 pb-4 text-center text-xs text-[#8a9690]">
-                    Barcha mashinalar ko‘rsatildi
-                  </p>
-                )}
-              </>
-            )}
-          </UseWishlistContext>
+              {!hasNextPage && cars.length > 0 && (
+                <p className="mt-2 pb-4 text-center text-xs text-[#8a9690]">
+                  Barcha mashinalar ko‘rsatildi
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

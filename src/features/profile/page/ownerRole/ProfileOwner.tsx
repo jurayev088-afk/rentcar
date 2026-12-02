@@ -222,7 +222,11 @@ export default function ProfileOwner() {
                   dy={10}
                 />
                 <Tooltip
-                  formatter={(value) => [`${value} mln so'm`, "Daromad"]}
+                  formatter={(_value, _name, item) => {
+                    const raw = (item?.payload as { raw?: number } | undefined)
+                      ?.raw;
+                    return [formatMoney(raw ?? 0), "Daromad"];
+                  }}
                   contentStyle={{
                     borderRadius: 14,
                     border: "1px solid #E5E9E7",
@@ -230,7 +234,7 @@ export default function ProfileOwner() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="income"
+                  dataKey="raw"
                   stroke="#00863e"
                   strokeWidth={3}
                   fill="url(#incomeGradient)"

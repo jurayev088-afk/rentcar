@@ -15,6 +15,7 @@ import RentoLogo from "./RentoLogo";
 import {
   CarOutlined,
   CloseOutlined,
+  HeartFilled,
   HomeOutlined,
   InfoCircleOutlined,
   MenuOutlined,
@@ -23,11 +24,11 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 
-import { ArrowRight, Bell, Heart } from "lucide-react";
+import { ArrowRight, Bell, Heart, HeartIcon } from "lucide-react";
 import { message } from "antd";
 
 import { useUser } from "../constants/UseMeContext";
-import { useFavorites } from "../hooks/use-favorites";
+import { UseWishlist } from "../constants/UseWishlist";
 import { useNotifications } from "../hooks/use-notifications";
 import BookingAuthDialog from "../features/mashinalar/components/BookingAuthDialog";
 import MobileBottomNav from "./MobileBottomNav";
@@ -49,10 +50,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
 
   const { user, loading } = useUser();
   const { data: notifications } = useNotifications(Boolean(user));
-  const { data: favoriteCars = [] } = useFavorites();
+  const { wishlist } = UseWishlist();
   const unreadCount = notifications?.unreadCount ?? 0;
   const hasUnread = Boolean(user) && unreadCount > 0;
-  const likesCount = user?.role === "RENTER" ? favoriteCars.length : 0;
+  const likesCount = wishlist.length;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -107,19 +108,13 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   const closeMobile = () => setMobileOpen(false);
 
   const fullName = user?.fullName?.trim();
-  const initial = fullName
-    ? Array.from(fullName)[0].toLocaleUpperCase()
-    : null;
+  const initial = fullName ? Array.from(fullName)[0].toLocaleUpperCase() : null;
   const accountLabel = loading
     ? "Yuklanmoqda..."
     : user
       ? fullName || "Kabinet"
       : "Ro‘yxat";
-  const accountSubLabel = loading
-    ? "Kuting"
-    : user
-      ? "Kabinet"
-      : "Hisob";
+  const accountSubLabel = loading ? "Kuting" : user ? "Kabinet" : "Hisob";
 
   const onBookingClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     if (user) return;
@@ -186,17 +181,14 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               title="Sevimlilar"
               className={`relative hidden h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 lg:inline-flex ${
                 isActive("/sevimlilar")
-                  ? "border-red-200 bg-red-50 text-red-500 shadow-[0_4px_12px_rgba(239,68,68,0.12)]"
-                  : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-red-200 hover:bg-red-50 hover:text-red-500"
+                  ? "border-[#00863e]/20 bg-[#eaf6ef] text-[#00863e] shadow-[0_4px_12px_rgba(0,134,62,0.12)]"
+                  : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-[#00863e]/30 hover:bg-[#eaf6ef] hover:text-[#00863e]"
               }`}
             >
-              <Heart
-                className={`h-[18px] w-[18px] ${
-                  isActive("/sevimlilar") || likesCount > 0 ? "fill-current" : ""
-                }`}
-              />
+              <HeartIcon className="h-5 w-5" />
+
               {likesCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#e11d48] px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#00863e] px-1 text-[10px] font-bold leading-none text-white shadow-sm">
                   {likesCount > 99 ? "99+" : likesCount}
                 </span>
               )}
@@ -320,36 +312,25 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 onClick={closeMobile}
                 className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition ${
                   isActive("/sevimlilar")
-                    ? "bg-red-50 text-red-500"
-                    : "text-[#29362f] hover:bg-red-50 hover:text-red-500"
+                    ? "bg-[#eaf6ef] text-[#00863e]"
+                    : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                 }`}
               >
                 <span
                   className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg ${
                     isActive("/sevimlilar")
-                      ? "bg-red-500 text-white"
+                      ? "bg-[#00863e] text-white"
                       : "bg-[#f0f3f1] text-[#4f5c55]"
                   }`}
                 >
-                  <Heart
-                    className={`h-3.5 w-3.5 ${
-                      isActive("/sevimlilar") || likesCount > 0
-                        ? "fill-current"
-                        : ""
-                    }`}
-                  />
+                  <HeartIcon className={`h-3.5 w-3.5 `} />
                   {likesCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#e11d48] px-0.5 text-[8px] font-bold text-white">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#00863e] px-1 text-[9px] font-bold leading-none text-white shadow-sm">
                       {likesCount > 99 ? "99+" : likesCount}
                     </span>
                   )}
                 </span>
                 <span className="flex-1">Sevimlilar</span>
-                {likesCount > 0 && (
-                  <span className="text-[11px] font-bold text-red-500">
-                    {likesCount}
-                  </span>
-                )}
               </Link>
 
               <Link
@@ -471,7 +452,9 @@ export default function Navbar({ home = false }: { home?: boolean }) {
 
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold leading-tight text-[#26352d]">
-                  {accountLabel === "Ro‘yxat" ? "Ro‘yxatdan o‘tish" : accountLabel}
+                  {accountLabel === "Ro‘yxat"
+                    ? "Ro‘yxatdan o‘tish"
+                    : accountLabel}
                 </span>
                 <span className="mt-0.5 block text-[10px] text-[#00863e]">
                   {user?.role === "OWNER" || user?.role === "ADMIN"

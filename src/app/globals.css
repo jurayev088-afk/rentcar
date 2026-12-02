@@ -216,6 +216,36 @@ input[type="radio"] {
   cursor: pointer;
 }
 
+/*
+  Hero matnlari — Ant Design App `a { color }` va StyleProvider layer
+  client navigatsiyadan keyin Tailwind utilityni ezib yubormasin.
+*/
+.rent-hero-copy h1 {
+  color: #202427 !important;
+}
+
+.rent-hero-copy .rent-hero-accent {
+  color: #00863e !important;
+}
+
+.rent-hero-copy .rent-hero-lead {
+  color: #3d4549 !important;
+}
+
+.rent-hero-copy a.rent-hero-cta-primary,
+.rent-hero-copy a.rent-hero-cta-primary:visited,
+.rent-hero-copy a.rent-hero-cta-primary:hover,
+.rent-hero-copy a.rent-hero-cta-primary:active {
+  color: #ffffff !important;
+}
+
+.rent-hero-copy a.rent-hero-cta-secondary,
+.rent-hero-copy a.rent-hero-cta-secondary:visited,
+.rent-hero-copy a.rent-hero-cta-secondary:hover,
+.rent-hero-copy a.rent-hero-cta-secondary:active {
+  color: #121516 !important;
+}
+
 button:disabled,
 .ant-btn:disabled,
 .ant-btn.ant-btn-loading {

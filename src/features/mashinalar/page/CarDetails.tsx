@@ -15,6 +15,7 @@ import { bookingPath } from "@/src/features/login/authDestination";
 import BookingAuthDialog from "../components/BookingAuthDialog";
 import { useCar } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
+import { formatMoney } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
 import {
   ArrowLeft,
@@ -43,9 +44,7 @@ import {
 } from "lucide-react";
 
 function formatPrice(price: number | string) {
-  return `${Number(String(price ?? 0).replace(/\s/g, "")).toLocaleString(
-    "uz-UZ",
-  )} so‘m`;
+  return formatMoney(price);
 }
 
 function SpecCard({
