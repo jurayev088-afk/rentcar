@@ -553,7 +553,7 @@ export default function BronlarTable() {
                     </span>
                   </div>
 
-                  {menuItems.length > 0 && (
+                  {(menuItems ?? []).length > 0 && (
                     <Dropdown
                       trigger={["click"]}
                       placement="bottomRight"

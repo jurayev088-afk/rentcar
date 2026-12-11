@@ -1,18 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Table,
-  Button,
-  Input,
-  Select,
-  Popconfirm,
-  message,
-  Modal,
-  Rate,
-  Dropdown,
-} from "antd";
+import { Table, Button, Input, Select, App, Modal, Rate, Dropdown } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
   Search,
@@ -80,9 +69,7 @@ function formatPrice(value?: number | string) {
 function mapBooking(item: ApiBooking): Row {
   return {
     id: item.id,
-    car: item.car
-      ? `${item.car.brand} ${item.car.model}`
-      : "Avtomobil",
+    car: item.car ? `${item.car.brand} ${item.car.model}` : "Avtomobil",
     startDate: formatDate(item.startAt),
     endDate: formatDate(item.endAt),
     startAtIso: item.startAt,
@@ -99,6 +86,7 @@ function mapBooking(item: ApiBooking): Row {
 }
 
 export default function BronlarTable() {
+  const { message } = App.useApp();
   const { data, isLoading } = useMyBookings();
 
   const cancelBooking = useCancelBooking();
@@ -119,9 +107,7 @@ export default function BronlarTable() {
       await cancelBooking.mutateAsync(id);
       message.success("Bron muvaffaqiyatli bekor qilindi");
     } catch (error: unknown) {
-      message.error(
-        getApiErrorMessage(error, "Bekor qilishda xatolik"),
-      );
+      message.error(getApiErrorMessage(error, "Bekor qilishda xatolik"));
     }
   };
 
@@ -139,9 +125,7 @@ export default function BronlarTable() {
       setRatingTarget(null);
       setStars(5);
     } catch (error: unknown) {
-      message.error(
-        getApiErrorMessage(error, "Baholashda xatolik"),
-      );
+      message.error(getApiErrorMessage(error, "Baholashda xatolik"));
     }
   };
 
@@ -156,8 +140,7 @@ export default function BronlarTable() {
         (item.companyName || "").toLowerCase().includes(searchValue);
 
       const matchesStatus =
-        filterStatus === "BARCHASI" ||
-        item.status === filterStatus;
+        filterStatus === "BARCHASI" || item.status === filterStatus;
 
       return matchesSearch && matchesStatus;
     });
@@ -183,27 +166,20 @@ export default function BronlarTable() {
     [CarRenterStatus.Tasdiqlangan]:
       "bg-[#eaf6ef] text-[#00863e] ring-[#b9dfc6]",
 
-    [CarRenterStatus.Kutilmoqda]:
-      "bg-[#fff4e5] text-[#c47a10] ring-[#f0d4a8]",
+    [CarRenterStatus.Kutilmoqda]: "bg-[#fff4e5] text-[#c47a10] ring-[#f0d4a8]",
 
-    [CarRenterStatus.Faol]:
-      "bg-[#e7f3ff] text-[#1d6fb8] ring-[#b7d7f0]",
+    [CarRenterStatus.Faol]: "bg-[#e7f3ff] text-[#1d6fb8] ring-[#b7d7f0]",
 
-    [CarRenterStatus.Yakunlangan]:
-      "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]",
+    [CarRenterStatus.Yakunlangan]: "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]",
 
-    [CarRenterStatus.BekorQilingan]:
-      "bg-red-50 text-red-600 ring-red-200",
+    [CarRenterStatus.BekorQilingan]: "bg-red-50 text-red-600 ring-red-200",
 
-    [CarRenterStatus.RadEtilgan]:
-      "bg-red-50 text-red-600 ring-red-200",
+    [CarRenterStatus.RadEtilgan]: "bg-red-50 text-red-600 ring-red-200",
   };
 
   // Uchta nuqta orqali ochiladigan amallar
   const renderActions = (record: Row) => {
-    const startMs = record.startAtIso
-      ? Date.parse(record.startAtIso)
-      : NaN;
+    const startMs = record.startAtIso ? Date.parse(record.startAtIso) : NaN;
 
     const canCancelConfirmed =
       record.rawStatus === "CONFIRMED" &&
@@ -211,8 +187,7 @@ export default function BronlarTable() {
       startMs > Date.now();
 
     const canCancel =
-      record.rawStatus === "PENDING_COMPANY" ||
-      canCancelConfirmed;
+      record.rawStatus === "PENDING_COMPANY" || canCancelConfirmed;
 
     const items: any[] = [];
 
@@ -225,8 +200,7 @@ export default function BronlarTable() {
         onClick: () => {
           Modal.confirm({
             title: "Bronni bekor qilmoqchimisiz?",
-            content:
-              "Ijara boshlanishidan oldin bekor qilishingiz mumkin.",
+            content: "Ijara boshlanishidan oldin bekor qilishingiz mumkin.",
             okText: "Ha, bekor qilish",
             cancelText: "Yo‘q",
             okButtonProps: { danger: true },
@@ -236,10 +210,7 @@ export default function BronlarTable() {
       });
     }
 
-    if (
-      record.rawStatus === "COMPLETED" &&
-      !record.ratingScore
-    ) {
+    if (record.rawStatus === "COMPLETED" && !record.ratingScore) {
       items.push({
         key: "rate",
         label: "Kompaniyani baholash",
@@ -251,10 +222,7 @@ export default function BronlarTable() {
       });
     }
 
-    if (
-      record.rawStatus === "COMPLETED" &&
-      record.ratingScore
-    ) {
+    if (record.rawStatus === "COMPLETED" && record.ratingScore) {
       items.push({
         key: "rated",
         label: `${record.ratingScore}/5 baholangan`,
@@ -272,11 +240,7 @@ export default function BronlarTable() {
     }
 
     return (
-      <Dropdown
-        trigger={["click"]}
-        placement="bottomRight"
-        menu={{ items }}
-      >
+      <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items }}>
         <Button
           type="text"
           shape="circle"
@@ -307,9 +271,7 @@ export default function BronlarTable() {
           </div>
 
           <div className="min-w-0">
-            <p className="font-semibold text-[#1f2d25]">
-              {car}
-            </p>
+            <p className="font-semibold text-[#1f2d25]">{car}</p>
 
             <p className="mt-1 text-xs text-[#8d9892]">
               {record.companyName || record.id}
@@ -325,10 +287,7 @@ export default function BronlarTable() {
       render: (_, record) => (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 text-sm font-medium text-[#3f4b44]">
-            <CalendarDays
-              size={15}
-              className="text-[#00863e]"
-            />
+            <CalendarDays size={15} className="text-[#00863e]" />
             {record.startDate}
           </div>
 
@@ -344,9 +303,7 @@ export default function BronlarTable() {
       key: "price",
       width: 160,
       render: (price: string) => (
-        <span className="font-semibold text-[#00863e]">
-          {price}
-        </span>
+        <span className="font-semibold text-[#00863e]">{price}</span>
       ),
     },
     {
@@ -355,9 +312,7 @@ export default function BronlarTable() {
       key: "phone",
       width: 150,
       render: (phone: string) => (
-        <span className="text-sm text-[#3f4b44]">
-          {phone}
-        </span>
+        <span className="text-sm text-[#3f4b44]">{phone}</span>
       ),
     },
     {
@@ -368,8 +323,7 @@ export default function BronlarTable() {
       render: (status: string) => (
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset ${
-            statusStyles[status] ||
-            "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
+            statusStyles[status] || "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
           }`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -388,7 +342,6 @@ export default function BronlarTable() {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-
       {/* Sahifa sarlavhasi */}
       <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] md:flex-row md:items-center md:p-6">
         <div>
@@ -406,10 +359,7 @@ export default function BronlarTable() {
         </div>
 
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#d7e8dd] bg-[#f6faf7] px-4 py-3 md:self-auto">
-          <CalendarDays
-            size={18}
-            className="text-[#00863e]"
-          />
+          <CalendarDays size={18} className="text-[#00863e]" />
 
           <span className="text-sm font-semibold text-[#3f4b44]">
             Jami {total} ta bron
@@ -476,7 +426,6 @@ export default function BronlarTable() {
 
       {/* Bronlar */}
       <div className="w-full min-w-0 overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-
         {/* Qidiruv va filter */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#eef2f0] p-4 sm:p-5 md:flex-row md:items-center">
           <div>
@@ -492,12 +441,7 @@ export default function BronlarTable() {
           <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row md:w-auto">
             <Input
               allowClear
-              prefix={
-                <Search
-                  size={17}
-                  className="text-[#8d9892]"
-                />
-              }
+              prefix={<Search size={17} className="text-[#8d9892]" />}
               placeholder="Avtomobil yoki telefon..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -570,9 +514,7 @@ export default function BronlarTable() {
                     </span>
                   </div>
 
-                  <div className="shrink-0">
-                    {renderActions(record)}
-                  </div>
+                  <div className="shrink-0">{renderActions(record)}</div>
                 </div>
 
                 {/* Boshqa ma'lumotlar */}
@@ -611,9 +553,7 @@ export default function BronlarTable() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-xs text-[#8d9892]">
-                      Jami narxi
-                    </p>
+                    <p className="text-xs text-[#8d9892]">Jami narxi</p>
 
                     <p className="mt-1 break-words text-sm font-bold text-[#00863e]">
                       {record.price}
@@ -657,14 +597,11 @@ export default function BronlarTable() {
         onCancel={() => setRatingTarget(null)}
       >
         <p className="mb-3 text-sm text-[#6d7a73]">
-          {ratingTarget?.companyName || "Kompaniya"} xizmatini
-          1 dan 5 gacha baholang. Baho kompaniya reytingiga qo‘shiladi.
+          {ratingTarget?.companyName || "Kompaniya"} xizmatini 1 dan 5 gacha
+          baholang. Baho kompaniya reytingiga qo‘shiladi.
         </p>
 
-        <Rate
-          value={stars}
-          onChange={setStars}
-        />
+        <Rate value={stars} onChange={setStars} />
       </Modal>
     </div>
   );

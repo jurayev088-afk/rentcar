@@ -39,7 +39,7 @@ import {
 type BookingFormValues = {
   phone: string;
   passportNumber: string;
-  birthDate:Dayjs;
+  birthDate: Dayjs;
   startAt: Dayjs;
   endAt: Dayjs;
   comment?: string;
@@ -172,6 +172,17 @@ export default function BookingCar() {
     );
   };
 
+  const checkAge = (birthDate: Dayjs, startDate: Dayjs) => {
+    const age = startDate.diff(birthDate, "year");
+
+    if (age < 18) {
+      message.error("Siz 18 yoshdan kichkinasiz. Bron qilish mumkin emas.");
+      return false;
+    }
+
+    return true;
+  };
+
   useEffect(() => {
     if (!user?.id) return;
     const saved = loadRenterBookingProfile(user.id);
@@ -181,7 +192,7 @@ export default function BookingCar() {
       phone: formatUzPhoneDisplay(saved?.phone || user.phone || ""),
       birthDate: saved?.birthDate ? dayjs(saved.birthDate) : undefined,
       passportNumber: saved?.passportNumber || undefined,
-      pravaImg: saved,
+      // pravaImg: saved?.pravaImg ? [{}],
       startAt: form.getFieldValue("startAt") ?? start,
       endAt: form.getFieldValue("endAt") ?? end,
     });
@@ -227,6 +238,8 @@ export default function BookingCar() {
   const goToBronlarim = () => router.replace(BRONLARIM_PATH);
 
   const onFinish = async (values: BookingFormValues) => {
+    console.log(values);
+
     if (submitted || submitLockRef.current) {
       if (submitted) goToBronlarim();
       return;
@@ -245,6 +258,15 @@ export default function BookingCar() {
     }
     if (!values.endAt.isAfter(values.startAt)) {
       message.error("Qaytarish olishdan keyin bo‘lishi kerak");
+      return;
+    }
+
+    if (!values.birthDate) {
+      message.error("Tug‘ilgan kuningizni kiriting");
+      return;
+    }
+
+    if (!checkAge(values.birthDate, values.startAt)) {
       return;
     }
 
@@ -287,6 +309,7 @@ export default function BookingCar() {
         carId,
         firstName,
         lastName,
+        birthDate: values.birthDate.format("YYYY-MM-DD"),
         phone: phoneE164,
         passportNumber: values.passportNumber.trim(),
         startAt: values.startAt.toDate().toISOString(),
@@ -299,8 +322,10 @@ export default function BookingCar() {
         saveRenterBookingProfile(user.id, {
           firstName,
           lastName,
+          birthDate: values.birthDate.format("YYYY-MM-DD"),
           phone: phoneE164,
           passportNumber: values.passportNumber.trim(),
+          pravaImg: licenseImageUrl,
         });
       }
 
@@ -445,7 +470,7 @@ export default function BookingCar() {
                   <BookingDateField
                     className="w-full rent-bron-input"
                     placeholder="Tug'ilgan kuningiz"
-                    
+
                     // suffixIcon={<CalendarOutlined/>}
                   />
                 </Form.Item>
