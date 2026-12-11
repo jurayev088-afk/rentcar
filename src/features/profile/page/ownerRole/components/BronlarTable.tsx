@@ -1,12 +1,32 @@
 "use client";
 
-import { Table, Button, Image, Space, Tooltip, Empty, message } from "antd";
+import { useState } from "react";
+import {
+  Table,
+  Button,
+  Image,
+  Space,
+  Tooltip,
+  Empty,
+  message,
+  Dropdown,
+  Modal,
+} from "antd";
 import {
   PhoneOutlined,
   CalendarOutlined,
   UserOutlined,
+  MoreOutlined,
+  CarOutlined,
+  IdcardOutlined,
+  ClockCircleOutlined,
+  FileImageOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  CheckCircleOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
+import type { MenuProps } from "antd";
 import {
   useCompanyBookings,
   useCompleteBooking,
@@ -36,27 +56,46 @@ const statusLabels: Record<string, string> = {
   COMPLETED: "Yakunlangan",
 };
 
-// COMPLETED style already above
-
 export default function BronlarTable() {
   const { data, isLoading } = useCompanyBookings();
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
   const completeBooking = useCompleteBooking();
+
   const items = data?.items ?? [];
+  console.log(data);
+  
+
+  const [actionId, setActionId] = useState<string | null>(null);
 
   const formatDate = (date?: string | null) => {
     if (!date) return "-";
+
     const d = new Date(date);
+
     if (Number.isNaN(d.getTime())) return "-";
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+    const sana = `${String(d.getDate()).padStart(2, "0")}.${String(
+      d.getMonth() + 1,
+    ).padStart(2, "0")}.${d.getFullYear()}`;
+
+    const soat = `${String(d.getHours()).padStart(2, "0")}:${String(
+      d.getMinutes(),
+    ).padStart(2, "0")}`;
+
+    return `${sana} · ${soat}`;
   };
 
   const bookingDays = (record: ApiBooking) => {
     if (record.days && record.days > 0) return record.days;
+
     const start = new Date(record.startAt).getTime();
     const end = new Date(record.endAt).getTime();
-    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return 0;
+
+    if (Number.isNaN(start) || Number.isNaN(end) || end < start) {
+      return 0;
+    }
+
     return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
   };
 
@@ -87,6 +126,56 @@ export default function BronlarTable() {
     }
   };
 
+  const getActionItems = (record: ApiBooking): MenuProps["items"] => {
+    const menuItems: MenuProps["items"] = [];
+
+    if (record.status === "PENDING_COMPANY") {
+      menuItems.push(
+        {
+          key: "confirm",
+          label: "Bronni tasdiqlash",
+          icon: <CheckOutlined />,
+          onClick: () => handleConfirm(record.id),
+        },
+        {
+          key: "reject",
+          label: "Bronni rad etish",
+          icon: <CloseOutlined />,
+          danger: true,
+          onClick: () => {
+            Modal.confirm({
+              title: "Bronni rad etmoqchimisiz?",
+              content: "Ushbu bron rad etiladi.",
+              okText: "Rad etish",
+              cancelText: "Bekor qilish",
+              okButtonProps: { danger: true },
+              onOk: () => handleReject(record.id),
+            });
+          },
+        },
+      );
+    }
+
+    if (record.status === "CONFIRMED" || record.status === "ACTIVE") {
+      menuItems.push({
+        key: "complete",
+        label: "Ijarani yakunlash",
+        icon: <CheckCircleOutlined />,
+        onClick: () => {
+          Modal.confirm({
+            title: "Ijarani yakunlaysizmi?",
+            content: "Bron yakunlangan holatga o'tkaziladi.",
+            okText: "Yakunlash",
+            cancelText: "Bekor qilish",
+            onOk: () => handleComplete(record.id),
+          });
+        },
+      });
+    }
+
+    return menuItems;
+  };
+
   const columns: ColumnsType<ApiBooking> = [
     {
       title: "Mashina",
@@ -98,6 +187,7 @@ export default function BronlarTable() {
         const label = record.car
           ? `${record.car.brand} ${record.car.model}`
           : "Mashina";
+
         return (
           <Image
             src={src}
@@ -199,6 +289,7 @@ export default function BronlarTable() {
       width: 100,
       render: (_, record) => {
         const days = bookingDays(record);
+
         return (
           <span className="inline-flex rounded-full bg-[#eaf6ef] px-3 py-1.5 text-xs font-bold text-[#00863e]">
             {days > 0 ? `${days} kun` : "—"}
@@ -256,8 +347,7 @@ export default function BronlarTable() {
       render: (status: string) => (
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-1 ring-inset ${
-            statusStyles[status] ||
-            "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
+            statusStyles[status] || "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
           }`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -279,13 +369,12 @@ export default function BronlarTable() {
                   type="primary"
                   size="small"
                   loading={confirmBooking.isPending}
-                  className="!rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
+                  className="!rounded-full !border-0 !bg-[#00863e]"
                   onClick={() => handleConfirm(record.id)}
                 >
                   Tasdiqlash
                 </Button>
               </Tooltip>
-
               <Tooltip title="Bronni rad etish">
                 <Button
                   danger
@@ -301,28 +390,26 @@ export default function BronlarTable() {
           )}
 
           {(record.status === "CONFIRMED" || record.status === "ACTIVE") && (
-            <Tooltip title="Ijarani yakunlash">
-              <Button
-                type="primary"
-                size="small"
-                loading={completeBooking.isPending}
-                className="!rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
-                onClick={() => handleComplete(record.id)}
-              >
-                Yakunlash
-              </Button>
-            </Tooltip>
+            <Button
+              type="primary"
+              size="small"
+              loading={completeBooking.isPending}
+              className="!rounded-full !border-0 !bg-[#00863e]"
+              onClick={() => handleComplete(record.id)}
+            >
+              Yakunlash
+            </Button>
           )}
 
           {record.status === "COMPLETED" && (
-            <span className="inline-flex rounded-full bg-[#eef2f0] px-3 py-1.5 text-xs font-semibold text-[#5a675f]">
+            <span className="text-xs font-semibold text-[#5a675f]">
               Yakunlangan
               {record.ratingScore ? ` · ${record.ratingScore}/5` : ""}
             </span>
           )}
 
           {record.status === "REJECTED" && (
-            <span className="inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600">
+            <span className="text-xs font-semibold text-red-600">
               Rad etilgan
             </span>
           )}
@@ -334,14 +421,15 @@ export default function BronlarTable() {
   if (isLoading) {
     return (
       <div className="flex justify-center rounded-3xl border border-[#e5e9e7] bg-white py-20 text-[#00863e]">
-        Ma&apos;lumotlar yuklanmoqda...
+        Ma'lumotlar yuklanmoqda...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] md:flex-row md:items-center md:p-6">
+    <div className="w-full min-w-0 space-y-5">
+      {/* Header va statistika */}
+      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
             Egasi kabineti
@@ -352,31 +440,45 @@ export default function BronlarTable() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <div className="rounded-2xl border border-[#e5e9e7] bg-[#f6faf7] px-4 py-3">
-            <p className="text-xs text-[#8d9892]">Jami bronlar</p>
-            <p className="mt-1 text-xl font-bold text-[#1f2d25]">
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="min-w-0 rounded-2xl border border-[#e5e9e7] bg-[#f6faf7] p-3 sm:px-4 sm:py-3">
+            <p className="text-[11px] text-[#8d9892] sm:text-xs">
+              Jami bronlar
+            </p>
+            <p className="mt-1 text-xl font-bold text-[#1f2d25] sm:text-2xl">
               {items.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#f0d4a8] bg-[#fff4e5] px-4 py-3">
-            <p className="text-xs text-[#c47a10]">Kutilmoqda</p>
-            <p className="mt-1 text-xl font-bold text-[#c47a10]">
+          <div className="min-w-0 rounded-2xl border border-[#f0d4a8] bg-[#fff4e5] p-3 sm:px-4 sm:py-3">
+            <p className="text-[11px] text-[#c47a10] sm:text-xs">Kutilmoqda</p>
+            <p className="mt-1 text-xl font-bold text-[#c47a10] sm:text-2xl">
               {items.filter((x) => x.status === "PENDING_COMPANY").length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] px-4 py-3">
-            <p className="text-xs text-[#00863e]">Tasdiqlangan</p>
-            <p className="mt-1 text-xl font-bold text-[#00863e]">
+          <div className="min-w-0 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] p-3 sm:px-4 sm:py-3">
+            <p className="text-[11px] text-[#00863e] sm:text-xs">
+              Faol
+            </p>
+            <p className="mt-1 text-xl font-bold text-[#00863e] sm:text-2xl">
               {items.filter((x) => x.status === "CONFIRMED").length}
+            </p>
+          </div>
+
+          <div className="min-w-0 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] p-3 sm:px-4 sm:py-3">
+            <p className="text-[11px] text-[#00863e] sm:text-xs">
+              Yakunlangan
+            </p>
+            <p className="mt-1 text-xl font-bold text-[#00863e] sm:text-2xl">
+              {items.filter((x) => x.status === "COMPLETED").length}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+      {/* Desktop jadval */}
+      <div className="hidden overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)] md:block">
         <Table<ApiBooking>
           columns={columns}
           dataSource={items}
@@ -398,6 +500,226 @@ export default function BronlarTable() {
             ),
           }}
         />
+      </div>
+
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {items.length === 0 ? (
+          <div className="rounded-3xl border border-[#e5e9e7] bg-white py-12">
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="Hozircha bronlar mavjud emas"
+            />
+          </div>
+        ) : (
+          items.map((record) => {
+            const car = record.car;
+            const carName = car ? `${car.brand} ${car.model}` : "Mashina";
+            const carImage = carPrimaryImage(car?.images);
+            const days = bookingDays(record);
+            const menuItems = getActionItems(record);
+
+            return (
+              <div
+                key={record.id}
+                className="w-full min-w-0 overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_5px_18px_rgba(16,37,26,0.04)]"
+              >
+                {/* Mashina va amallar */}
+                <div className="flex min-w-0 items-start gap-3">
+                  <Image
+                    src={carImage}
+                    alt={carName}
+                    width={88}
+                    height={72}
+                    className="shrink-0 rounded-2xl object-cover"
+                    preview={{ src: carImage }}
+                  />
+
+                  <div className="min-w-0 flex-1 pt-1">
+                    <p className="break-words text-sm font-bold text-[#1f2d25]">
+                      {carName}
+                    </p>
+                    <p className="mt-1 break-all text-[11px] text-[#8d9892]">
+                      {record.code || record.id}
+                    </p>
+                    <span
+                      className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${
+                        statusStyles[record.status] ||
+                        "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+                      {statusLabels[record.status] || record.status}
+                    </span>
+                  </div>
+
+                  {menuItems.length > 0 && (
+                    <Dropdown
+                      trigger={["click"]}
+                      placement="bottomRight"
+                      menu={{ items: menuItems }}
+                    >
+                      <Button
+                        type="text"
+                        shape="circle"
+                        icon={<MoreOutlined className="text-xl" />}
+                        className="shrink-0 !bg-[#f3f6f4] !text-[#3f4b44]"
+                        aria-label="Bron amallari"
+                      />
+                    </Dropdown>
+                  )}
+                </div>
+
+                {/* Mijoz */}
+                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f6faf7] p-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-lg text-[#00863e]">
+                    <UserOutlined />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-medium text-[#8d9892]">
+                      Mijoz
+                    </p>
+                    <p className="break-words text-sm font-bold text-[#1f2d25]">
+                      {record.user?.fullName}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Ma'lumotlar */}
+                <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
+                      <PhoneOutlined className="text-[#00863e]" />
+                      Telefon
+                    </p>
+                    <a
+                      href={`tel:${record.phone}`}
+                      className="mt-1 block break-all text-xs font-semibold text-[#3f4b44]"
+                    >
+                      {record.phone || "-"}
+                    </a>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
+                      <IdcardOutlined className="text-[#00863e]" />
+                      Pasport
+                    </p>
+                    <p className="mt-1 break-all font-mono text-xs font-semibold text-[#3f4b44]">
+                      {record.passportNumber || "-"}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
+                      <CalendarOutlined className="text-[#00863e]" />
+                      Tug‘ilgan sana
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
+                      {formatDate(record.birthDate)}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
+                      <ClockCircleOutlined className="text-[#00863e]" />
+                      Ijara muddati
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
+                      {days > 0 ? `${days} kun` : "-"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Sana */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="min-w-0 rounded-xl border border-[#e5e9e7] p-3">
+                    <p className="flex items-center gap-1.5 text-[10px] text-[#8d9892]">
+                      <CalendarOutlined className="text-[#00863e]" />
+                      Boshlanishi
+                    </p>
+
+                    <p className="mt-2 text-sm font-bold text-[#00863e]">
+                      {formatDate(record.startAt)}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 rounded-xl border border-[#e5e9e7] p-3">
+                    <p className="flex items-center gap-1.5 text-[10px] text-[#8d9892]">
+                      <CalendarOutlined className="text-red-500" />
+                      Tugashi
+                    </p>
+
+                    <p className="mt-2 text-sm font-bold text-red-500">
+                      {formatDate(record.endAt)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Guvohnoma */}
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
+                      <FileImageOutlined className="text-[#00863e]" />
+                      Haydovchilik guvohnomasi
+                    </p>
+                    {!record.licenseImageUrl && (
+                      <p className="mt-1 text-xs text-[#8d9892]">
+                        Rasm yuklanmagan
+                      </p>
+                    )}
+                  </div>
+
+                  {record.licenseImageUrl && (
+                    <Image
+                      src={record.licenseImageUrl}
+                      alt="Guvohnoma"
+                      width={64}
+                      height={48}
+                      className="rounded-lg object-cover"
+                    />
+                  )}
+                </div>
+
+                {/* Izoh */}
+                {record.comment && (
+                  <div className="mt-4 rounded-xl bg-[#f6faf7] p-3">
+                    <p className="text-[10px] font-semibold text-[#8d9892]">
+                      Mijoz izohi
+                    </p>
+                    <p className="mt-1 break-words text-xs leading-5 text-[#3f4b44]">
+                      {record.comment}
+                    </p>
+                  </div>
+                )}
+
+                {/* Summa */}
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e5e9e7] pt-4">
+                  <div>
+                    <p className="text-[11px] text-[#8d9892]">Umumiy summa</p>
+                    <p className="mt-1 text-lg font-extrabold text-[#00863e]">
+                      {formatMoney(record.totalAmount)}
+                    </p>
+                  </div>
+
+                  {record.status === "COMPLETED" && (
+                    <span className="text-right text-xs font-semibold text-[#5a675f]">
+                      Yakunlangan
+                      {record.ratingScore ? ` · ${record.ratingScore}/5` : ""}
+                    </span>
+                  )}
+
+                  {record.status === "REJECTED" && (
+                    <span className="text-xs font-semibold text-red-600">
+                      Rad etilgan
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );

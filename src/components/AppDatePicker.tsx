@@ -392,7 +392,7 @@ type DateTimeProps = Omit<AppDatePickerProps, "showTime" | "format"> & {
 
 export function AppDateTimePicker({
   format = "DD.MM.YYYY",
-  yearMin = dayjs().year(),
+  yearMin = 1920,
   yearMax = dayjs().year() + 2,
   ...props
 }: DateTimeProps) {

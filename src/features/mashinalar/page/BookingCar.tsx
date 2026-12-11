@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  App,
-  Button,
-  Form,
-  Input,
-  Upload,
-  type UploadFile,
-} from "antd";
+import { App, Button, Form, Input, Upload, type UploadFile } from "antd";
 import {
   CalendarOutlined,
   CloudUploadOutlined,
@@ -46,6 +39,7 @@ import {
 type BookingFormValues = {
   phone: string;
   passportNumber: string;
+  birthDate:Dayjs;
   startAt: Dayjs;
   endAt: Dayjs;
   comment?: string;
@@ -185,7 +179,9 @@ export default function BookingCar() {
     const end = start.add(1, "day");
     form.setFieldsValue({
       phone: formatUzPhoneDisplay(saved?.phone || user.phone || ""),
+      birthDate: saved?.birthDate ? dayjs(saved.birthDate) : undefined,
       passportNumber: saved?.passportNumber || undefined,
+      pravaImg: saved,
       startAt: form.getFieldValue("startAt") ?? start,
       endAt: form.getFieldValue("endAt") ?? end,
     });
@@ -309,9 +305,7 @@ export default function BookingCar() {
       }
 
       setSubmitted(true);
-      message.success(
-        "Bron yuborildi! Kompaniya tasdiqlagach faol bo‘ladi.",
-      );
+      message.success("Bron yuborildi! Kompaniya tasdiqlagach faol bo‘ladi.");
       form.resetFields();
       setFileList([]);
       goToBronlarim();
@@ -354,10 +348,7 @@ export default function BookingCar() {
 
   return (
     <div className="rent-bron-page">
-      <div
-        className="rent-bron-shell"
-        style={shellStyle}
-      >
+      <div className="rent-bron-shell" style={shellStyle}>
         <div className="rent-bron-head">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -437,6 +428,25 @@ export default function BookingCar() {
                     maxLength={9}
                     className="rent-bron-input"
                     onFocus={scrollFieldIntoView}
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  name="birthDate"
+                  label="Tug'ilgan kun"
+                  className="sm:col-span-2"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Tug'ilgan kuningizni kiriting",
+                    },
+                  ]}
+                >
+                  <BookingDateField
+                    className="w-full rent-bron-input"
+                    placeholder="Tug'ilgan kuningiz"
+                    
+                    // suffixIcon={<CalendarOutlined/>}
                   />
                 </Form.Item>
               </div>

@@ -127,9 +127,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
       <nav
         ref={menuRef}
         className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-          scrolled || !home
-            ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
-            : "border-b border-transparent bg-white/70 backdrop-blur-md"
+          mobileOpen
+            ? "h-[100dvh] overflow-y-auto bg-white"
+            : scrolled || !home
+              ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
+              : "border-b border-transparent bg-white/70 backdrop-blur-md"
         }`}
         aria-label="Asosiy navigatsiya"
       >
@@ -216,15 +218,6 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             </Link>
 
             <Link
-              href="/cars"
-              onClick={onBookingClick}
-              className="group hidden min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#00863e] px-5 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(0,134,62,0.22)] transition-all hover:bg-[#006f35] hover:shadow-[0_8px_20px_rgba(0,134,62,0.28)] active:scale-[0.98] lg:inline-flex"
-            >
-              Mashina bron qilish
-              <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-
-            <Link
               href={
                 user
                   ? profilePath
@@ -272,7 +265,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
         {mobileOpen && (
           <div
             id="rent-mobile-menu"
-            className="absolute inset-x-0 top-full z-50 max-h-[min(72dvh,560px)] overflow-y-auto border-t border-[#e9eeeb] bg-white/98 px-3 py-2 shadow-[0_14px_32px_rgba(16,37,26,0.12)] backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:mt-1.5 sm:max-h-[min(80dvh,640px)] sm:w-[340px] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:p-3"
+            className="absolute inset-x-0 top-[56px] z-50 min-h-[calc(100dvh-56px)] border-t border-[#e9eeeb] bg-white px-3 py-4 shadow-[0_14px_32px_rgba(16,37,26,0.12)] sm:top-[68px] sm:min-h-[calc(100dvh-68px)] sm:px-5 sm:py-4 xl:hidden"
           >
             <div className="mb-2 lg:hidden">
               <NavbarSearch className="!gap-2 !px-3 !py-1.5" />

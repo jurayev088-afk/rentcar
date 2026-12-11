@@ -24,7 +24,7 @@ export default function NavbarSearch({
       return;
     }
     // Oddiy matn: brand sifatida yuboramiz (katalog filteri brand/model bilan ishlaydi)
-    router.push(`/cars?brand=${encodeURIComponent(q)}`);
+    router.push(`/cars?search=${encodeURIComponent(q)}`);
   };
 
   return (

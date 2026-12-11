@@ -16,6 +16,7 @@ export default function CarsPage() {
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     return {
+      search: searchParams.get('search') || undefined,
       regionId: searchParams.get("regionId") || undefined,
       brand: searchParams.get("brand") || undefined,
       model: searchParams.get("model") || undefined,

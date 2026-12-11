@@ -52,7 +52,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="cursor-pointer text-[11px] text-[#dfe2e3] transition hover:text-[#67df85] sm:text-xs"
+                    className="cursor-pointer text-[11px] text-[#dfe2e3] sm:text-xs"
                   >
                     {label}
                   </Link>
@@ -77,7 +77,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
               </a>
               <a
                 href="tel:+998931055475"
-                className="flex items-center gap-1.5 text-[#dfe2e3] transition hover:text-[#67df85]"
+                className="flex items-center gap-1.5 text-[#dfe2e3]"
               >
                 <Phone className="h-3.5 w-3.5 shrink-0 text-[#b8bec1]" aria-hidden />
                 +998 93 105 54 75
