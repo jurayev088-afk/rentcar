@@ -29,7 +29,7 @@ export default function Header2() {
     }
 
     router.push(
-      "/register?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish",
+      "/login?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish",
     );
   };
 
