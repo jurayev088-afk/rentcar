@@ -29,7 +29,7 @@ export default function PopularCars({ data }: { data: HomeData }) {
       className={`${shell} scroll-mt-24 overflow-x-hidden py-[clamp(24px,3vw,44px)]`}
     >
       <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
-        <p className={eyebrow}>Top ijaralar</p>
+        <p className={eyebrow}>Top Moshinalar</p>
         <Link
           className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[#00863e] no-underline hover:underline"
           href="/top-mashinalar"
@@ -44,7 +44,7 @@ export default function PopularCars({ data }: { data: HomeData }) {
           Hozircha mashinalar yo‘q.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
           {cars.map((car) => (
             <CarCard key={car.id} car={car} />
           ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Form, Select } from "antd";
-import { Car, MapPin, Search, ArrowRight, Tag, Tags, CarFront } from "lucide-react";
+import { CarFront, MapPin, Search, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useRegions } from "../hooks/use-regions";
@@ -74,16 +74,16 @@ export default function HeaderSearch() {
   };
 
   const fieldClass =
-    "group flex h-15 flex-1 items-center gap-3.5 rounded-[19px] border border-[#e9ecef] bg-[#fafbfc] px-4 py-3 transition-all duration-200 hover:border-[#cbded3] hover:bg-white focus-within:border-[#00863e] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(0,134,62,0.07)] sm:px-5";
+    "group flex h-12 flex-1 items-center gap-2.5 rounded-[12px] border border-[#e3e8e5] bg-white px-3 py-1 transition-all duration-200 hover:border-[#cbded3] focus-within:border-[#00863e] focus-within:shadow-[0_0_0_3px_rgba(0,134,62,0.07)]";
 
   const itemClass =
     "!mb-0 min-w-0 flex-1 [&_.ant-form-item-control-input]:!min-h-0 [&_.ant-form-item-control-input-content]:min-w-0";
 
   const iconClass =
-    "flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#e8f3ec] text-[#00863e] transition-colors group-hover:bg-[#dceee3]";
+    "flex h-6 w-6 shrink-0 items-center justify-center text-[#44524a]";
 
   const selectClass =
-    "!h-auto w-full !border-0 !bg-transparent !p-0 !shadow-none [&_.ant-select-selector]:!h-auto [&_.ant-select-selector]:!min-h-0 [&_.ant-select-selector]:!border-0 [&_.ant-select-selector]:!bg-transparent [&_.ant-select-selector]:!p-0 [&_.ant-select-selector]:!shadow-none [&_.ant-select-selection-item]:!text-[15px] [&_.ant-select-selection-item]:!font-semibold [&_.ant-select-selection-item]:!leading-[1.4] [&_.ant-select-selection-item]:!text-[#17211c] [&_.ant-select-selection-placeholder]:!text-[14px] [&_.ant-select-selection-placeholder]:!font-medium [&_.ant-select-selection-placeholder]:!text-[#9aa19d] [&_.ant-select-arrow]:!text-[#8a9690]";
+    "!h-auto w-full !border-0 !bg-transparent !p-0 !shadow-none [&_.ant-select-selector]:!h-auto [&_.ant-select-selector]:!min-h-0 [&_.ant-select-selector]:!border-0 [&_.ant-select-selector]:!bg-transparent [&_.ant-select-selector]:!p-0 [&_.ant-select-selector]:!shadow-none [&_.ant-select-selection-item]:!text-[14px] [&_.ant-select-selection-item]:!font-medium [&_.ant-select-selection-item]:!leading-[1.4] [&_.ant-select-selection-item]:!text-[#17211c] [&_.ant-select-selection-placeholder]:!text-[13px] [&_.ant-select-selection-placeholder]:!font-normal [&_.ant-select-selection-placeholder]:!text-[#9aa19d] [&_.ant-select-arrow]:!text-[#8a9690]";
 
   const onSelectOpenChange = (open: boolean) => {
     if (open) window.dispatchEvent(new Event("rent-select-open"));
@@ -95,14 +95,21 @@ export default function HeaderSearch() {
       onFinish={onFinish}
       layout="vertical"
       initialValues={{ brand: ALL_BRANDS }}
-      className="mb-6! w-full rounded-[22px] border border-white bg-white p-2.5 shadow-[0_16px_50px_rgba(20,35,28,0.10)] max-[600px]:mb-0! max-[600px]:p-2 sm:mb-10! sm:rounded-[30px] sm:p-4 lg:p-[18px]"
+      className="w-full rounded-[18px] border border-[#e8ede9] bg-white p-2.5 shadow-[0_6px_24px_rgba(20,35,28,0.05)] max-[600px]:p-2.5 sm:p-3"
     >
-      <div className="flex w-full min-w-0 flex-col gap-2.5 p-2 max-[600px]:gap-1.5 max-[600px]:p-1 sm:gap-3.5 sm:p-3 lg:flex-row lg:items-stretch lg:gap-3">
-        <div className={`${fieldClass} max-[600px]:h-11 max-[600px]:gap-2 max-[600px]:rounded-[12px] max-[600px]:px-2.5 max-[600px]:py-1.5`}>
-          <div className={`${iconClass} max-[600px]:h-7 max-[600px]:w-7 max-[600px]:rounded-[9px]`}>
-            <MapPin size={19} strokeWidth={2} className="max-[600px]:h-3.5 max-[600px]:w-3.5" />
+      <div className="mb-2.5 flex items-center gap-2 px-1 sm:mb-3">
+        <Search size={16} strokeWidth={2.4} className="shrink-0 text-[#00863e]" />
+        <h2 className="m-0 text-[13px] font-bold leading-tight text-[#17211c] sm:text-sm">
+          O‘zingizga mos mashinani qidiring
+        </h2>
+      </div>
+
+      <div className="flex w-full min-w-0 flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-stretch">
+        <div className={fieldClass}>
+          <div className={iconClass}>
+            <MapPin size={17} strokeWidth={1.9} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col">
             <Form.Item name="regionId" className={itemClass}>
               <Select
                 size="large"
@@ -126,11 +133,11 @@ export default function HeaderSearch() {
           </div>
         </div>
 
-        <div className={`${fieldClass} max-[600px]:h-11 max-[600px]:gap-2 max-[600px]:rounded-[12px] max-[600px]:px-2.5 max-[600px]:py-1.5`}>
-          <div className={`${iconClass} max-[600px]:h-7 max-[600px]:w-7 max-[600px]:rounded-[9px]`}>
-            <Tags size={19} strokeWidth={2} className="max-[600px]:h-3.5 max-[600px]:w-3.5" />
+        <div className={fieldClass}>
+          <div className={iconClass}>
+            <Tags size={17} strokeWidth={1.9} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col">
             <Form.Item name="brand" className={itemClass}>
               <Select
                 size="large"
@@ -154,11 +161,11 @@ export default function HeaderSearch() {
           </div>
         </div>
 
-        <div className={`${fieldClass} max-[600px]:h-11 max-[600px]:gap-2 max-[600px]:rounded-[12px] max-[600px]:px-2.5 max-[600px]:py-1.5`}>
-          <div className={`${iconClass} max-[600px]:h-7 max-[600px]:w-7 max-[600px]:rounded-[9px]`}>
-            <CarFront size={19} strokeWidth={2} className="max-[600px]:h-3.5 max-[600px]:w-3.5" />
+        <div className={`${fieldClass} max-[600px]:hidden`}>
+          <div className={iconClass}>
+            <CarFront size={17} strokeWidth={1.9} />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col">
             <Form.Item name="model" className={itemClass}>
               <Select
                 size="large"
@@ -188,11 +195,10 @@ export default function HeaderSearch() {
           type="primary"
           htmlType="submit"
           size="large"
-          icon={<Search size={20} strokeWidth={2.3} />}
-          className="h-15! rounded-[15px]! !bg-[#00863e] hover:!bg-[#006f35] max-[600px]:h-10! max-[600px]:text-[13px]!"
+          icon={<Search size={18} strokeWidth={2.3} />}
+          className="h-12! w-full! rounded-[10px]! !bg-[#00863e] text-[13px]! font-bold shadow-none hover:!bg-[#006f35] lg:w-auto! lg:min-w-[160px]! lg:text-sm!"
         >
-          Mashina qidirish
-          <ArrowRight size={17} />
+          Qidirish
         </Button>
       </div>
     </Form>

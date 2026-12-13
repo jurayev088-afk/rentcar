@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import MobileSnapRow, { SnapSlide } from "@/src/components/MobileSnapRow";
 import { categoryImage } from "@/src/lib/media";
 import type { Category, HomeData } from "@/src/types/api";
@@ -51,7 +54,7 @@ function CategoryCard({
     <Link
       href={`/cars?categoryId=${encodeURIComponent(category.id)}`}
       prefetch
-      className={`relative flex h-[128px] w-full overflow-hidden rounded-[20px] bg-gradient-to-r ${theme} no-underline  ring-1 ring-[#d7e8dd] active:opacity-95 sm:h-[148px] sm:rounded-[22px] sm:transition sm:hover:ring-[#b9dfc6]`}
+      className={`relative flex h-[128px] w-full overflow-hidden rounded-[20px] bg-gradient-to-r ${theme} no-underline ring-1 ring-[#d7e8dd] active:opacity-95 sm:h-[148px] sm:rounded-[22px] sm:transition sm:hover:ring-[#b9dfc6]`}
     >
       <div className="relative z-[2] flex w-[38%] min-w-0 flex-col justify-between py-3.5 pl-3.5 pr-1 sm:w-[36%] sm:py-4 sm:pl-4">
         <div>
@@ -90,8 +93,94 @@ function CategoryCard({
 
 export default function CategoryNavStrip({ data }: { data: HomeData }) {
   const categories = data.categories ?? [];
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const animationRef = useRef<number | null>(null);
+  const [pages, setPages] = useState(1);
+  const [active, setActive] = useState(0);
+
+  const syncScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const pageCount = Math.max(
+      1,
+      Math.ceil((el.scrollWidth - 1) / Math.max(el.clientWidth, 1)),
+    );
+    const pageIndex = Math.min(
+      pageCount - 1,
+      Math.max(0, Math.round(el.scrollLeft / Math.max(el.clientWidth, 1))),
+    );
+    setPages(pageCount);
+    setActive(pageIndex);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    syncScroll();
+    el.addEventListener("scroll", syncScroll, { passive: true });
+    window.addEventListener("resize", syncScroll);
+
+    return () => {
+      el.removeEventListener("scroll", syncScroll);
+      window.removeEventListener("resize", syncScroll);
+    };
+  }, [syncScroll, categories.length]);
+
+  useEffect(() => {
+    return () => {
+      if (animationRef.current !== null) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, []);
 
   if (categories.length === 0) return null;
+
+  /** 300ms davomida silliq (ease-in-out) siljitish */
+  const animateTo = (target: number, duration = 500) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    if (animationRef.current !== null) {
+      cancelAnimationFrame(animationRef.current);
+    }
+
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const dest = Math.min(Math.max(target, 0), max);
+    const start = el.scrollLeft;
+    const begin = performance.now();
+
+    // snap-mandatory animatsiya paytida har bir qadamni orqaga qaytaradi —
+    // shuning uchun animatsiya davomida vaqtincha o‘chiramiz
+    el.style.scrollSnapType = "none";
+
+    const ease = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - begin) / duration);
+      el.scrollLeft = start + (dest - start) * ease(progress);
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(tick);
+      } else {
+        el.scrollLeft = dest;
+        el.style.scrollSnapType = "";
+        animationRef.current = null;
+      }
+    };
+
+    animationRef.current = requestAnimationFrame(tick);
+  };
+
+  const scrollByCard = (direction: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = card ? card.getBoundingClientRect().width + 12 : el.clientWidth;
+    animateTo(el.scrollLeft + direction * step);
+  };
 
   return (
     <section
@@ -112,7 +201,7 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
         </Link>
       </div>
 
-      {/* Mobile: 1 tadan snap + nuqtalar (yonida yana bor) */}
+      {/* Mobile: 1 tadan snap + nuqtalar (o‘zgarmagan) */}
       <div className="sm:hidden">
         <MobileSnapRow perPage={1} gapClassName="gap-0" showDots>
           {categories.map((category, index) => (
@@ -123,16 +212,67 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
         </MobileSnapRow>
       </div>
 
-      {/* Desktop grid */}
-      <div className="hidden grid-cols-2 gap-2.5 sm:grid sm:gap-3 lg:grid-cols-4">
-        {categories.map((category, index) => (
-          <CategoryCard
-            key={category.id}
-            category={category}
-            index={index}
-          />
-        ))}
+      {/* Desktop: eski kartalar, faqat karusel ko‘rinishida */}
+      <div className="relative hidden sm:block">
+        <button
+          type="button"
+          aria-label="Oldingi kategoriyalar"
+          onClick={() => scrollByCard(-1)}
+          className="absolute -left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#1f2d25] shadow-[0_6px_20px_rgba(16,37,26,0.18)] ring-1 ring-black/5 transition hover:bg-[#f3f9f5] active:scale-95 lg:-left-5"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </button>
+
+        <div
+          ref={scrollerRef}
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{
+            WebkitOverflowScrolling: "touch",
+            touchAction: "pan-x pan-y pinch-zoom",
+          }}
+        >
+          {categories.map((category, index) => (
+            <div
+              key={category.id}
+              className="w-[calc((100%-0.75rem)/2)] shrink-0 snap-start lg:w-[calc((100%-2.25rem)/4)]"
+            >
+              <CategoryCard category={category} index={index} />
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          aria-label="Keyingi kategoriyalar"
+          onClick={() => scrollByCard(1)}
+          className="absolute -right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#1f2d25] shadow-[0_6px_20px_rgba(16,37,26,0.18)] ring-1 ring-black/5 transition hover:bg-[#f3f9f5] active:scale-95 lg:-right-5"
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden />
+        </button>
       </div>
+
+      {pages > 1 ? (
+        <div
+          className="mt-4 hidden items-center justify-center gap-1.5 sm:flex"
+          role="tablist"
+          aria-label="Kategoriya sahifalari"
+        >
+          {Array.from({ length: pages }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`${i + 1}-sahifa`}
+              aria-current={i === active ? "true" : undefined}
+              onClick={() => animateTo(i * (scrollerRef.current?.clientWidth ?? 0))}
+              className={`rounded-full transition-all ${
+                i === active
+                  ? "h-2 w-2 bg-[#00863e]"
+                  : "h-1.5 w-1.5 bg-[#c8d0cb]"
+              }`}
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

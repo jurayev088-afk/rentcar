@@ -3,90 +3,115 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { message } from "antd";
-import { ArrowRight } from "lucide-react";
+import { App } from "antd";
+import { ArrowRight, CarFront, MapPin, Plus } from "lucide-react";
+
 import { useUser } from "../constants/UseMeContext";
 import HeaderSearch from "./HeaderSearch";
+import HomeMap from "../features/home/components/HomeMap";
+import malibu from "../../public/malibu.png";
 
 export default function Header2() {
+  const {message} = App.useApp()
   const { user } = useUser();
   const router = useRouter();
 
-  const onListCar = (e: React.MouseEvent) => {
+  const onListCar = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (user?.role === "OWNER") return;
+
     e.preventDefault();
+
     if (user?.role === "RENTER") {
       message.warning(
         "Siz mijozsiz — mashina joylash uchun kompaniya nomidan kirishingiz kerak",
       );
       return;
     }
+
     router.push(
       "/register?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish",
     );
   };
 
   return (
-    <>
-      <div className="rent-hero-copy mx-auto w-[min(calc(100%-80px),944px)] pt-[35px] max-[860px]:w-[min(calc(100%-40px),760px)] max-[860px]:min-h-[220px] max-[860px]:pt-[24px] max-[600px]:min-h-0 max-[600px]:w-[calc(100%-32px)] max-[600px]:pt-3 max-[365px]:w-[calc(100%-24px)] lg:w-[min(calc(100%-8vw),1440px)] lg:pt-[clamp(35px,3.4vw,50px)]">
-        <h1 className="mb-[11px] text-[36px] font-bold leading-[1.08] tracking-[-0.04em] max-[600px]:mb-2 max-[600px]:text-[clamp(26px,7vw,34px)] max-[600px]:leading-[1.08] max-[600px]:tracking-[-0.03em] lg:text-[clamp(36px,3.52vw,53px)]">
-          Avtomobilingizni
-          <br />
-          tanlang.
-          <br />
-          <em className="rent-hero-accent not-italic">Safaringizni boshlang.</em>
-        </h1>
-
-        <p className="rent-hero-lead mb-[18px] max-w-[clamp(224px,20vw,300px)] text-[clamp(12px,1.02vw,15px)] font-medium leading-[1.45] max-[860px]:text-xs max-[600px]:mb-3 max-[600px]:max-w-[260px] max-[600px]:text-[12px] max-[600px]:leading-[1.4] lg:max-w-[clamp(178px,18vw,270px)]">
-          O‘zingizga mos avtomobilni toping. Avtomobilni ijaraga oling yoki bir
-          platformada ijaraga bering.
-        </p>
-
-        <div className="flex flex-wrap gap-[11px] max-[600px]:gap-2 max-[365px]:gap-1.5">
-          <Link
-            href="/cars"
-            className="rent-hero-cta-primary inline-flex min-h-[30px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-gradient-to-r from-[#00813d] via-[#008a40] to-[#00813d] px-3.5 text-[clamp(12px,1.07vw,16px)] font-bold no-underline shadow-[0_3px_6px_rgba(0,105,46,0.21)] transition hover:bg-[#006f35] max-[860px]:min-h-10 max-[860px]:px-4 max-[600px]:min-h-9 max-[600px]:px-3.5 max-[600px]:text-[12px] max-[365px]:px-3 lg:min-h-[clamp(30px,3vw,44px)]"
-          >
-            Mashinalarni ko‘rish
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          </Link>
-
-          <Link
-            href={
-              user?.role === "OWNER"
-                ? "/profile/owner/moshinalarim/qoshish"
-                : "/register?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish"
-            }
-            onClick={onListCar}
-            className="rent-hero-cta-secondary inline-flex min-h-[30px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#8e959a] bg-[#e3e6e8]/50 px-3.5 text-[clamp(12px,1.07vw,16px)] font-bold no-underline transition hover:bg-[#f5f6f7] max-[860px]:min-h-10 max-[860px]:px-4 max-[600px]:min-h-9 max-[600px]:px-3.5 max-[600px]:text-[12px] max-[365px]:px-3 lg:min-h-[clamp(30px,3vw,44px)]"
-          >
-            Ijaraga berish
-          </Link>
-        </div>
-      </div>
-
-      {/* Natural height — konteyner ichida bo‘sh joy qolmasin */}
-      <div
-        className="pointer-events-none relative mx-auto -mb-2 hidden w-[min(100%,440px)] max-[600px]:mt-1 max-[600px]:block"
-        aria-hidden="true"
-      >
+    <div className="mx-auto w-[min(calc(100%-24px),1240px)] pt-3 sm:w-[min(calc(100%-40px),1240px)] sm:pt-5 lg:pt-6">
+      <section className="relative overflow-hidden min-h-[200px] lg:min-h-[430px]">
         <Image
-          src="/images/rent-home/hero-mobile.webp"
-          alt=""
-          width={880}
-          height={520}
+          src={malibu}
+          alt="Oq Chevrolet Malibu"
+          fill
           priority
-          sizes="(max-width: 600px) 100vw, 440px"
-          className="h-auto w-full object-contain object-top [mask-image:linear-gradient(#000_0%,#000_78%,transparent_100%)]"
+          className=" w-full! h-50! rounded-2xl!"
         />
-      </div>
 
-      <div
-        id="booking"
-        className="relative z-[2] mx-auto mt-2 w-[min(calc(100%-32px),1100px)] max-[600px]:-mt-8 max-[600px]:w-[calc(100%-20px)] max-[365px]:w-[calc(100%-16px)] sm:w-[min(calc(100%-40px),1100px)] lg:mt-6 lg:w-[min(calc(100%-48px),1240px)]"
-      >
+        <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-0 hidden w-[72%] sm:block lg:w-[68%]">
+          <Image
+            src={malibu}
+            alt="Oq Chevrolet Malibu"
+            fill
+            priority
+            sizes="(max-width: 1200px) 72vw, 850px"
+            className="object-cover object-[58%_center]"
+          />
+        </div>
+
+        <div className="z-[2] max-w-[650px] px-2 py-2 sm:px-8 sm:py-9 lg:px-11 lg:py-12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#dcebe1] bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#00863e] backdrop-blur-sm sm:text-xs">
+            <span className="h-2 w-2 rounded-full bg-[#00863e]" />
+            RentoCar — avtomobil ijara platformasi
+          </div>
+
+          <div className="absolute bottom-2 t-5 flex items-start gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <Link
+              href="/cars"
+              className="inline-flex py-2 items-center justify-center gap-2 rounded-xl bg-[#00863e] px-2 text-[12px] font-bold text-white no-underline shadow-[0_7px_20px_rgba(0,134,62,0.2)] transition hover:bg-[#006f35] sm:h-12 sm:px-2 sm:text-sm"
+            >
+              <CarFront size={17} />
+              Mashinalar
+              <ArrowRight size={15} />
+            </Link>
+
+            <Link
+              href={
+                user?.role === "OWNER"
+                  ? "/profile/owner/moshinalarim/qoshish"
+                  : "/register?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish"
+              }
+              onClick={onListCar}
+              className="inline-flex py-2 items-center justify-center gap-1 rounded-xl border border-[#cdded2] bg-white/95 px-2 text-[12px] font-bold text-[#26332b] no-underline backdrop-blur-sm transition hover:border-[#00863e] hover:text-[#00863e] sm:h-12 sm:px-2 sm:text-sm"
+            >
+              <Plus size={16} />
+              Ijaraga berish
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-4 overflow-hidden rounded-[20px] border border-[#e8ede9] bg-white p-2 shadow-[0_8px_30px_rgba(20,35,28,0.05)] sm:mt-5 sm:rounded-[24px] sm:p-4 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:p-5">
+        <div className="flex flex-col justify-between lg:w-[36%] lg:pl-2">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf5ee] text-[#00863e] sm:h-9 sm:w-9">
+                <MapPin size={18} />
+              </div>
+
+              <div>
+                <h2 className="m-0 text-[14px] font-bold leading-snug text-[#17211c] sm:text-[17px]">
+                  Xaritada ko'rish
+                </h2>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative mt-3 h-[135px] w-full overflow-hidden rounded-[14px] border border-[#eef2ef] sm:h-[165px] lg:mt-0 lg:h-[155px] lg:w-[64%] lg:rounded-[16px]">
+          <HomeMap />
+        </div>
+      </section>
+
+      <section className="relative z-[2] mt-4 sm:mt-5">
         <HeaderSearch />
-      </div>
-    </>
+      </section>
+    </div>
   );
 }
