@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { App } from "antd";
 import { ArrowRight, CarFront, MapPin, Plus } from "lucide-react";
 
+import logo from "../../public/logo.jpeg";
 import { useUser } from "../constants/UseMeContext";
 import HeaderSearch from "./HeaderSearch";
 import HomeMap from "../features/home/components/HomeMap";
 import malibu from "../../public/malibu.png";
 
 export default function Header2() {
-  const {message} = App.useApp()
+  const { message } = App.useApp();
   const { user } = useUser();
   const router = useRouter();
 
@@ -34,8 +35,8 @@ export default function Header2() {
   };
 
   return (
-    <div className="mx-auto w-[min(calc(100%-24px),1240px)] pt-3 sm:w-[min(calc(100%-40px),1240px)] sm:pt-5 lg:pt-6">
-      <section className="relative overflow-hidden min-h-[200px] lg:min-h-[430px]">
+    <div className="mx-auto w-[min(calc(100%-24px),1240px)] pt-1 sm:w-[min(calc(100%-40px),1240px)] sm:pt-5 lg:pt-3">
+      {/* <section className="relative overflow-hidden min-h-[200px] lg:min-h-[430px]">
         <Image
           src={malibu}
           alt="Oq Chevrolet Malibu"
@@ -85,28 +86,45 @@ export default function Header2() {
             </Link>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-[#e8ede9] bg-white p-2 shadow-[0_8px_30px_rgba(20,35,28,0.05)] sm:mt-5 sm:rounded-[24px] sm:p-4 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:p-5">
-        <div className="flex flex-col justify-between lg:w-[36%] lg:pl-2">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf5ee] text-[#00863e] sm:h-9 sm:w-9">
-                <MapPin size={18} />
-              </div>
+      <section className="relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-[22px] bg-gradient-to-r from-[#007335] via-[#00863e] to-[#009c49] p-1 shadow-[0_10px_28px_rgba(0,134,62,0.28)] sm:mt-5 sm:gap-5 sm:rounded-[26px] sm:p-4 lg:gap-6 lg:p-5">
+        {/* Chap tomondagi dekorativ radar / to'lqin halqalari (rasmdagidek) */}
+        <div className="pointer-events-none absolute -left-8 top-1/2 h-[145px] w-[145px] -translate-y-1/2 rounded-full border border-white/10 sm:-left-6 sm:h-[185px] sm:w-[185px] lg:-left-4 lg:h-[215px] lg:w-[215px]" />
+        <div className="pointer-events-none absolute -left-14 top-1/2 h-[195px] w-[195px] -translate-y-1/2 rounded-full border border-white/[0.06] sm:-left-12 sm:h-[245px] sm:w-[245px] lg:-left-10 lg:h-[285px] lg:w-[285px]" />
 
-              <div>
-                <h2 className="m-0 text-[14px] font-bold leading-snug text-[#17211c] sm:text-[17px]">
-                  Xaritada ko'rish
-                </h2>
-              </div>
-            </div>
+        {/* Chap tomon — Oq doira ichida logo va oq matnlar */}
+        <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3 pl-1 sm:gap-4 sm:pl-2 lg:gap-5">
+          <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_rgba(0,0,0,0.12)] sm:h-[72px] sm:w-[72px] lg:h-[84px] lg:w-[84px]">
+            <Image
+              src={logo}
+              alt="RentoCar"
+              width={64}
+              height={64}
+              className="h-9 w-9 object-contain sm:h-12 sm:w-12 lg:h-14 lg:w-14"
+            />
+          </div>
+
+          <div className="min-w-0">
+            <h2 className="m-0 text-[16px] font-extrabold leading-tight tracking-[-0.3px] text-white sm:text-[21px] lg:text-[25px]">
+              Xaritada ko‘rish
+            </h2>
+
+            <p className="mt-1 mb-0 text-[12px] font-medium leading-snug text-white/85 sm:text-[14px] lg:text-[16px]">
+              Mashinalar xaritada
+            </p>
           </div>
         </div>
 
-        <div className="relative mt-3 h-[135px] w-full overflow-hidden rounded-[14px] border border-[#eef2ef] sm:h-[165px] lg:mt-0 lg:h-[155px] lg:w-[64%] lg:rounded-[16px]">
+        {/* O'ng tomon — xarita */}
+        <Link
+          href="/xarita"
+          className="group relative z-10 block h-[88px] w-[42%] shrink-0 overflow-hidden rounded-[15px] border-2 border-white/85 bg-white shadow-[0_6px_18px_rgba(0,0,0,0.14)] transition-transform duration-200 hover:scale-[1.015] sm:h-[112px] sm:rounded-[18px] lg:h-[128px] lg:w-[44%]"
+        >
           <HomeMap />
-        </div>
+
+          <div className="pointer-events-none absolute inset-0 rounded-[13px] ring-1 ring-inset ring-black/5" />
+        </Link>
       </section>
 
       <section className="relative z-[2] mt-4 sm:mt-5">

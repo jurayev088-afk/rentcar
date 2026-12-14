@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Form, Select } from "antd";
+import { Button, Form, Input, Select } from "antd";
 import { CarFront, MapPin, Search, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -90,117 +90,118 @@ export default function HeaderSearch() {
   };
 
   return (
-    <Form
-      form={form}
-      onFinish={onFinish}
-      layout="vertical"
-      initialValues={{ brand: ALL_BRANDS }}
-      className="w-full rounded-[18px] border border-[#e8ede9] bg-white p-2.5 shadow-[0_6px_24px_rgba(20,35,28,0.05)] max-[600px]:p-2.5 sm:p-3"
-    >
-      <div className="mb-2.5 flex items-center gap-2 px-1 sm:mb-3">
-        <Search size={16} strokeWidth={2.4} className="shrink-0 text-[#00863e]" />
-        <h2 className="m-0 text-[13px] font-bold leading-tight text-[#17211c] sm:text-sm">
-          O‘zingizga mos mashinani qidiring
-        </h2>
+    // <Form
+    //   form={form}
+    //   onFinish={onFinish}
+    //   layout="vertical"
+    //   initialValues={{ brand: ALL_BRANDS }}
+    //   className="w-full rounded-[18px] border border-[#e8ede9] bg-white p-2.5 shadow-[0_6px_24px_rgba(20,35,28,0.05)] max-[600px]:p-2.5 sm:p-3"
+    // >
+    //   <div className="mb-2.5 flex items-center gap-2 px-1 sm:mb-3">
+    //     <Search size={16} strokeWidth={2.4} className="shrink-0 text-[#00863e]" />
+    //     <h2 className="m-0 text-[13px] font-bold leading-tight text-[#17211c] sm:text-sm">
+    //       O‘zingizga mos mashinani qidiring
+    //     </h2>
+    //   </div>
+
+    //   <div className="flex w-full min-w-0 flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-stretch">
+
+    //     <div className={fieldClass}>
+    //       <div className={iconClass}>
+    //         <Tags size={17} strokeWidth={1.9} />
+    //       </div>
+    //       <div className="flex min-w-0 flex-1 flex-col">
+    //         <Form.Item name="brand" className={itemClass}>
+    //           <Select
+    //             size="large"
+    //             showSearch
+    //             loading={brandsLoading}
+    //             placeholder="Brand tanlang"
+    //             optionFilterProp="label"
+    //             options={brandOptions}
+    //             className={selectClass}
+    //             listHeight={240}
+    //             getPopupContainer={() => document.body}
+    //             classNames={{ popup: { root: "rent-select-dropdown" } }}
+    //             placement="bottomLeft"
+    //             onOpenChange={onSelectOpenChange}
+    //             onChange={(value: string) => {
+    //               setSelectedBrand(value);
+    //               form.setFieldValue("model", undefined);
+    //             }}
+    //           />
+    //         </Form.Item>
+    //       </div>
+    //     </div>
+
+    //     <div className={`${fieldClass} max-[600px]:hidden`}>
+    //       <div className={iconClass}>
+    //         <CarFront size={17} strokeWidth={1.9} />
+    //       </div>
+    //       <div className="flex min-w-0 flex-1 flex-col">
+    //         <Form.Item name="model" className={itemClass}>
+    //           <Select
+    //             size="large"
+    //             showSearch
+    //             allowClear
+    //             loading={modelsLoading}
+    //             disabled={selectedBrand === ALL_BRANDS}
+    //             placeholder={
+    //               selectedBrand === ALL_BRANDS
+    //                 ? "Avval brand tanlang"
+    //                 : "Modelni tanlang"
+    //             }
+    //             optionFilterProp="label"
+    //             options={modelOptions}
+    //             className={selectClass}
+    //             listHeight={240}
+    //             getPopupContainer={() => document.body}
+    //             classNames={{ popup: { root: "rent-select-dropdown" } }}
+    //             placement="bottomLeft"
+    //             onOpenChange={onSelectOpenChange}
+    //           />
+    //         </Form.Item>
+    //       </div>
+    //     </div>
+
+    //     <Button
+    //       type="primary"
+    //       htmlType="submit"
+    //       size="large"
+    //       icon={<Search size={18} strokeWidth={2.3} />}
+    //       className="h-12! w-full! rounded-[10px]! !bg-[#00863e] text-[13px]! font-bold shadow-none hover:!bg-[#006f35] lg:w-auto! lg:min-w-[160px]! lg:text-sm!"
+    //     >
+    //       Qidirish
+    //     </Button>
+    //   </div>
+    // </Form>
+    <div className={fieldClass}>
+      <div className={iconClass}>
+        <Search size={17} strokeWidth={1.9} />
       </div>
-
-      <div className="flex w-full min-w-0 flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-stretch">
-        <div className={fieldClass}>
-          <div className={iconClass}>
-            <MapPin size={17} strokeWidth={1.9} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Form.Item name="regionId" className={itemClass}>
-              <Select
-                size="large"
-                showSearch
-                allowClear
-                loading={regionsLoading}
-                placeholder="Viloyatni tanlang"
-                optionFilterProp="label"
-                options={regions.map((region) => ({
-                  label: region.nameUz || region.name,
-                  value: region.id,
-                }))}
-                className={selectClass}
-                listHeight={240}
-                getPopupContainer={() => document.body}
-                classNames={{ popup: { root: "rent-select-dropdown" } }}
-                placement="bottomLeft"
-                onOpenChange={onSelectOpenChange}
-              />
-            </Form.Item>
-          </div>
-        </div>
-
-        <div className={fieldClass}>
-          <div className={iconClass}>
-            <Tags size={17} strokeWidth={1.9} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Form.Item name="brand" className={itemClass}>
-              <Select
-                size="large"
-                showSearch
-                loading={brandsLoading}
-                placeholder="Brand tanlang"
-                optionFilterProp="label"
-                options={brandOptions}
-                className={selectClass}
-                listHeight={240}
-                getPopupContainer={() => document.body}
-                classNames={{ popup: { root: "rent-select-dropdown" } }}
-                placement="bottomLeft"
-                onOpenChange={onSelectOpenChange}
-                onChange={(value: string) => {
-                  setSelectedBrand(value);
-                  form.setFieldValue("model", undefined);
-                }}
-              />
-            </Form.Item>
-          </div>
-        </div>
-
-        <div className={`${fieldClass} max-[600px]:hidden`}>
-          <div className={iconClass}>
-            <CarFront size={17} strokeWidth={1.9} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Form.Item name="model" className={itemClass}>
-              <Select
-                size="large"
-                showSearch
-                allowClear
-                loading={modelsLoading}
-                disabled={selectedBrand === ALL_BRANDS}
-                placeholder={
-                  selectedBrand === ALL_BRANDS
-                    ? "Avval brand tanlang"
-                    : "Modelni tanlang"
-                }
-                optionFilterProp="label"
-                options={modelOptions}
-                className={selectClass}
-                listHeight={240}
-                getPopupContainer={() => document.body}
-                classNames={{ popup: { root: "rent-select-dropdown" } }}
-                placement="bottomLeft"
-                onOpenChange={onSelectOpenChange}
-              />
-            </Form.Item>
-          </div>
-        </div>
-
-        <Button
-          type="primary"
-          htmlType="submit"
-          size="large"
-          icon={<Search size={18} strokeWidth={2.3} />}
-          className="h-12! w-full! rounded-[10px]! !bg-[#00863e] text-[13px]! font-bold shadow-none hover:!bg-[#006f35] lg:w-auto! lg:min-w-[160px]! lg:text-sm!"
-        >
-          Qidirish
-        </Button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Form.Item name="regionId" className={itemClass}>
+          {/* <Select
+            size="large"
+            showSearch
+            allowClear
+            loading={regionsLoading}
+            placeholder="Qidirish"
+            optionFilterProp="label"
+            options={regions.map((region) => ({
+              label: region.nameUz || region.name,
+              value: region.id,
+            }))}
+            className={selectClass}
+            listHeight={240}
+            getPopupContainer={() => document.body}
+            classNames={{ popup: { root: "rent-select-dropdown" } }}
+            placement="bottomLeft"
+            onOpenChange={onSelectOpenChange}
+          /> */}
+          <Input placeholder="Qidirish"  className={selectClass}/>
+        </Form.Item>
       </div>
-    </Form>
+    </div>
   );
 }
