@@ -1,3 +1,4 @@
+
 "use client";
 
 import { DatePicker } from "antd";
@@ -10,8 +11,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
-  type TouchEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -32,9 +31,12 @@ const MONTHS_UZ = [
 
 const popupToBody = () => document.body;
 
-type MenuOption = { value: number; label: string };
+type MenuOption = {
+  value: number;
+  label: string;
+};
 
-/** Hech qanday <input> yo‘q — iOS klaviatura ochilmaydi */
+/** Input ishlatilmaydi — iOS klaviaturasi ochilmaydi */
 function NoKeyboardMenu({
   value,
   options,
@@ -61,23 +63,32 @@ function NoKeyboardMenu({
   useEffect(() => {
     if (!open) return;
 
-    // Ochilish animatsiyasi / joylashuv paytida scroll yopib yubormasin
     let ignoreScrollUntil = Date.now() + 450;
 
     const place = () => {
       const btn = btnRef.current;
       if (!btn) return;
+
       const rect = btn.getBoundingClientRect();
       const width = Math.max(rect.width, 96);
+
       let left = rect.left;
+
       if (align === "right") left = rect.right - width;
-      if (align === "center") left = rect.left + rect.width / 2 - width / 2;
-      left = Math.min(Math.max(8, left), window.innerWidth - width - 8);
+      if (align === "center") {
+        left = rect.left + rect.width / 2 - width / 2;
+      }
+
+      left = Math.min(
+        Math.max(8, left),
+        window.innerWidth - width - 8,
+      );
 
       const gap = 6;
       const spaceBelow = window.innerHeight - rect.bottom - gap - 8;
       const spaceAbove = rect.top - gap - 8;
       const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
+
       const maxHeight = Math.max(
         160,
         Math.min(280, openUp ? spaceAbove : spaceBelow),
@@ -88,7 +99,9 @@ function NoKeyboardMenu({
         left,
         width,
         top: openUp ? undefined : rect.bottom + gap,
-        bottom: openUp ? window.innerHeight - rect.top + gap : undefined,
+        bottom: openUp
+          ? window.innerHeight - rect.top + gap
+          : undefined,
         maxHeight,
         zIndex: 3300,
       });
@@ -96,41 +109,51 @@ function NoKeyboardMenu({
 
     place();
 
-    // scrollIntoView(fixed) sahifani siljitib menyuni yopardi — faqat menu.scrollTop
     window.requestAnimationFrame(() => {
       const menu = document.querySelector<HTMLElement>(
         `[data-nk-menu="${listId}"]`,
       );
+
       const active = menu?.querySelector<HTMLElement>(
         ".rent-nk-menu__item.is-active",
       );
+
       if (menu && active) {
         menu.scrollTop = Math.max(
           0,
-          active.offsetTop - menu.clientHeight / 2 + active.clientHeight / 2,
+          active.offsetTop -
+            menu.clientHeight / 2 +
+            active.clientHeight / 2,
         );
       }
+
       ignoreScrollUntil = Date.now() + 200;
     });
 
-    const isInsideMenu = (t: EventTarget | null) =>
-      t instanceof Element && Boolean(t.closest(`[data-nk-menu="${listId}"]`));
+    const isInsideMenu = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(target.closest(`[data-nk-menu="${listId}"]`));
 
     const onDoc = (e: Event) => {
-      const t = e.target;
-      if (t instanceof Node && rootRef.current?.contains(t)) return;
-      if (isInsideMenu(t)) return;
+      const target = e.target;
+
+      if (target instanceof Node && rootRef.current?.contains(target)) {
+        return;
+      }
+
+      if (isInsideMenu(target)) return;
+
       setOpen(false);
     };
 
     const onScroll = (e: Event) => {
       if (Date.now() < ignoreScrollUntil) return;
       if (isInsideMenu(e.target)) return;
+
       setOpen(false);
     };
 
     window.addEventListener("resize", place);
-    // click/touchend — ochish clicki bilan race bo‘lmasin
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("touchend", onDoc, { passive: true });
     window.addEventListener("scroll", onScroll, true);
@@ -187,8 +210,9 @@ function NoKeyboardMenu({
         aria-expanded={open}
         onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => {
-          // Birinchi bosishda ochilib darhol yopilishini oldini olish
-          if (e.pointerType === "touch") e.stopPropagation();
+          if (e.pointerType === "touch") {
+            e.stopPropagation();
+          }
         }}
         onClick={(e) => {
           e.stopPropagation();
@@ -197,6 +221,7 @@ function NoKeyboardMenu({
       >
         {selected?.label ?? "—"}
       </button>
+
       {menu}
     </div>
   );
@@ -214,8 +239,12 @@ function PickerMonthYearHeader({
   yearMax: number;
 }) {
   const years: MenuOption[] = [];
+
   for (let y = yearMax; y >= yearMin; y -= 1) {
-    years.push({ value: y, label: String(y) });
+    years.push({
+      value: y,
+      label: String(y),
+    });
   }
 
   return (
@@ -234,7 +263,10 @@ function PickerMonthYearHeader({
         className="rent-picker-month-select"
         menuClassName="rent-picker-select-dropdown"
         value={value.month()}
-        options={MONTHS_UZ.map((label, i) => ({ value: i, label }))}
+        options={MONTHS_UZ.map((label, i) => ({
+          value: i,
+          label,
+        }))}
         onChange={(m) => onChange(value.month(m))}
       />
 
@@ -259,13 +291,16 @@ function PickerMonthYearHeader({
   );
 }
 
-export type AppDatePickerProps = Omit<DatePickerProps, "popupClassName"> & {
+export type AppDatePickerProps = Omit<
+  DatePickerProps,
+  "popupClassName"
+> & {
   yearMin?: number;
   yearMax?: number;
   popupClassName?: string;
 };
 
-/** Kompakt sana — input fokususlanmaydi, klaviatura yo‘q */
+/** Sana tanlash komponenti */
 export function AppDatePicker({
   className,
   popupClassName,
@@ -292,6 +327,7 @@ export function AppDatePicker({
 
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
+
   const isOpen = open ?? innerOpen;
 
   useEffect(() => {
@@ -303,22 +339,14 @@ export function AppDatePicker({
   const setOpen = (next: boolean) => {
     setInnerOpen(next);
     onOpenChange?.(next);
+
     if (next) {
       const nextSeed =
         (value && dayjs.isDayjs(value) && value.isValid() && value) ||
         pickerValue;
+
       setPickerValue(nextSeed);
     }
-  };
-
-  const openWithoutKeyboard = (e: MouseEvent | TouchEvent) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest(".ant-picker-clear")) return;
-    if (target?.closest(".ant-picker-dropdown")) return;
-    if (target?.closest(".rent-nk-menu")) return;
-    // Fokuslanishni to‘xtatadi → iOS klaviatura ochilmaydi
-    e.preventDefault();
-    if (!isOpen) setOpen(true);
   };
 
   const popupRoot = [
@@ -330,11 +358,7 @@ export function AppDatePicker({
     .join(" ");
 
   return (
-    <div
-      className="rent-picker-wrap"
-      onMouseDown={openWithoutKeyboard}
-      onTouchStart={openWithoutKeyboard}
-    >
+    <div className="rent-picker-wrap">
       <DatePicker
         {...props}
         value={value}
@@ -376,9 +400,13 @@ export function AppDatePicker({
                 yearMin={yearMin}
                 yearMax={yearMax}
               />
-              <div className="rent-picker-panel-body">{origin}</div>
+
+              <div className="rent-picker-panel-body">
+                {origin}
+              </div>
             </div>
           );
+
           return panelRender ? panelRender(body) : body;
         }}
       />
@@ -386,7 +414,10 @@ export function AppDatePicker({
   );
 }
 
-type DateTimeProps = Omit<AppDatePickerProps, "showTime" | "format"> & {
+type DateTimeProps = Omit<
+  AppDatePickerProps,
+  "showTime" | "format"
+> & {
   format?: string;
 };
 
@@ -406,17 +437,20 @@ export function AppDateTimePicker({
   );
 }
 
-const HOUR_OPTIONS: MenuOption[] = Array.from({ length: 24 }, (_, h) => ({
-  value: h,
-  label: String(h).padStart(2, "0"),
-}));
+const HOUR_OPTIONS: MenuOption[] = Array.from(
+  { length: 24 },
+  (_, h) => ({
+    value: h,
+    label: String(h).padStart(2, "0"),
+  }),
+);
 
 const MINUTE_OPTIONS: MenuOption[] = [0, 15, 30, 45].map((m) => ({
   value: m,
   label: String(m).padStart(2, "0"),
 }));
 
-/** HH : mm — faqat button, input yo‘q */
+/** Soat va daqiqani tanlash */
 export function RentTimeBoxes({
   hour = 12,
   minute = 0,
@@ -426,7 +460,9 @@ export function RentTimeBoxes({
   minute?: number;
   onChange?: (hour: number, minute: number) => void;
 }) {
-  const safeMinute = MINUTE_OPTIONS.some((o) => o.value === minute)
+  const safeMinute = MINUTE_OPTIONS.some(
+    (o) => o.value === minute,
+  )
     ? minute
     : 0;
 
@@ -440,9 +476,11 @@ export function RentTimeBoxes({
         align="center"
         onChange={(h) => onChange?.(h, safeMinute)}
       />
+
       <span className="rent-time-boxes__colon" aria-hidden>
         :
       </span>
+
       <NoKeyboardMenu
         className="rent-time-boxes__part"
         menuClassName="rent-time-boxes-dropdown"
