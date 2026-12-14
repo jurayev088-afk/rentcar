@@ -216,6 +216,8 @@ export default function CarDetails() {
       </div>
     );
   }
+  console.log(car);
+  
 
   const brand = brandLabel(car.brand);
   const category = car.category || "Kategoriya";

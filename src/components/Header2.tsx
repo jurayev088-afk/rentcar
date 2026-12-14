@@ -11,6 +11,7 @@ import { useUser } from "../constants/UseMeContext";
 import HeaderSearch from "./HeaderSearch";
 import HomeMap from "../features/home/components/HomeMap";
 import malibu from "../../public/malibu.png";
+import NavbarSearch from "./NavbarSearch";
 
 export default function Header2() {
   const { message } = App.useApp();
@@ -35,7 +36,7 @@ export default function Header2() {
   };
 
   return (
-    <div className="mx-auto w-[min(calc(100%-24px),1240px)] pt-1 sm:w-[min(calc(100%-40px),1240px)] sm:pt-5 lg:pt-3">
+    <div className="mx-auto w-[min(calc(100%-24px),1240px)] pt-1 sm:w-[min(calc(100%-10px),1240px)] sm:pt-2 lg:pt-3">
       {/* <section className="relative overflow-hidden min-h-[200px] lg:min-h-[430px]">
         <Image
           src={malibu}
@@ -88,7 +89,7 @@ export default function Header2() {
         </div>
       </section> */}
 
-      <section className="relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-[22px] bg-gradient-to-r from-[#007335] via-[#00863e] to-[#009c49] p-1 shadow-[0_10px_28px_rgba(0,134,62,0.28)] sm:mt-5 sm:gap-5 sm:rounded-[26px] sm:p-4 lg:gap-6 lg:p-5">
+      <section className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[22px] bg-gradient-to-r from-[#007335] via-[#00863e] to-[#009c49] p-1 shadow-[0_5px_28px_rgba(0,134,62,0.28)] sm:mt-5 sm:gap-5 sm:rounded-[26px] sm:p-4 lg:gap-6 lg:p-5">
         {/* Chap tomondagi dekorativ radar / to'lqin halqalari (rasmdagidek) */}
         <div className="pointer-events-none absolute -left-8 top-1/2 h-[145px] w-[145px] -translate-y-1/2 rounded-full border border-white/10 sm:-left-6 sm:h-[185px] sm:w-[185px] lg:-left-4 lg:h-[215px] lg:w-[215px]" />
         <div className="pointer-events-none absolute -left-14 top-1/2 h-[195px] w-[195px] -translate-y-1/2 rounded-full border border-white/[0.06] sm:-left-12 sm:h-[245px] sm:w-[245px] lg:-left-10 lg:h-[285px] lg:w-[285px]" />
@@ -128,7 +129,7 @@ export default function Header2() {
       </section>
 
       <section className="relative z-[2] mt-4 sm:mt-5">
-        <HeaderSearch />
+        <NavbarSearch />
       </section>
     </div>
   );

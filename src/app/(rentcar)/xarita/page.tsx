@@ -5,7 +5,7 @@ export default function page() {
   return (
     <div>
         <Navbar/>
-        <div className="w-full h-[calc(100dvh-80px)] min-h-[500px]">
+        <div className="w-full h-[calc(100dvh-122px)] min-h-[500px]">
             <HomeMap/>
         </div>
     </div>

@@ -23,10 +23,12 @@ export default function PopularCars({ data }: { data: HomeData }) {
     [data.topCars],
   );
 
+  
+
   return (
     <section
       id="popular"
-      className={`${shell} scroll-mt-24 overflow-x-hidden py-[clamp(24px,3vw,44px)]`}
+      className={`${shell} scroll-mt-24 overflow-x-hidden py-[clamp(5px,3vw,44px)]`}
     >
       <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
         <p className={eyebrow}>Top Moshinalar</p>

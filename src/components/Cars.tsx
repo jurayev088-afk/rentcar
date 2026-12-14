@@ -91,6 +91,8 @@ export function CarCard({
     axis: null as null | "x" | "y",
     swiping: false,
   });
+  console.log(car);
+  
 
   const goTo = useCallback(
     (index: number) => {
@@ -244,6 +246,11 @@ export function CarCard({
                 Ijarada
               </span>
             )}
+             {hasDiscount && available && (
+            <span className="absolute left-2 top-2 z-[1] rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
+              Chegirma
+            </span>
+          )}
             {images.length > 1 && (
               <div className="absolute bottom-1.5 left-1/2 z-[1] flex -translate-x-1/2 items-center gap-0.5">
                 {images.slice(0, 5).map((_, i) => (
@@ -259,17 +266,11 @@ export function CarCard({
               </div>
             )}
           </div>
-          <p className="mt-1.5 text-[12px] font-extrabold leading-tight text-[#1a1a1a]">
-            {formatPrice(car.price)}{" "}
-            <span className="text-[10px] font-semibold text-[#5a675f]">
-              so‘m/kun
-            </span>
+          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8a9690]">
+             {[car.region, car.district].filter(Boolean).join(", ") ||
+                "Manzil ko‘rsatilmagan"}
           </p>
-          {hasDiscount && (
-            <p className="text-[10px] text-[#8a9690] line-through">
-              {formatPrice(car.oldPrice)} so‘m
-            </p>
-          )}
+          
         </div>
 
         {/* O‘ng: info + actions */}
@@ -277,9 +278,7 @@ export function CarCard({
           <h2 className="m-0 line-clamp-1 text-[13px] font-extrabold uppercase leading-tight tracking-tight text-[#1a1a1a]">
             {carName}
           </h2>
-          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8a9690]">
-            {car.companyName || "Yoki o‘xshash avtomobil"}
-          </p>
+          
 
           <div className="mt-2 space-y-1">
             <div className="flex items-baseline justify-between gap-2">
@@ -288,6 +287,14 @@ export function CarCard({
                 {car.minDays || 1} kun
               </span>
             </div>
+            
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[11px] text-[#8a9690]">Kuniga:</span>
+              <span className="text-[12px] font-bold text-[#1a1a1a]">
+                {car?.price > 0 ? `${formatPrice(car?.price)} so‘m / kun` : "—"}
+              </span>
+            </div>
+
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] text-[#8a9690]">Garov:</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">

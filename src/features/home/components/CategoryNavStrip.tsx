@@ -186,7 +186,7 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
     <section
       id="categories"
       aria-label="Kategoriyalar"
-      className={`${shell} scroll-mt-24 py-[clamp(18px,2.4vw,32px)]`}
+      className={`${shell} scroll-mt-24 py-[clamp(10px,2.4vw,32px)]`}
     >
       <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4">
         <h2 className="m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] sm:text-[25px]">
