@@ -27,6 +27,25 @@ interface HomeMapContentProps {
 
 const DEFAULT_CENTER: Coordinates = [41.2995, 69.2401];
 
+function isEmbeddedBrowser() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /Telegram|Instagram|FBAN|FBAV|OKApp|VKClient|Line\//i.test(ua);
+}
+
+function geoErrorMessage(code: number) {
+  if (code === 1) {
+    if (isEmbeddedBrowser()) {
+      return "Havola ilova ichida ochilgan — joylashuv bloklangan. Uni Chrome yoki Safari brauzerida oching.";
+    }
+    return "Joylashuv ruxsati berilmagan. Brauzer sozlamalarida ushbu saytga joylashuv ruxsatini yoqing.";
+  }
+  if (code === 2) {
+    return "Joylashuvni aniqlab bo‘lmadi. Telefonning joylashuv xizmati yoqilganini tekshiring.";
+  }
+  return "Joylashuvni aniqlash vaqti tugadi. Qayta urinib ko‘ring.";
+}
+
 function compactPrice(value: number) {
   if (value >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")} mln`;
@@ -161,18 +180,28 @@ export default function HomeMapContent({
     }
 
     setLocationLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setSelectedPlace(null);
-        setCenter([position.coords.latitude, position.coords.longitude]);
-        setLocationLoading(false);
-      },
-      () => {
-        setError("Joylashuvni aniqlashga ruxsat berilmadi");
-        setLocationLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+
+    const requestPosition = (highAccuracy: boolean, timeout: number) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setSelectedPlace(null);
+          setCenter([position.coords.latitude, position.coords.longitude]);
+          setLocationLoading(false);
+        },
+        (geoError) => {
+          // GPS aniqligi sekin bo‘lsa (timeout / signal yo‘q), past aniqlik bilan qayta so‘raymiz.
+          if (highAccuracy && (geoError.code === 2 || geoError.code === 3)) {
+            requestPosition(false, 10000);
+            return;
+          }
+          setError(geoErrorMessage(geoError.code));
+          setLocationLoading(false);
+        },
+        { enableHighAccuracy: highAccuracy, timeout, maximumAge: 60000 },
+      );
+    };
+
+    requestPosition(true, 10000);
   };
 
   return (
