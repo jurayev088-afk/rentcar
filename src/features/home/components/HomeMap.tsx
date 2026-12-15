@@ -1,20 +1,24 @@
-
 "use client";
 
 import dynamic from "next/dynamic";
 
-const HomeMapContent = dynamic(
-  () => import("./HomeMapContent"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-full w-full flex items-center justify-center bg-gray-100 rounded-xl">
-        Xarita yuklanmoqda...
-      </div>
-    ),
-  }
-);
+import type { CarMarkerItem } from "@/src/types";
 
-export default function HomeMap() {
-  return <HomeMapContent />;
+const HomeMapContent = dynamic(() => import("./HomeMapContent"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center rounded-xl bg-gray-100 text-xs text-gray-500">
+      Xarita yuklanmoqda...
+    </div>
+  ),
+});
+
+export default function HomeMap({
+  compact = false,
+  cars = [],
+}: {
+  compact?: boolean;
+  cars?: CarMarkerItem[];
+}) {
+  return <HomeMapContent compact={compact} cars={cars} />;
 }

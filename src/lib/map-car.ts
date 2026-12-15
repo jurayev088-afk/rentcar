@@ -1,5 +1,5 @@
-import type { ApiCar } from "../types/api";
-import type { Car, CarStatus } from "../types";
+import type { ApiCar, ApiCarMarker } from "../types/api";
+import type { Car, CarMarkerItem, CarStatus } from "../types";
 import { toMoneyNumber } from "./format";
 import { carPrimaryImage, resolveMediaUrl } from "./media";
 
@@ -21,6 +21,45 @@ function mapStatus(status?: string): CarStatus {
     default:
       return "MAVJUD";
   }
+}
+
+function validCoordinate(value: unknown, limit: number) {
+  const n = Number(value);
+  return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+}
+
+/** Manzil matnida allaqachon bor bo‘lsa, tuman/viloyatni takrorlamaymiz */
+function appendPlace(parts: string[], value?: string | null) {
+  const text = value?.trim();
+  if (!text) return;
+  const joined = ` ${parts.join(" ").toLowerCase()} `;
+  if (joined.includes(` ${text.toLowerCase()}`)) return;
+  parts.push(text);
+}
+
+/** Xarita API payload → marker item (koordinatasi yo‘q mashina tashlab yuboriladi) */
+export function mapApiCarMarkerToUi(car: ApiCarMarker): CarMarkerItem | null {
+  const lat = validCoordinate(car.lat, 90);
+  const lng = validCoordinate(car.lng, 180);
+  if (lat === null || lng === null) return null;
+
+  const parts: string[] = [];
+  appendPlace(parts, car.address);
+  appendPlace(parts, car.district?.nameUz || car.district?.name);
+  appendPlace(parts, car.region?.nameUz || car.region?.name);
+  const address = parts.join(", ");
+
+  return {
+    id: car.id,
+    brand: car.brand,
+    model: car.model,
+    year: car.year,
+    price: toMoneyNumber(car.dailyPrice),
+    address,
+    image: carPrimaryImage(car.images),
+    lat,
+    lng,
+  };
 }
 
 /** Backend ApiCar → UI Car (Filter / Cars / CarDetails) */

@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { UploadFile } from "antd";
 import {
+  App,
   Input,
   Select,
   InputNumber,
   Button,
   Upload,
   Switch,
-  message,
 } from "antd";
 import {
   ArrowLeft,
@@ -37,6 +37,8 @@ import { brandLabel } from "@/src/lib/media";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { fetchStaticDistricts } from "@/src/lib/static-catalog";
+import type { District, Region } from "@/src/types/api";
 import {
   formatUzPhoneDisplay,
   plateDigitsOnly,
@@ -44,6 +46,7 @@ import {
   uzPhoneComplete,
 } from "@/src/lib/input-masks";
 import { useUser } from "@/src/constants/UseMeContext";
+import LocationPicker, { type ResolvedLocation } from "./LocationPicker";
 
 const FUEL_MAP: Record<string, string> = {
   Benzin: "BENZIN",
@@ -73,6 +76,179 @@ const TRANSMISSION_LABEL: Record<string, string> = {
   MEXANIKA: "Mexanika",
 };
 
+/** Koordinatani xavfsiz tekshirish — noto‘g‘ri qiymat yuborilmaydi */
+function validCoord(value: number | undefined, limit: number): number | undefined {
+  if (value == null) return undefined;
+  return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
+}
+
+/** Mashina ranglari — qo‘lda yozish o‘rniga tayyor tanlov */
+const CAR_COLORS: { label: string; hex: string }[] = [
+  { label: "Oq", hex: "#ffffff" },
+  { label: "Qora", hex: "#111827" },
+  { label: "Kulrang", hex: "#9ca3af" },
+  { label: "Kumush", hex: "#cbd5e1" },
+  { label: "Ko‘k", hex: "#2563eb" },
+  { label: "To‘q ko‘k", hex: "#1e3a8a" },
+  { label: "Qizil", hex: "#dc2626" },
+  { label: "Bordo", hex: "#7f1d1d" },
+  { label: "Yashil", hex: "#16a34a" },
+  { label: "Sariq", hex: "#facc15" },
+  { label: "Jigarrang", hex: "#92400e" },
+  { label: "Bej", hex: "#e7d8c9" },
+];
+
+/** "Toshkent viloyati" / "Toshkent shahri" kabi nomlarni solishtirish uchun soddalashtirish */
+const CYRILLIC_TO_LATIN: Record<string, string> = {
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  ғ: "g",
+  д: "d",
+  е: "e",
+  ё: "yo",
+  ж: "j",
+  з: "z",
+  и: "i",
+  й: "y",
+  к: "k",
+  қ: "q",
+  л: "l",
+  м: "m",
+  н: "n",
+  ң: "n",
+  о: "o",
+  ө: "o",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ў: "o",
+  ф: "f",
+  х: "x",
+  ҳ: "h",
+  ц: "ts",
+  ч: "ch",
+  ш: "sh",
+  щ: "sh",
+  ъ: "",
+  ы: "i",
+  ь: "",
+  э: "e",
+  ю: "yu",
+  я: "ya",
+};
+
+function transliterate(value: string): string {
+  return value.replace(/[а-яёўқғҳ]/g, (char) => CYRILLIC_TO_LATIN[char] ?? char);
+}
+
+function normalizePlaceName(value?: string | null): string {
+  return transliterate((value ?? "").toLowerCase())
+    .replace(/[‘’'ʻ`]/g, "")
+    .replace(
+      /\b(viloyati|viloyat|shahri|shahar|tumani|tuman|respublikasi|respublika)\b/g,
+      "",
+    )
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+/** "Olmaliq" va "Алмалык" kabi yozilish farqlari uchun undosh skelet */
+function placeSkeleton(value?: string | null): string {
+  return normalizePlaceName(value)
+    .replace(/[aeiouy]/g, "")
+    .replace(/q/g, "k")
+    .replace(/x/g, "h")
+    .replace(/kh/g, "h")
+    .replace(/ts/g, "s")
+    .replace(/ch/g, "c")
+    .replace(/sh/g, "s")
+    .replace(/j/g, "c");
+}
+
+/** Nomlar ro‘yxatidan Nominatim nomiga eng mos elementni topish */
+function matchByName<T extends { name?: string | null; nameUz?: string | null }>(
+  items: T[],
+  candidates: (string | undefined)[],
+): T | undefined {
+  const keys = candidates
+    .map((value) => normalizePlaceName(value))
+    .filter((value) => value.length >= 3);
+
+  for (const key of keys) {
+    const exact = items.find(
+      (item) => normalizePlaceName(item.nameUz || item.name) === key,
+    );
+    if (exact) return exact;
+  }
+
+  for (const key of keys) {
+    const partial = items.find((item) => {
+      const full = normalizePlaceName(item.nameUz || item.name);
+      return full.length >= 3 && (full.includes(key) || key.includes(full));
+    });
+    if (partial) return partial;
+  }
+
+  for (const key of keys) {
+    const skeleton = placeSkeleton(key);
+    if (skeleton.length < 3) continue;
+    const fuzzy = items.find(
+      (item) => placeSkeleton(item.nameUz || item.name) === skeleton,
+    );
+    if (fuzzy) return fuzzy;
+  }
+
+  return undefined;
+}
+
+/** Reverse geokod natijasidan viloyatni aniqlash */
+function resolveRegion(
+  regions: Region[],
+  location: ResolvedLocation,
+): Region | undefined {
+  const pickCityLevel = (matches: Region[]) =>
+    matches.find((region) => /shahar/i.test(region.nameUz || region.name)) ??
+    matches[0];
+  const pickRegionLevel = (matches: Region[]) =>
+    matches.find((region) => /viloyat/i.test(region.nameUz || region.name)) ??
+    matches[0];
+
+  const cityKey = normalizePlaceName(location.city);
+  if (cityKey.length >= 3) {
+    const matches = regions.filter((region) => {
+      const full = normalizePlaceName(region.nameUz || region.name);
+      return full.includes(cityKey);
+    });
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) return pickCityLevel(matches);
+  }
+
+  const stateKey = normalizePlaceName(location.region);
+  if (stateKey.length >= 3) {
+    const matches = regions.filter((region) =>
+      normalizePlaceName(region.nameUz || region.name).includes(stateKey),
+    );
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) {
+      return cityKey === stateKey ? pickCityLevel(matches) : pickRegionLevel(matches);
+    }
+  }
+
+  return matchByName(regions, [location.city, location.region]);
+}
+
+/** Server eski versiyada bo‘lsa lat/lng ni rad etadi — shu xatoni ajratamiz */
+function isUnsupportedCoordinateError(error: unknown): boolean {
+  const text = getApiErrorMessage(error, "").toLowerCase();
+  return (
+    text.includes("should not exist") &&
+    (text.includes("lat") || text.includes("lng"))
+  );
+}
+
 type Draft = {
   brand?: string;
   model?: string;
@@ -88,6 +264,8 @@ type Draft = {
   regionId?: string;
   districtId?: string;
   address?: string;
+  lat?: number;
+  lng?: number;
   price?: number;
   deposit?: number;
   minDays: number;
@@ -245,6 +423,7 @@ function UserBubble({
 }
 
 export default function AddCar() {
+  const { message } = App.useApp();
   const { user, apiUser } = useUser();
   const companyPhoneRaw =
     apiUser?.company?.phone || user?.phone || "";
@@ -282,6 +461,25 @@ export default function AddCar() {
     useDistricts(selectedRegionId);
   const createCar = useCreateCar();
   const updateCar = useUpdateCar();
+
+  /** Xaritada manzil tanlanganda viloyat/tumanni avtomatik to‘ldirish */
+  const applyResolvedLocation = async (location: ResolvedLocation) => {
+    const region = resolveRegion(regionsData, location);
+    if (!region) return;
+
+    setSelectedRegionId(region.id);
+    setDraft((d) => ({ ...d, regionId: region.id, districtId: undefined }));
+
+    try {
+      const districts = await fetchStaticDistricts<District>(region.id);
+      const district = matchByName(districts, [location.district, location.city]);
+      if (district) {
+        setDraft((d) => ({ ...d, districtId: district.id }));
+      }
+    } catch {
+      // Tarmoq xatosi — viloyat tanlangan holicha qoladi
+    }
+  };
 
   const params = useParams();
   const router = useRouter();
@@ -359,6 +557,8 @@ export default function AddCar() {
       regionId,
       districtId: apiEditingCar.district?.id,
       address: editingCar.address,
+      lat: apiEditingCar.lat ?? undefined,
+      lng: apiEditingCar.lng ?? undefined,
       price: editingCar.price,
       deposit: editingCar.deposit || undefined,
       minDays: editingCar.minDays ?? 1,
@@ -383,6 +583,7 @@ export default function AddCar() {
     editingCar,
     id,
     isEdit,
+    message,
     router,
   ]);
 
@@ -462,6 +663,13 @@ export default function AddCar() {
 
   const step = STEPS[stepIndex];
   const progress = ((stepIndex + 1) / STEPS.length) * 100;
+
+  const colorOptions = useMemo(() => {
+    if (draft.color && !CAR_COLORS.some((c) => c.label === draft.color)) {
+      return [...CAR_COLORS, { label: draft.color, hex: "#d7ddd9" }];
+    }
+    return CAR_COLORS;
+  }, [draft.color]);
 
   const regionName = regionsData.find((r) => r.id === draft.regionId);
   const districtName = districtsData.find((d) => d.id === draft.districtId);
@@ -589,6 +797,8 @@ export default function AddCar() {
       regionId: String(draft.regionId),
       districtId: draft.districtId ? String(draft.districtId) : undefined,
       address: draft.address ? String(draft.address) : undefined,
+      lat: validCoord(draft.lat, 90),
+      lng: validCoord(draft.lng, 180),
       dailyPrice: Number(draft.price),
       deposit:
         depositEnabled && draft.deposit != null
@@ -634,13 +844,30 @@ export default function AddCar() {
     try {
       setSaving(true);
       const payload = await buildPayload();
-      if (isEdit && id) {
-        await updateCar.mutateAsync({ id, payload });
-        message.success("Mashina muvaffaqiyatli yangilandi");
-      } else {
-        await createCar.mutateAsync(payload);
-        message.success("Mashina muvaffaqiyatli qo‘shildi");
+      const save = (data: typeof payload) =>
+        isEdit && id
+          ? updateCar.mutateAsync({ id, payload: data })
+          : createCar.mutateAsync(data);
+
+      try {
+        await save(payload);
+      } catch (error: unknown) {
+        if (!isUnsupportedCoordinateError(error)) throw error;
+        // Server hali lat/lng maydonini bilmaydi (eski deploy) — koordinatasiz qayta yuboramiz
+        const fallback = { ...payload };
+        delete fallback.lat;
+        delete fallback.lng;
+        await save(fallback);
+        message.warning(
+          "Mashina saqlandi, ammo koordinata server eski versiyasida saqlanmadi",
+        );
       }
+
+      message.success(
+        isEdit
+          ? "Mashina muvaffaqiyatli yangilandi"
+          : "Mashina muvaffaqiyatli qo‘shildi",
+      );
       router.push("/profile/owner/moshinalarim");
     } catch (error: unknown) {
       message.error(getApiErrorMessage(error, "Saqlashda xatolik yuz berdi"));
@@ -831,17 +1058,34 @@ export default function AddCar() {
           {step.id === "look" && (
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div>
-                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
+                <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
                   Rang
                 </p>
-                <Input
-                  size="large"
-                  placeholder="Masalan: Qora"
-                  value={draft.color}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, color: e.target.value }))
-                  }
-                />
+                <div className="grid grid-cols-3 gap-2">
+                  {colorOptions.map((color) => {
+                    const active = draft.color === color.label;
+                    return (
+                      <button
+                        key={color.label}
+                        type="button"
+                        onClick={() =>
+                          setDraft((d) => ({ ...d, color: color.label }))
+                        }
+                        className={`flex items-center gap-1.5 rounded-xl border px-2 py-2 text-[12px] font-semibold transition ${
+                          active
+                            ? "border-[#00863e] bg-[#eaf6ef] text-[#00863e]"
+                            : "border-[#e6ebe8] bg-white text-[#38443d] hover:border-[#c6d5cc]"
+                        }`}
+                      >
+                        <span
+                          className="h-4 w-4 shrink-0 rounded-full border border-black/15"
+                          style={{ background: color.hex }}
+                        />
+                        <span className="truncate">{color.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
@@ -1013,6 +1257,23 @@ export default function AddCar() {
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, address: e.target.value }))
                 }
+              />
+              <LocationPicker
+                value={
+                  draft.lat != null && draft.lng != null
+                    ? { lat: draft.lat, lng: draft.lng }
+                    : null
+                }
+                onChange={(value) =>
+                  setDraft((d) => ({ ...d, lat: value.lat, lng: value.lng }))
+                }
+                address={draft.address}
+                onAddressChange={(value) =>
+                  setDraft((d) => ({ ...d, address: value || undefined }))
+                }
+                onPlaceResolved={(location) => {
+                  void applyResolvedLocation(location);
+                }}
               />
             </div>
           )}

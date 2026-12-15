@@ -71,6 +71,19 @@ export const carStatus = [
 ];
 
 
+/** Xarita markeri (HomeMap / LocationPicker) */
+export type CarMarkerItem = {
+  id: string;
+  brand: string;
+  model: string;
+  year?: number;
+  price: number;
+  address: string;
+  image: string;
+  lat: number;
+  lng: number;
+};
+
 export interface Car {
   id: string;
   companyId?: string;

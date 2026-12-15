@@ -106,6 +106,8 @@ export type ApiCar = {
   color?: string | null;
   plateNumber?: string | null;
   address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   description?: string | null;
   airCondition?: boolean | null;
   engineCapacity?: number | null;
@@ -120,10 +122,28 @@ export type ApiCar = {
     name: string;
     logoUrl?: string | null;
     phone?: string | null;
+    address?: string | null;
+    lat?: number | null;
+    lng?: number | null;
   } | null;
   region?: { id: string; name: string; nameUz?: string | null } | null;
   district?: { id: string; name: string; nameUz?: string | null } | null;
   category?: Category | null;
+};
+
+/** GET /mashinalar/xarita — markerlar uchun yengil payload */
+export type ApiCarMarker = {
+  id: string;
+  brand: string;
+  model: string;
+  year?: number;
+  dailyPrice: number | string;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  images?: CarImage[];
+  region?: { name: string; nameUz?: string | null } | null;
+  district?: { name: string; nameUz?: string | null } | null;
 };
 
 export type HomeData = {
