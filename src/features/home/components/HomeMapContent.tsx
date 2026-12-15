@@ -14,7 +14,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ArrowRight } from "lucide-react";
 
-import AddressAutocomplete, { placeTitle, type NominatimPlace } from "./AddressAutocomplete";
+import AddressAutocomplete, {
+  placeTitle,
+  type NominatimPlace,
+} from "./AddressAutocomplete";
 import type { CarMarkerItem } from "@/src/types";
 import { brandLabel, formatPrice } from "@/src/lib/media";
 
@@ -33,15 +36,23 @@ function isEmbeddedBrowser() {
   return /Telegram|Instagram|FBAN|FBAV|OKApp|VKClient|Line\//i.test(ua);
 }
 
+function isIOSDevice() {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+}
+
 function geoErrorMessage(code: number) {
   if (code === 1) {
     if (isEmbeddedBrowser()) {
       return "Havola ilova ichida ochilgan — joylashuv bloklangan. Uni Chrome yoki Safari brauzerida oching.";
     }
-    return "Joylashuv ruxsati berilmagan. Brauzer sozlamalarida ushbu saytga joylashuv ruxsatini yoqing.";
+    if (isIOSDevice()) {
+      return "Joylashuv ruxsati bloklangan. Manzil satri yonidagi sozlamadan Location → Allow qiling (yoki iPhone Sozlamalar → Maxfiylik → Joylashuv xizmatlari → Safari).";
+    }
+    return "Joylashuv ruxsati berilmagan. Brauzer manzil satri yonidagi belgi orqali saytga joylashuv ruxsatini bering.";
   }
   if (code === 2) {
-    return "Joylashuvni aniqlab bo‘lmadi. Telefonning joylashuv xizmati yoqilganini tekshiring.";
+    return "Joylashuvni aniqlab bo‘lmadi. Telefonning joylashuv xizmati (GPS) yoqilganini tekshiring.";
   }
   return "Joylashuvni aniqlash vaqti tugadi. Qayta urinib ko‘ring.";
 }
@@ -50,7 +61,7 @@ function compactPrice(value: number) {
   if (value >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")} mln`;
   }
-  if (value >= 1_000) return `${Math.round(value / 1_000)} ming`;
+  if (value >= 1_000) return `${Math.round(value / 1000)} ming`;
   return String(value);
 }
 
@@ -167,18 +178,7 @@ export default function HomeMapContent({
     setSearch(placeTitle(place));
   };
 
-  const handleMyLocation = (e: MouseEvent<HTMLButtonElement>) => {
-    // Home pagedagi <Link href="/xarita"> ichida bosilganda sahifa o‘zgarib ketmasin.
-    e.preventDefault();
-    e.stopPropagation();
-
-    setError("");
-
-    if (!navigator.geolocation) {
-      setError("Brauzeringiz geolokatsiyani qo‘llab-quvvatlamaydi");
-      return;
-    }
-
+  const runGeolocation = () => {
     setLocationLoading(true);
 
     const requestPosition = (highAccuracy: boolean, timeout: number) => {
@@ -189,7 +189,6 @@ export default function HomeMapContent({
           setLocationLoading(false);
         },
         (geoError) => {
-          // GPS aniqligi sekin bo‘lsa (timeout / signal yo‘q), past aniqlik bilan qayta so‘raymiz.
           if (highAccuracy && (geoError.code === 2 || geoError.code === 3)) {
             requestPosition(false, 10000);
             return;
@@ -202,6 +201,41 @@ export default function HomeMapContent({
     };
 
     requestPosition(true, 10000);
+  };
+
+  const handleMyLocation = async (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setError("");
+
+    if (!navigator.geolocation) {
+      setError("Brauzeringiz geolokatsiyani qo‘llab-quvvatlamaydi");
+      return;
+    }
+
+    if (isEmbeddedBrowser()) {
+      setError(geoErrorMessage(1));
+      return;
+    }
+
+    // Agar brauzer Permissions API orqali holat "denied" ekanini ko'rsatsa,
+    // foydalanuvchiga sozlamalardan yoqish kerakligini tushuntiramiz.
+    if (navigator.permissions?.query) {
+      try {
+        const status = await navigator.permissions.query({
+          name: "geolocation",
+        });
+        if (status.state === "denied") {
+          setError(geoErrorMessage(1));
+          return;
+        }
+      } catch {
+        // Ba'zi brauzerlarda permissions.query xato berishi mumkin — getCurrentPosition davom etadi
+      }
+    }
+
+    runGeolocation();
   };
 
   return (
@@ -321,11 +355,19 @@ export default function HomeMapContent({
         <div
           className={
             compact
-              ? "absolute left-2 top-2 z-[1000] rounded-md bg-white/95 px-2 py-1 text-[10px] font-medium text-red-600 shadow"
-              : "absolute bottom-20 left-3 right-3 z-[1000] rounded-lg bg-white px-4 py-3 text-sm text-red-600 shadow-lg sm:left-auto sm:right-6 sm:w-auto"
+              ? "absolute left-2 top-2 z-[1000] flex items-start gap-1.5 rounded-md bg-white/95 px-2 py-1 text-[10px] font-medium text-red-600 shadow"
+              : "absolute bottom-20 left-3 right-3 z-[1000] flex items-start justify-between gap-3 rounded-lg bg-white px-4 py-3 text-sm text-red-600 shadow-lg sm:left-auto sm:right-6 sm:max-w-sm"
           }
         >
-          {error}
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Xabarni yopish"
+            className="shrink-0 text-xs font-bold text-gray-400 hover:text-gray-700"
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>
