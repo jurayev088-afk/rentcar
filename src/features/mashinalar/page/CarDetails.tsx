@@ -7,6 +7,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import SafeImage from "@/src/components/SafeImage";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -42,6 +43,18 @@ import {
   Phone,
   BadgeCheck,
 } from "lucide-react";
+
+const CarLocationMap = dynamic(
+  () => import("../components/CarLocationMap"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[260px] w-full items-center justify-center rounded-xl bg-[#eef2f0] text-xs font-medium text-[#8d9892] sm:h-[300px]">
+        Xarita yuklanmoqda...
+      </div>
+    ),
+  },
+);
 
 function formatPrice(price: number | string) {
   return formatMoney(price);
@@ -216,8 +229,6 @@ export default function CarDetails() {
       </div>
     );
   }
-  console.log(car);
-  
 
   const brand = brandLabel(car.brand);
   const category = car.category || "Kategoriya";
@@ -255,6 +266,19 @@ export default function CarDetails() {
       value: car.condition || "—",
     },
   ];
+
+  const lat = apiCar?.lat != null ? Number(apiCar.lat) : Number.NaN;
+  const lng = apiCar?.lng != null ? Number(apiCar.lng) : Number.NaN;
+  const hasCoords =
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180 &&
+    !(lat === 0 && lng === 0);
+  const locationLabel =
+    car.address ||
+    [car.district, car.region].filter(Boolean).join(", ") ||
+    "Manzil ko‘rsatilmagan";
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_40%,#f4f6f5_100%)]">
@@ -390,6 +414,55 @@ export default function CarDetails() {
                   ))}
                 </div>
               )}
+            </section>
+
+            {/* Location map */}
+            <section className="rounded-2xl border border-white/80 bg-white p-2.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-3">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
+                    Joylashuv
+                  </p>
+                  <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
+                    Mashina qayerda
+                  </h2>
+                </div>
+                {hasCoords && (
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-xs font-bold text-white no-underline transition hover:bg-[#006f35]"
+                  >
+                    <MapPin size={13} />
+                    Yo‘l ko‘rsatish
+                  </a>
+                )}
+              </div>
+
+              {hasCoords ? (
+                <CarLocationMap
+                  lat={lat}
+                  lng={lng}
+                  title={`${brand} ${car.model}`}
+                  address={locationLabel}
+                />
+              ) : (
+                <div className="flex h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl bg-[#f6faf7] text-center">
+                  <MapPin size={22} className="text-[#b0bbb5]" />
+                  <p className="text-sm font-semibold text-[#5a675f]">
+                    Joylashuv aniqlanmagan
+                  </p>
+                </div>
+              )}
+
+              <p className="mt-2 flex items-start gap-1.5 px-1 text-xs leading-5 text-[#6d7a73]">
+                <MapPin
+                  size={13}
+                  className="mt-0.5 shrink-0 text-[#00863e]"
+                />
+                <span>{locationLabel}</span>
+              </p>
             </section>
 
             {/* Specs */}
