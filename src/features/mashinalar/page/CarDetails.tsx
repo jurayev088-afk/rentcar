@@ -44,12 +44,12 @@ import {
   BadgeCheck,
 } from "lucide-react";
 
-const CarLocationMap = dynamic(
-  () => import("../components/CarLocationMap"),
+const CarLocationCard = dynamic(
+  () => import("../components/CarLocationCard"),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[260px] w-full items-center justify-center rounded-xl bg-[#eef2f0] text-xs font-medium text-[#8d9892] sm:h-[300px]">
+      <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-white/80 bg-white text-xs font-medium text-[#8d9892]">
         Xarita yuklanmoqda...
       </div>
     ),
@@ -126,6 +126,17 @@ export default function CarDetails() {
   const [activeImage, setActiveImage] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const [bookingPrompt, setBookingPrompt] = useState(false);
+  const [placement, setPlacement] = useState<"pending" | "mobile" | "desktop">(
+    "pending",
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setPlacement(query.matches ? "desktop" : "mobile");
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   const isRented = Boolean(apiCar?.isRented) || car?.status === "IJARADA";
 
@@ -135,13 +146,17 @@ export default function CarDetails() {
     else setBookingPrompt(true);
   }
 
-  const images = ((car?.images || []) as any[])
+  const images = (
+    (car?.images || []) as Array<
+      string | { url?: string; originalUrl?: string; thumbUrl?: string }
+    >
+  )
     .map((image) =>
       typeof image === "string"
         ? image
         : image?.originalUrl || image?.url || image?.thumbUrl,
     )
-    .filter(Boolean);
+    .filter((image): image is string => typeof image === "string" && image.length > 0);
 
   const nextImage = () => {
     setActiveImage((prev) => (images.length ? (prev + 1) % images.length : 0));
@@ -282,9 +297,9 @@ export default function CarDetails() {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_40%,#f4f6f5_100%)]">
-      <div className="mx-auto max-w-[1100px] px-3 pb-6 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:px-6">
-        {/* Top bar */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mx-auto max-w-[1100px] px-3 pb-32 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:px-6 lg:pb-8">
+        {/* Top bar (desktop) */}
+        <div className="mb-3 hidden flex-wrap items-center justify-between gap-2 lg:flex">
           <button
             type="button"
             onClick={() => router.back()}
@@ -308,8 +323,8 @@ export default function CarDetails() {
           </div>
         </div>
 
-        {/* Title */}
-        <div className="mb-4">
+        {/* Title (desktop — mobilda rasm ustida ko‘rsatiladi) */}
+        <div className="mb-4 hidden lg:block">
           <h1 className="text-2xl font-extrabold tracking-tight text-[#1f2d25] sm:text-3xl">
             {brand} {car.model}
           </h1>
@@ -330,8 +345,8 @@ export default function CarDetails() {
           {/* LEFT */}
           <div className="space-y-3.5">
             {/* Gallery */}
-            <section className="overflow-hidden rounded-2xl border border-white/80 bg-white p-2 shadow-[0_12px_28px_rgba(16,37,26,0.06)] sm:rounded-[22px]">
-              <div className="group relative h-[200px] overflow-hidden rounded-xl bg-[#0f1f16] sm:h-[280px] lg:h-[320px]">
+            <section className="-mx-3 overflow-hidden bg-white shadow-[0_12px_28px_rgba(16,37,26,0.06)] sm:mx-0 sm:rounded-[22px] sm:border sm:border-white/80 sm:p-2">
+              <div className="group relative h-[260px] overflow-hidden bg-[#0f1f16] sm:h-[280px] sm:rounded-xl lg:h-[320px]">
                 {images.length > 0 ? (
                   <SafeImage
                     src={images[activeImage]}
@@ -352,18 +367,27 @@ export default function CarDetails() {
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
 
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  aria-label="Orqaga"
+                  className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/65 lg:hidden"
+                >
+                  <ArrowLeft size={17} />
+                </button>
+
                 {images.length > 0 && (
                   <>
                     <button
                       type="button"
                       onClick={() => setLightbox(true)}
-                      className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-black/65"
+                      className="absolute left-3 top-3 z-10 hidden items-center gap-1.5 rounded-full bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-black/65 sm:inline-flex"
                     >
                       <Maximize2 size={14} />
                       Kattalashtirish
                     </button>
 
-                    <div className="absolute bottom-3 right-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
+                    <div className="absolute right-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur lg:bottom-3 lg:top-auto">
                       {activeImage + 1} / {images.length}
                     </div>
 
@@ -387,10 +411,40 @@ export default function CarDetails() {
                     )}
                   </>
                 )}
+
+                {/* Mobil: rasm ustidagi nom va manzil */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-8 pt-16 lg:hidden">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#7ee2a8]">
+                    {brand} · {category}
+                  </p>
+                  <p className="mt-0.5 text-xl font-extrabold leading-tight text-white">
+                    {brand} {car.model}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/85">
+                    <MapPin size={12} />
+                    {[car.region, car.district].filter(Boolean).join(", ") ||
+                      "Manzil ko‘rsatilmagan"}
+                  </p>
+                </div>
+
+                {images.length > 1 && (
+                  <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5 lg:hidden">
+                    {images.map((_, index) => (
+                      <span
+                        key={index}
+                        className={`h-1.5 rounded-full transition-all ${
+                          activeImage === index
+                            ? "w-5 bg-white"
+                            : "w-1.5 bg-white/60"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {images.length > 1 && (
-                <div className="mt-2 flex gap-2 overflow-x-auto px-0.5 pb-0.5">
+                <div className="mt-2 hidden gap-2 overflow-x-auto px-0.5 pb-0.5 sm:flex">
                   {images.map((image: string, index: number) => (
                     <button
                       key={index}
@@ -416,54 +470,16 @@ export default function CarDetails() {
               )}
             </section>
 
-            {/* Location map */}
-            <section className="rounded-2xl border border-white/80 bg-white p-2.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-3">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                    Joylashuv
-                  </p>
-                  <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
-                    Mashina qayerda
-                  </h2>
-                </div>
-                {hasCoords && (
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-xs font-bold text-white no-underline transition hover:bg-[#006f35]"
-                  >
-                    <MapPin size={13} />
-                    Yo‘l ko‘rsatish
-                  </a>
-                )}
-              </div>
-
-              {hasCoords ? (
-                <CarLocationMap
-                  lat={lat}
-                  lng={lng}
-                  title={`${brand} ${car.model}`}
-                  address={locationLabel}
-                />
-              ) : (
-                <div className="flex h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl bg-[#f6faf7] text-center">
-                  <MapPin size={22} className="text-[#b0bbb5]" />
-                  <p className="text-sm font-semibold text-[#5a675f]">
-                    Joylashuv aniqlanmagan
-                  </p>
-                </div>
-              )}
-
-              <p className="mt-2 flex items-start gap-1.5 px-1 text-xs leading-5 text-[#6d7a73]">
-                <MapPin
-                  size={13}
-                  className="mt-0.5 shrink-0 text-[#00863e]"
-                />
-                <span>{locationLabel}</span>
-              </p>
-            </section>
+            {/* Location map (desktop) */}
+            {placement === "desktop" && (
+              <CarLocationCard
+                lat={lat}
+                lng={lng}
+                title={`${brand} ${car.model}`}
+                address={locationLabel}
+                hasCoords={hasCoords}
+              />
+            )}
 
             {/* Specs */}
             <section className="rounded-2xl border border-white/80 bg-white p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
@@ -672,6 +688,43 @@ export default function CarDetails() {
               </div>
             </div>
           </aside>
+        </div>
+
+        {/* Location map (mobil — eng pastda) */}
+        {placement === "mobile" && (
+          <div className="mt-3.5">
+            <CarLocationCard
+              lat={lat}
+              lng={lng}
+              title={`${brand} ${car.model}`}
+              address={locationLabel}
+              hasCoords={hasCoords}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Mobil: doim ko‘rinib turadigan bron / qo‘ng‘iroq paneli */}
+      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[70] border-t border-[#e8ecea] bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2">
+          {car.phone && (
+            <a
+              href={`tel:${car.phone}`}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#d7e8dd] bg-white px-4 text-sm font-bold text-[#00863e] no-underline transition active:bg-[#eaf6ef]"
+            >
+              <Phone size={16} />
+              Qo‘ng‘iroq
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={openBooking}
+            disabled={authLoading || isRented}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-4 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition active:bg-[#006f35] disabled:bg-[#9fb3a8] disabled:shadow-none"
+          >
+            {isRented ? "Hozir ijarada" : "Bron qilish"}
+            {!isRented && <ArrowRight size={15} />}
+          </button>
         </div>
       </div>
 

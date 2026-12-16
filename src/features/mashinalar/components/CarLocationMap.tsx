@@ -42,30 +42,28 @@ export default function CarLocationMap({
   );
 
   return (
-    <div className="h-[260px] w-full overflow-hidden rounded-xl border border-[#e5e9e7] bg-[#eef2f0] sm:h-[300px]">
-      <MapContainer
-        center={[lat, lng]}
-        zoom={15}
-        scrollWheelZoom={false}
-        className="h-full w-full"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <Marker position={[lat, lng]} icon={icon}>
-          <Popup>
-            <div className="min-w-[160px]">
-              <p className="text-sm font-bold text-[#1f2d25]">{title}</p>
-              {address ? (
-                <p className="mt-1 text-xs leading-5 text-[#6d7a73]">
-                  {address}
-                </p>
-              ) : null}
-            </div>
-          </Popup>
-        </Marker>
-      </MapContainer>
-    </div>
+    <MapContainer
+      center={[lat, lng]}
+      zoom={15}
+      scrollWheelZoom={false}
+      className="h-full w-full"
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <Marker position={[lat, lng]} icon={icon}>
+        <Popup>
+          <div className="min-w-[160px]">
+            <p className="text-sm font-bold text-[#1f2d25]">{title}</p>
+            {address ? (
+              <p className="mt-1 text-xs leading-5 text-[#6d7a73]">
+                {address}
+              </p>
+            ) : null}
+          </div>
+        </Popup>
+      </Marker>
+    </MapContainer>
   );
 }
