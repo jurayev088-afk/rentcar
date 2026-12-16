@@ -44,17 +44,14 @@ import {
   BadgeCheck,
 } from "lucide-react";
 
-const CarLocationCard = dynamic(
-  () => import("../components/CarLocationCard"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-white/80 bg-white text-xs font-medium text-[#8d9892]">
-        Xarita yuklanmoqda...
-      </div>
-    ),
-  },
-);
+const CarLocationCard = dynamic(() => import("../components/CarLocationCard"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-white/80 bg-white text-xs font-medium text-[#8d9892]">
+      Xarita yuklanmoqda...
+    </div>
+  ),
+});
 
 function formatPrice(price: number | string) {
   return formatMoney(price);
@@ -115,8 +112,13 @@ export default function CarDetails() {
   const router = useRouter();
   const { user, loading: authLoading } = useUser();
 
-  const { data: apiCar, isLoading, isFetching, isError, isPending } =
-    useCar(id);
+  const {
+    data: apiCar,
+    isLoading,
+    isFetching,
+    isError,
+    isPending,
+  } = useCar(id);
   const car = useMemo(
     () => (apiCar ? mapApiCarToUi(apiCar) : undefined),
     [apiCar],
@@ -156,7 +158,9 @@ export default function CarDetails() {
         ? image
         : image?.originalUrl || image?.url || image?.thumbUrl,
     )
-    .filter((image): image is string => typeof image === "string" && image.length > 0);
+    .filter(
+      (image): image is string => typeof image === "string" && image.length > 0,
+    );
 
   const nextImage = () => {
     setActiveImage((prev) => (images.length ? (prev + 1) % images.length : 0));
@@ -297,7 +301,7 @@ export default function CarDetails() {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_40%,#f4f6f5_100%)]">
-      <div className="mx-auto max-w-[1100px] px-3 pb-32 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:px-6 lg:pb-8">
+      <div className="mx-auto max-w-[1100px] px-3 pb-3 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:px-6 lg:pb-8">
         {/* Top bar (desktop) */}
         <div className="mb-3 hidden flex-wrap items-center justify-between gap-2 lg:flex">
           <button
@@ -346,7 +350,7 @@ export default function CarDetails() {
           <div className="space-y-3.5">
             {/* Gallery */}
             <section className="-mx-3 overflow-hidden bg-white shadow-[0_12px_28px_rgba(16,37,26,0.06)] sm:mx-0 sm:rounded-[22px] sm:border sm:border-white/80 sm:p-2">
-              <div className="group relative h-[260px] overflow-hidden bg-[#0f1f16] sm:h-[280px] sm:rounded-xl lg:h-[320px]">
+              <div className="group relative h-[360px] overflow-hidden bg-[#0f1f16] sm:h-[280px] sm:rounded-xl lg:h-[320px]">
                 {images.length > 0 ? (
                   <SafeImage
                     src={images[activeImage]}
@@ -387,9 +391,9 @@ export default function CarDetails() {
                       Kattalashtirish
                     </button>
 
-                    <div className="absolute right-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur lg:bottom-3 lg:top-auto">
+                    {/* <div className="absolute right-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur lg:bottom-3 lg:top-auto">
                       {activeImage + 1} / {images.length}
-                    </div>
+                    </div> */}
 
                     {images.length > 1 && (
                       <>
@@ -413,7 +417,7 @@ export default function CarDetails() {
                 )}
 
                 {/* Mobil: rasm ustidagi nom va manzil */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-8 pt-16 lg:hidden">
+                {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-8 pt-16 lg:hidden">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[#7ee2a8]">
                     {brand} · {category}
                   </p>
@@ -425,7 +429,7 @@ export default function CarDetails() {
                     {[car.region, car.district].filter(Boolean).join(", ") ||
                       "Manzil ko‘rsatilmagan"}
                   </p>
-                </div>
+                </div> */}
 
                 {images.length > 1 && (
                   <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5 lg:hidden">
@@ -443,7 +447,7 @@ export default function CarDetails() {
                 )}
               </div>
 
-              {images.length > 1 && (
+              {/* {images.length > 1 && (
                 <div className="mt-2 hidden gap-2 overflow-x-auto px-0.5 pb-0.5 sm:flex">
                   {images.map((image: string, index: number) => (
                     <button
@@ -467,7 +471,7 @@ export default function CarDetails() {
                     </button>
                   ))}
                 </div>
-              )}
+              )} */}
             </section>
 
             {/* Location map (desktop) */}
@@ -610,81 +614,6 @@ export default function CarDetails() {
                   label="Manzil"
                   value={car.address || "—"}
                 />
-
-                <div className="pt-1.5">
-                  <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                    E’lon egasi
-                  </p>
-                  {car.companyId ? (
-                    <Link
-                      href={`/kompaniyalar/${car.companyId}`}
-                      className="flex items-center gap-2.5 rounded-xl border border-[#eaf6ef] bg-[#f6faf7] p-2.5 no-underline transition hover:border-[#b9dfc6]"
-                    >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm ring-1 ring-[#eaf6ef]">
-                        <Building2 size={18} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-[#1f2d25]">
-                          {car.companyName || "Kompaniya"}
-                        </span>
-                        <span className="mt-0.5 block text-[11px] text-[#8a9690]">
-                          {brand} {car.model} · {car.year}
-                        </span>
-                      </span>
-                      <ArrowRight size={14} className="text-[#00863e]" />
-                    </Link>
-                  ) : (
-                    <div className="flex items-center gap-2.5 rounded-xl bg-[#f6faf7] p-2.5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm">
-                        <CarFront size={18} />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#1f2d25]">
-                          {brand} {car.model}
-                        </p>
-                        <p className="text-[11px] text-[#8a9690]">
-                          {car.year} · {category}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {car.phone && (
-                  <a
-                    href={`tel:${car.phone}`}
-                    className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d7e8dd] bg-white py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:bg-[#eaf6ef]"
-                  >
-                    <Phone size={15} />
-                    Qo‘ng‘iroq qilish
-                  </a>
-                )}
-
-                {isRented ? (
-                  <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
-                    <p className="text-sm font-extrabold text-[#1d6fb8]">
-                      Bu mashina hozir ijarada
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
-                      Ijara tugagach qayta urinib ko‘ring.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={openBooking}
-                      disabled={authLoading}
-                      className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
-                    >
-                      Mashinani bron qilish
-                      <ArrowRight size={15} />
-                    </button>
-                    <p className="text-center text-[10px] leading-4 text-[#8a9690]">
-                      Bron orqali ijaraga olish uchun ariza yuborasiz.
-                    </p>
-                  </>
-                )}
               </div>
             </div>
           </aside>
@@ -705,7 +634,7 @@ export default function CarDetails() {
       </div>
 
       {/* Mobil: doim ko‘rinib turadigan bron / qo‘ng‘iroq paneli */}
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[70] border-t border-[#e8ecea] bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
+      {/* <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[1000] border-t border-[#e8ecea] bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-2">
           {car.phone && (
             <a
@@ -726,7 +655,7 @@ export default function CarDetails() {
             {!isRented && <ArrowRight size={15} />}
           </button>
         </div>
-      </div>
+      </div> */}
 
       <BookingAuthDialog
         carId={id}
@@ -791,6 +720,83 @@ export default function CarDetails() {
           </div>
         </div>
       )}
+
+      <div className="px-3 bg-white mx-3 rounded-xl mb-3">
+        <div className="pt-1.5">
+          <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
+            E’lon egasi
+          </p>
+          {car.companyId ? (
+            <Link
+              href={`/kompaniyalar/${car.companyId}`}
+              className="flex items-center gap-2.5 rounded-xl border border-[#eaf6ef] bg-[#f6faf7] p-2.5 no-underline transition hover:border-[#b9dfc6]"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm ring-1 ring-[#eaf6ef]">
+                <Building2 size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-[#1f2d25]">
+                  {car.companyName || "Kompaniya"}
+                </span>
+                <span className="mt-0.5 block text-[11px] text-[#8a9690]">
+                  {brand} {car.model} · {car.year}
+                </span>
+              </span>
+              <ArrowRight size={14} className="text-[#00863e]" />
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2.5 rounded-xl bg-[#f6faf7] p-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm">
+                <CarFront size={18} />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[#1f2d25]">
+                  {brand} {car.model}
+                </p>
+                <p className="text-[11px] text-[#8a9690]">
+                  {car.year} · {category}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {car.phone && (
+          <a
+            href={`tel:${car.phone}`}
+            className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d7e8dd] bg-white py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:bg-[#eaf6ef]"
+          >
+            <Phone size={15} />
+            Qo‘ng‘iroq qilish
+          </a>
+        )}
+
+        {isRented ? (
+          <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
+            <p className="text-sm font-extrabold text-[#1d6fb8]">
+              Bu mashina hozir ijarada
+            </p>
+            <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
+              Ijara tugagach qayta urinib ko‘ring.
+            </p>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={openBooking}
+              disabled={authLoading}
+              className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
+            >
+              Mashinani bron qilish
+              <ArrowRight size={15} />
+            </button>
+            <p className="text-center text-[10px] leading-4 text-[#8a9690]">
+              Bron orqali ijaraga olish uchun ariza yuborasiz.
+            </p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -82,7 +82,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#e8ecea] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[100000] border-t border-[#e8ecea] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       aria-label="Mobil navigatsiya"
     >
       <div className="mx-auto grid h-[64px] max-w-lg grid-cols-5 items-center px-1">
