@@ -940,3 +940,9 @@ button:disabled,
     display: none !important;
   }
 }
+
+/* Yandex xaritasining ichki "В карты" (Yandex Maps’da ochish) tugmasini yashirish.
+   Faqat /xarita sahifasida ko‘rsatiladi (showOpenMapsButton). */
+.rentocar-ym-hide-open-button .ymaps3--controls {
+  display: none !important;
+}

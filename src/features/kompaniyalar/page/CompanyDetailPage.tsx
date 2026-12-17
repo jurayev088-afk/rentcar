@@ -23,6 +23,8 @@ import {
 import { toMoneyNumber } from "@/src/lib/format";
 import { companyLogo } from "@/src/lib/media";
 import { mapApiCarToUi } from "@/src/lib/map-car";
+import { normalizePoint, pickUsableAddress } from "@/src/lib/yandex-navigation";
+import CarLocationCard from "@/src/features/mashinalar/components/CarLocationCard";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -100,6 +102,30 @@ export default function CompanyDetailPage() {
       (carsPages?.pages ?? []).flatMap((p) => p.items).map(mapApiCarToUi),
     [carsPages?.pages],
   );
+
+  /** Kompaniya joylashuvi: avval company.lat/lng, bo‘lmasa birinchi mashina koordinatasi */
+  const routeTarget = useMemo(() => {
+    const rawCars = (carsPages?.pages ?? []).flatMap((page) => page.items);
+    let coords = normalizePoint({ lat: company?.lat, lng: company?.lng });
+    if (!coords) {
+      for (const item of rawCars) {
+        const point = normalizePoint({ lat: item.lat, lng: item.lng });
+        if (point) {
+          coords = point;
+          break;
+        }
+      }
+    }
+    const address = pickUsableAddress(
+      company?.address,
+      ...rawCars.map((item) => item.address),
+    );
+    return {
+      lat: coords?.lat ?? null,
+      lng: coords?.lng ?? null,
+      address,
+    };
+  }, [carsPages?.pages, company]);
 
   const totalCars =
     carsPages?.pages?.[0]?.meta?.total ??
@@ -270,6 +296,21 @@ export default function CompanyDetailPage() {
             </div>
           </div>
         </section>
+
+        {(routeTarget.lat !== null || routeTarget.address) && (
+          <div className="mb-6">
+            <CarLocationCard
+              lat={routeTarget.lat ?? Number.NaN}
+              lng={routeTarget.lng ?? Number.NaN}
+              title={company.name}
+              address={routeTarget.address || "Manzil ko‘rsatilmagan"}
+              hasCoords={
+                routeTarget.lat !== null && routeTarget.lng !== null
+              }
+              companyAddress={company.address}
+            />
+          </div>
+        )}
 
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>

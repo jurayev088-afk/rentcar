@@ -1,26 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  MapContainer,
-  Marker,
-  TileLayer,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import AddressAutocomplete, {
-  type NominatimPlace,
-} from "@/src/features/home/components/AddressAutocomplete";
+import AddressAutocomplete from "@/src/features/home/components/AddressAutocomplete";
+import {
+  reverseGeocodeYandex,
+  type YandexPlace,
+} from "@/src/lib/yandex-geocode";
+import YandexMap, {
+  type YandexMapHandle,
+  type YandexMapMarker,
+} from "@/src/components/yandex/YandexMap";
 
 export type LocationValue = {
   lat: number;
   lng: number;
 };
 
-/** Nominatim `address` maydonidan viloyat/tuman nomlari */
+/** Yandex geokoder komponentlaridan viloyat/tuman nomlari */
 export type ResolvedLocation = {
   displayName: string;
   region?: string;
@@ -41,106 +38,75 @@ export type LocationPickerProps = {
 
 const DEFAULT_CENTER: LocationValue = { lat: 41.2995, lng: 69.2401 };
 
-function validCoord(value: unknown, limit: number): number | null {
-  const n = Number(value);
-  return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+function coordinateKey(lat: number, lng: number) {
+  return `${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
 
-function readAddress(value: unknown): Record<string, string> | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const raw = (value as { address?: unknown }).address;
-  if (!raw || typeof raw !== "object") return undefined;
-
-  const result: Record<string, string> = {};
-  for (const [key, item] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof item === "string" && item.trim()) result[key] = item;
-  }
-  return result;
-}
-
-function toResolvedLocation(
-  displayName: string,
-  address?: Record<string, string>,
-): ResolvedLocation {
+function resolvedFromPlace(place: YandexPlace): ResolvedLocation {
   return {
-    displayName,
-    region: address?.state || address?.region || address?.province,
-    district:
-      address?.city_district ||
-      address?.district ||
-      address?.suburb ||
-      address?.county ||
-      address?.town ||
-      address?.municipality ||
-      address?.village,
-    city:
-      address?.city ||
-      address?.town ||
-      address?.village ||
-      address?.municipality ||
-      address?.county,
+    displayName: place.displayName,
+    region: place.region,
+    district: place.district,
+    city: place.city,
   };
 }
 
-async function reverseGeocode(
-  lat: number,
-  lng: number,
-): Promise<ResolvedLocation | null> {
-  try {
-    const params = new URLSearchParams({
-      format: "jsonv2",
-      lat: String(lat),
-      lon: String(lng),
-      zoom: "18",
-      addressdetails: "1",
-      "accept-language": "uz,ru,en",
-    });
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?${params}`,
-      { headers: { Accept: "application/json" } },
-    );
-    if (!response.ok) return null;
-    const data: unknown = await response.json();
-    if (
-      data &&
-      typeof data === "object" &&
-      "display_name" in data &&
-      typeof (data as { display_name: unknown }).display_name === "string"
-    ) {
-      return toResolvedLocation(
-        (data as { display_name: string }).display_name,
-        readAddress(data),
-      );
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function Recenter({ value }: { value: LocationValue | null }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!value) return;
-    map.flyTo([value.lat, value.lng], Math.max(map.getZoom(), 15), {
-      duration: 0.8,
-    });
-  }, [map, value]);
-
-  return null;
-}
-
-function MapClickHandler({
-  onPick,
-}: {
-  onPick: (lat: number, lng: number) => void;
-}) {
-  useMapEvents({
-    click: (event) => onPick(event.latlng.lat, event.latlng.lng),
-  });
-
-  return null;
+function PickerPin() {
+  return (
+    <div
+      className="absolute left-0 top-0"
+      style={{ transform: "translate(-50%, -46px)" }}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: 40,
+          height: 48,
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "center",
+        }}
+      >
+        <span
+          style={{
+            position: "absolute",
+            top: 2,
+            width: 40,
+            height: 40,
+            borderRadius: 9999,
+            background: "rgba(0,134,62,0.20)",
+          }}
+        />
+        <div
+          style={{
+            position: "relative",
+            width: 30,
+            height: 30,
+            marginTop: 5,
+            borderRadius: "9999px 9999px 9999px 4px",
+            transform: "rotate(45deg)",
+            background: "#00863e",
+            border: "3px solid #ffffff",
+            boxShadow: "0 6px 16px rgba(0,0,0,0.28)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <span
+            style={{
+              transform: "rotate(-45deg)",
+              width: 10,
+              height: 10,
+              borderRadius: 9999,
+              background: "#ffffff",
+              display: "block",
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function LocationPickerContent({
@@ -152,36 +118,43 @@ export default function LocationPickerContent({
   className = "",
   heightClass = "h-[260px]",
 }: LocationPickerProps) {
+  const mapRef = useRef<YandexMapHandle | null>(null);
+  const reverseSeqRef = useRef(0);
   const [search, setSearch] = useState(address ?? "");
 
-  const markerIcon = useMemo(
-    () =>
-      L.divIcon({
-        className: "rentocar-location-picker-marker",
-        html: `
-          <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
-            <span style="position:absolute;width:34px;height:34px;border-radius:9999px;background:rgba(0,134,62,0.22);"></span>
-            <div style="position:relative;width:24px;height:24px;border-radius:9999px;background:#00863e;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.25);"></div>
-          </div>
-        `,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-      }),
-    [],
+  const [initialZoom] = useState(() => (value ? 15 : 11));
+  const center: LocationValue = value ?? DEFAULT_CENTER;
+  const lastFocusedKeyRef = useRef<string | null>(
+    value ? coordinateKey(value.lat, value.lng) : null,
   );
+
+  // Tashqaridan (masalan, tahrirlashda) kelgan koordinataga suramiz
+  useEffect(() => {
+    if (!value) return;
+    const key = coordinateKey(value.lat, value.lng);
+    if (lastFocusedKeyRef.current === key) return;
+    lastFocusedKeyRef.current = key;
+    mapRef.current?.focus([value.lng, value.lat], 15, 600);
+  }, [value]);
 
   const pick = useCallback(
     (lat: number, lng: number, resolved?: ResolvedLocation) => {
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      lastFocusedKeyRef.current = coordinateKey(lat, lng);
       onChange({ lat, lng });
+
       if (resolved) {
+        reverseSeqRef.current += 1;
         setSearch(resolved.displayName);
         onAddressChange?.(resolved.displayName);
         onPlaceResolved?.(resolved);
         return;
       }
-      void reverseGeocode(lat, lng).then((location) => {
-        if (!location) return;
+
+      const seq = ++reverseSeqRef.current;
+      void reverseGeocodeYandex(lat, lng).then((place) => {
+        if (!place || seq !== reverseSeqRef.current) return;
+        const location = resolvedFromPlace(place);
         setSearch(location.displayName);
         onAddressChange?.(location.displayName);
         onPlaceResolved?.(location);
@@ -190,50 +163,56 @@ export default function LocationPickerContent({
     [onChange, onAddressChange, onPlaceResolved],
   );
 
-  const handlePlaceSelect = (place: NominatimPlace) => {
-    const lat = validCoord(place.lat, 90);
-    const lng = validCoord(place.lon, 180);
-    if (lat === null || lng === null) return;
-    pick(lat, lng, toResolvedLocation(place.display_name, place.address));
+  const handlePlaceSelect = (place: YandexPlace) => {
+    const lat = Number(place.lat);
+    const lng = Number(place.lng);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lng) > 180
+    ) {
+      return;
+    }
+    pick(lat, lng, resolvedFromPlace(place));
+    mapRef.current?.focus([lng, lat], 15, 600);
   };
 
-  const center: LocationValue = value ?? DEFAULT_CENTER;
+  const markers = useMemo<YandexMapMarker[]>(() => {
+    if (!value) return [];
+    return [
+      {
+        id: "picker-marker",
+        coordinates: [value.lng, value.lat],
+        draggable: true,
+        zIndex: 10,
+        onDragEnd: (_id, coordinates) => {
+          pick(coordinates[1], coordinates[0]);
+        },
+        content: <PickerPin />,
+      },
+    ];
+  }, [value, pick]);
 
   return (
     <div className={`space-y-2 ${className}`}>
       <div className="relative overflow-hidden rounded-xl border border-[#e6ebe8] bg-[#eef2f0] shadow-sm">
         <div className={`relative ${heightClass} w-full`}>
-          <MapContainer
-            center={[center.lat, center.lng]}
-            zoom={value ? 15 : 11}
+          <YandexMap
+            ref={mapRef}
+            markers={markers}
+            initialCenter={[center.lng, center.lat]}
+            initialZoom={initialZoom}
             minZoom={5}
             maxZoom={19}
-            zoomControl
-            scrollWheelZoom={false}
-            className="h-full w-full"
-          >
-            <TileLayer
-              attribution=""
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-
-            <Recenter value={value} />
-            <MapClickHandler onPick={(lat, lng) => pick(lat, lng)} />
-
-            {value && (
-              <Marker
-                position={[value.lat, value.lng]}
-                icon={markerIcon}
-                draggable
-                eventHandlers={{
-                  dragend: (event: L.DragEndEvent) => {
-                    const point = event.target.getLatLng();
-                    pick(point.lat, point.lng);
-                  },
-                }}
-              />
-            )}
-          </MapContainer>
+            interactive
+            scrollZoom={false}
+            showZoomControls
+            controlsClassName="right-2 bottom-2"
+            onMapClick={(coordinates) => {
+              pick(coordinates[1], coordinates[0]);
+            }}
+          />
 
           <div className="pointer-events-none absolute inset-0 z-[500] ring-1 ring-inset ring-black/5" />
 

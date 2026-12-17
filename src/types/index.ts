@@ -71,6 +71,18 @@ export const carStatus = [
 ];
 
 
+export type CarCompanyInfo = {
+  id: string;
+  name: string;
+  logoUrl?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  ratingAvg?: number;
+  ratingCount?: number;
+};
+
 /** Xarita markeri (HomeMap / LocationPicker) */
 export type CarMarkerItem = {
   id: string;
@@ -82,6 +94,22 @@ export type CarMarkerItem = {
   image: string;
   lat: number;
   lng: number;
+  companyId?: string;
+  company?: CarCompanyInfo | null;
+};
+
+/** Xaritadagi kompaniya markeri (bir nechta avtomobil bitta nuqtada) */
+export type CompanyMapMarker = {
+  id: string;
+  name: string;
+  logoUrl?: string | null;
+  phone?: string | null;
+  address: string;
+  lat: number;
+  lng: number;
+  ratingAvg: number;
+  ratingCount: number;
+  cars: CarMarkerItem[];
 };
 
 export interface Car {

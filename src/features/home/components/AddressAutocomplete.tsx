@@ -9,39 +9,25 @@ import {
   type KeyboardEvent,
 } from "react";
 
-export type NominatimPlace = {
-  place_id: number;
-  display_name: string;
-  name?: string;
-  lat: string;
-  lon: string;
-  address?: Record<string, string>;
-};
+import {
+  placeTitle,
+  searchYandexPlaces,
+  YandexGeocodeError,
+  type YandexPlace,
+} from "@/src/lib/yandex-geocode";
+
+export { placeTitle, type YandexPlace };
 
 type AddressAutocompleteProps = {
   value: string;
   onValueChange: (value: string) => void;
-  onSelect: (place: NominatimPlace) => void;
+  onSelect: (place: YandexPlace) => void;
   onClear?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
   className?: string;
   inputClassName?: string;
 };
-
-export function placeTitle(place: NominatimPlace) {
-  const a = place.address ?? {};
-  return (
-    place.name ||
-    a.suburb ||
-    a.neighbourhood ||
-    a.city_district ||
-    a.town ||
-    a.village ||
-    a.city ||
-    place.display_name.split(",")[0]
-  );
-}
 
 export default function AddressAutocomplete({
   value,
@@ -55,7 +41,7 @@ export default function AddressAutocomplete({
 }: AddressAutocompleteProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const skipFetchRef = useRef(false);
-  const [results, setResults] = useState<NominatimPlace[]>([]);
+  const [results, setResults] = useState<YandexPlace[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -87,32 +73,15 @@ export default function AddressAutocomplete({
       setOpen(true);
 
       try {
-        const params = new URLSearchParams({
-          q: query,
-          format: "jsonv2",
-          limit: "7",
-          countrycodes: "uz",
-          addressdetails: "1",
-          "accept-language": "uz,ru,en",
-          dedupe: "1",
-        });
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?${params}`,
-          {
-            signal: controller.signal,
-            headers: { Accept: "application/json" },
-          },
-        );
-        if (!response.ok) throw new Error("search failed");
-        const data: unknown = await response.json();
-        if (!Array.isArray(data)) throw new Error("bad payload");
-        setResults(data as NominatimPlace[]);
+        const places = await searchYandexPlaces(query, controller.signal);
+        if (controller.signal.aborted) return;
+        setResults(places);
       } catch (err) {
         if (controller.signal.aborted) return;
         setResults([]);
         setError(
-          err instanceof Error && err.message === "bad payload"
-            ? "Manzil ma’lumotini o‘qib bo‘lmadi"
+          err instanceof YandexGeocodeError
+            ? err.message
             : "Qidiruvda xatolik. Qayta urinib ko‘ring.",
         );
       } finally {
@@ -126,7 +95,7 @@ export default function AddressAutocomplete({
     };
   }, [value]);
 
-  const choose = (place: NominatimPlace) => {
+  const choose = (place: YandexPlace) => {
     skipFetchRef.current = true;
     setOpen(false);
     setResults([]);
@@ -218,7 +187,7 @@ export default function AddressAutocomplete({
 
           {results.map((place) => (
             <button
-              key={place.place_id}
+              key={place.id}
               type="button"
               onClick={() => choose(place)}
               className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#f3faf6]"
@@ -231,7 +200,7 @@ export default function AddressAutocomplete({
                   {placeTitle(place)}
                 </span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-[#858e88]">
-                  {place.display_name}
+                  {place.displayName}
                 </span>
               </span>
             </button>

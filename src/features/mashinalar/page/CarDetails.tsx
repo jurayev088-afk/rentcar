@@ -416,20 +416,7 @@ export default function CarDetails() {
                   </>
                 )}
 
-                {/* Mobil: rasm ustidagi nom va manzil */}
-                {/* <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-8 pt-16 lg:hidden">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#7ee2a8]">
-                    {brand} · {category}
-                  </p>
-                  <p className="mt-0.5 text-xl font-extrabold leading-tight text-white">
-                    {brand} {car.model}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/85">
-                    <MapPin size={12} />
-                    {[car.region, car.district].filter(Boolean).join(", ") ||
-                      "Manzil ko‘rsatilmagan"}
-                  </p>
-                </div> */}
+              
 
                 {images.length > 1 && (
                   <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5 lg:hidden">
@@ -447,31 +434,7 @@ export default function CarDetails() {
                 )}
               </div>
 
-              {/* {images.length > 1 && (
-                <div className="mt-2 hidden gap-2 overflow-x-auto px-0.5 pb-0.5 sm:flex">
-                  {images.map((image: string, index: number) => (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => setActiveImage(index)}
-                      className={`relative h-[52px] w-[72px] shrink-0 overflow-hidden rounded-lg border-2 transition sm:h-[60px] sm:w-[84px] ${
-                        activeImage === index
-                          ? "border-[#00863e] shadow-[0_0_0_2px_rgba(0,134,62,0.12)]"
-                          : "border-transparent opacity-65 hover:opacity-100"
-                      }`}
-                    >
-                      <SafeImage
-                        src={image}
-                        alt={`${car.model} ${index + 1}`}
-                        fill
-                        unoptimized
-                        sizes="112px"
-                        className="object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )} */}
+              
             </section>
 
             {/* Location map (desktop) */}
@@ -482,6 +445,7 @@ export default function CarDetails() {
                 title={`${brand} ${car.model}`}
                 address={locationLabel}
                 hasCoords={hasCoords}
+                companyAddress={apiCar?.company?.address}
               />
             )}
 
@@ -628,34 +592,12 @@ export default function CarDetails() {
               title={`${brand} ${car.model}`}
               address={locationLabel}
               hasCoords={hasCoords}
+              companyAddress={apiCar?.company?.address}
             />
           </div>
         )}
       </div>
 
-      {/* Mobil: doim ko‘rinib turadigan bron / qo‘ng‘iroq paneli */}
-      {/* <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[1000] border-t border-[#e8ecea] bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-2">
-          {car.phone && (
-            <a
-              href={`tel:${car.phone}`}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#d7e8dd] bg-white px-4 text-sm font-bold text-[#00863e] no-underline transition active:bg-[#eaf6ef]"
-            >
-              <Phone size={16} />
-              Qo‘ng‘iroq
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={openBooking}
-            disabled={authLoading || isRented}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-4 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition active:bg-[#006f35] disabled:bg-[#9fb3a8] disabled:shadow-none"
-          >
-            {isRented ? "Hozir ijarada" : "Bron qilish"}
-            {!isRented && <ArrowRight size={15} />}
-          </button>
-        </div>
-      </div> */}
 
       <BookingAuthDialog
         carId={id}

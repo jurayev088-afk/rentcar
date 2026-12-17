@@ -49,6 +49,20 @@ export function mapApiCarMarkerToUi(car: ApiCarMarker): CarMarkerItem | null {
   appendPlace(parts, car.region?.nameUz || car.region?.name);
   const address = parts.join(", ");
 
+  const company = car.company
+    ? {
+        id: car.company.id,
+        name: car.company.name,
+        logoUrl: car.company.logoUrl ?? null,
+        phone: car.company.phone ?? null,
+        address: car.company.address ?? null,
+        lat: car.company.lat ?? null,
+        lng: car.company.lng ?? null,
+        ratingAvg: car.company.ratingAvg,
+        ratingCount: car.company.ratingCount,
+      }
+    : null;
+
   return {
     id: car.id,
     brand: car.brand,
@@ -59,6 +73,8 @@ export function mapApiCarMarkerToUi(car: ApiCarMarker): CarMarkerItem | null {
     image: carPrimaryImage(car.images),
     lat,
     lng,
+    companyId: car.companyId || company?.id,
+    company,
   };
 }
 

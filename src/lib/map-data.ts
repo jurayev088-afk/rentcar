@@ -22,10 +22,10 @@ function unwrap(payload: unknown): MarkerPayload {
   return payload as MarkerPayload;
 }
 
-/** /xarita sahifasi uchun server-side markerlar */
+/** /xarita sahifasi uchun server-side markerlar (kompaniya ma’lumoti bilan) */
 export async function fetchCarMapMarkers(): Promise<CarMarkerItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/mashinalar/xarita`, {
+    const res = await fetch(`${API_BASE}/mashinalar?limit=50`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return [];

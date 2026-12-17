@@ -149,10 +149,12 @@ function normalizePlaceName(value?: string | null): string {
   return transliterate((value ?? "").toLowerCase())
     .replace(/[‘’'ʻ`]/g, "")
     .replace(
-      /\b(viloyati|viloyat|shahri|shahar|tumani|tuman|respublikasi|respublika)\b/g,
+      /\b(viloyati|viloyat|shahri|shahar|tumani|tuman|respublikasi|respublika|oblasti|oblast|rayona|rayon|goroda|gorod|kraya|kray)\b/g,
       "",
     )
-    .replace(/[^a-z0-9]+/g, "");
+    .replace(/[^a-z0-9]+/g, "")
+    // Ruscha sifat qo‘shimchasi: "Ташкентская область" → "tashkentskaya" → "tashkent"
+    .replace(/(skaya|skiy|skoye|skoe|skoy)$/g, "");
 }
 
 /** "Olmaliq" va "Алмалык" kabi yozilish farqlari uchun undosh skelet */
@@ -168,7 +170,7 @@ function placeSkeleton(value?: string | null): string {
     .replace(/j/g, "c");
 }
 
-/** Nomlar ro‘yxatidan Nominatim nomiga eng mos elementni topish */
+/** Nomlar ro'yxatidan geokoder nomiga eng mos elementni topish */
 function matchByName<T extends { name?: string | null; nameUz?: string | null }>(
   items: T[],
   candidates: (string | undefined)[],
@@ -216,21 +218,32 @@ function resolveRegion(
     matches.find((region) => /viloyat/i.test(region.nameUz || region.name)) ??
     matches[0];
 
+  const findMatches = (key: string) =>
+    regions.filter((region) =>
+      normalizePlaceName(region.nameUz || region.name).includes(key),
+    );
+
   const cityKey = normalizePlaceName(location.city);
+  const stateKey = normalizePlaceName(location.region);
+
+  // "Ташкентская область" kabi viloyat darajasidagi nom avval tekshiriladi
+  const regionIsProvince = /(област|обл\.|вилоят|viloyat|region)/i.test(
+    location.region ?? "",
+  );
+  if (regionIsProvince && stateKey.length >= 3) {
+    const matches = findMatches(stateKey);
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) return pickRegionLevel(matches);
+  }
+
   if (cityKey.length >= 3) {
-    const matches = regions.filter((region) => {
-      const full = normalizePlaceName(region.nameUz || region.name);
-      return full.includes(cityKey);
-    });
+    const matches = findMatches(cityKey);
     if (matches.length === 1) return matches[0];
     if (matches.length > 1) return pickCityLevel(matches);
   }
 
-  const stateKey = normalizePlaceName(location.region);
   if (stateKey.length >= 3) {
-    const matches = regions.filter((region) =>
-      normalizePlaceName(region.nameUz || region.name).includes(stateKey),
-    );
+    const matches = findMatches(stateKey);
     if (matches.length === 1) return matches[0];
     if (matches.length > 1) {
       return cityKey === stateKey ? pickCityLevel(matches) : pickRegionLevel(matches);

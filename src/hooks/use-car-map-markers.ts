@@ -12,7 +12,8 @@ export function useCarMapMarkers() {
     queryKey: ["car-map-markers"],
     queryFn: async () => {
       const { data } = await api.get<{ items: ApiCarMarker[] }>(
-        "/mashinalar/xarita",
+        "/mashinalar",
+        { params: { limit: 50 } },
       );
       const items = Array.isArray(data?.items) ? data.items : [];
       return items

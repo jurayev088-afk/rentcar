@@ -77,9 +77,23 @@ export type Company = {
   phone?: string | null;
   address?: string | null;
   description?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   ratingAvg: number;
   ratingCount: number;
   _count?: { cars?: number; bookings?: number };
+};
+
+export type ApiCompanyBrief = {
+  id: string;
+  name: string;
+  logoUrl?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  ratingAvg?: number;
+  ratingCount?: number;
 };
 
 export type CarImage = {
@@ -117,21 +131,13 @@ export type ApiCar = {
   bookingsCount?: number;
   viewsCount?: number;
   images?: CarImage[];
-  company?: {
-    id: string;
-    name: string;
-    logoUrl?: string | null;
-    phone?: string | null;
-    address?: string | null;
-    lat?: number | null;
-    lng?: number | null;
-  } | null;
+  company?: ApiCompanyBrief | null;
   region?: { id: string; name: string; nameUz?: string | null } | null;
   district?: { id: string; name: string; nameUz?: string | null } | null;
   category?: Category | null;
 };
 
-/** GET /mashinalar/xarita — markerlar uchun yengil payload */
+/** GET /mashinalar?limit=50 — xarita markerlari uchun avtomobil payloadi */
 export type ApiCarMarker = {
   id: string;
   brand: string;
@@ -142,6 +148,8 @@ export type ApiCarMarker = {
   lat?: number | null;
   lng?: number | null;
   images?: CarImage[];
+  companyId?: string | null;
+  company?: ApiCompanyBrief | null;
   region?: { name: string; nameUz?: string | null } | null;
   district?: { name: string; nameUz?: string | null } | null;
 };
