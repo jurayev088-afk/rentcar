@@ -11,6 +11,8 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -341,6 +343,7 @@ export function AppDatePicker({
 
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
+  const ignoreOpenUntil = useRef(0);
 
   const isOpen = open ?? innerOpen;
 
@@ -351,6 +354,8 @@ export function AppDatePicker({
   }, [value]);
 
   const setOpen = (next: boolean) => {
+    if (next && Date.now() < ignoreOpenUntil.current) return;
+
     setInnerOpen(next);
     onOpenChange?.(next);
 
@@ -366,6 +371,33 @@ export function AppDatePicker({
 
       setPickerValue(clampPanel(nextSeed));
     }
+  };
+
+  const commitDate = (date: Dayjs) => {
+    const next = clampPanel(date);
+    ignoreOpenUntil.current = Date.now() + 500;
+    setPickerValue(next);
+    onChange?.(next, next.format("DD.MM.YYYY"));
+    setInnerOpen(false);
+    onOpenChange?.(false);
+  };
+
+  const onCellPick = (event: MouseEvent | PointerEvent) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const cell = target.closest(".ant-picker-cell");
+    if (!cell || cell.classList.contains("ant-picker-cell-disabled")) return;
+
+    const title = cell.getAttribute("title");
+    if (!title) return;
+
+    const picked = dayjs(title);
+    if (!picked.isValid()) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    commitDate(picked);
   };
 
   useEffect(() => {
@@ -396,11 +428,7 @@ export function AppDatePicker({
             type="button"
             aria-label="Kalendarni yopish"
             className="rent-picker-backdrop"
-            onPointerDown={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              setOpen(false);
-            }}
+            onClick={() => setOpen(false)}
           />,
           document.body,
         )
@@ -417,7 +445,11 @@ export function AppDatePicker({
         onOpenChange={setOpen}
         onChange={(date, dateString) => {
           onChange?.(date, dateString);
-          if (date) setOpen(false);
+          if (date) {
+            ignoreOpenUntil.current = Date.now() + 500;
+            setInnerOpen(false);
+            onOpenChange?.(false);
+          }
         }}
         pickerValue={pickerValue}
         onPickerValueChange={(next) => {
@@ -458,7 +490,13 @@ export function AppDatePicker({
                 />
               </div>
 
-              <div className="rent-picker-panel-body">{origin}</div>
+              <div
+                className="rent-picker-panel-body"
+                onClick={onCellPick}
+                onPointerUp={onCellPick}
+              >
+                {origin}
+              </div>
             </div>
           );
 

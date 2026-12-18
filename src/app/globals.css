@@ -964,32 +964,20 @@ button:disabled,
 @media (max-width: 1023px) {
   .rent-picker-popup.ant-picker-dropdown {
     position: fixed !important;
-    inset: 0 !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: 100% !important;
-    transform: none !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    padding: 72px 16px 96px !important;
-    background: transparent !important;
-    pointer-events: none;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(360px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
     z-index: 100050 !important;
-  }
-
-  .rent-picker-popup .ant-picker-panel-container,
-  .rent-picker-popup .rent-picker-panel-wrap {
-    pointer-events: auto;
+    pointer-events: auto !important;
   }
 
   .rent-picker-popup .ant-picker-panel-container {
-    width: min(360px, 100%) !important;
-    max-width: min(360px, 100%) !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .rent-picker-popup .ant-picker-panel-layout,
