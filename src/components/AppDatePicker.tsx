@@ -347,15 +347,13 @@ export function AppDatePicker({
     fallbackPanel();
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
   const [ghostShield, setGhostShield] = useState(false);
+  const [backdropReady, setBackdropReady] = useState(false);
   const shieldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const blurPickerInput = () => {
-    const input = wrapRef.current?.querySelector("input");
-    if (input instanceof HTMLElement) input.blur();
-  };
+  const readyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isOpen = open ?? innerOpen;
 
@@ -366,28 +364,30 @@ export function AppDatePicker({
   }, [value]);
 
   const showGhostShield = () => {
-    armPickerGuard(700);
+    armPickerGuard(500);
     setGhostShield(true);
     if (shieldTimer.current) clearTimeout(shieldTimer.current);
     shieldTimer.current = setTimeout(() => {
       setGhostShield(false);
       shieldTimer.current = null;
-    }, 700);
+    }, 500);
   };
 
   useEffect(() => {
     return () => {
       if (shieldTimer.current) clearTimeout(shieldTimer.current);
+      if (readyTimer.current) clearTimeout(readyTimer.current);
     };
   }, []);
 
   const setOpen = (next: boolean) => {
-    if (next && Date.now() < blockOpenUntil) return;
-
-    setInnerOpen(next);
-    onOpenChange?.(next);
-
     if (next) {
+      if (Date.now() < blockOpenUntil) return;
+
+      openedAt.current = Date.now();
+      setInnerOpen(true);
+      setBackdropReady(false);
+      onOpenChange?.(true);
       window.dispatchEvent(
         new CustomEvent(PICKER_OPEN_EVENT, { detail: pickerId }),
       );
@@ -398,22 +398,28 @@ export function AppDatePicker({
         fallbackPanel();
 
       setPickerValue(clampPanel(nextSeed));
-      window.requestAnimationFrame(blurPickerInput);
+
+      if (readyTimer.current) clearTimeout(readyTimer.current);
+      readyTimer.current = setTimeout(() => setBackdropReady(true), 400);
       return;
     }
 
-    blurPickerInput();
-    showGhostShield();
+    // Ochilishdagi birinchi bosish orqa fonga tushib yopmasin
+    if (Date.now() - openedAt.current < 400) return;
+
+    setInnerOpen(false);
+    setBackdropReady(false);
+    onOpenChange?.(false);
   };
 
   const commitDate = (date: Dayjs) => {
     const next = clampPanel(date);
-    armPickerGuard(700);
+    openedAt.current = 0;
     setPickerValue(next);
     onChange?.(next, next.format("DD.MM.YYYY"));
     setInnerOpen(false);
+    setBackdropReady(false);
     onOpenChange?.(false);
-    blurPickerInput();
     showGhostShield();
   };
 
@@ -464,7 +470,7 @@ export function AppDatePicker({
               <button
                 type="button"
                 aria-label="Kalendarni yopish"
-                className="rent-picker-backdrop"
+                className={`rent-picker-backdrop${backdropReady ? " is-ready" : ""}`}
                 onClick={() => setOpen(false)}
               />
             )}
@@ -487,12 +493,7 @@ export function AppDatePicker({
         onOpenChange={setOpen}
         onChange={(date, dateString) => {
           onChange?.(date, dateString);
-          if (date) {
-            armPickerGuard(700);
-            setInnerOpen(false);
-            onOpenChange?.(false);
-            showGhostShield();
-          }
+          if (date) commitDate(date);
         }}
         pickerValue={pickerValue}
         onPickerValueChange={(next) => {

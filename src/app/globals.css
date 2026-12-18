@@ -826,7 +826,12 @@ button:disabled,
   border: 0;
   background: rgba(16, 24, 20, 0.42);
   cursor: pointer;
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.rent-picker-backdrop.is-ready {
+  pointer-events: auto;
 }
 
 .rent-picker-ghost-shield {
