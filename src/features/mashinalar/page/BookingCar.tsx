@@ -1,7 +1,6 @@
-
 "use client";
 
-import { App, Button, Form, Input, Upload, type UploadFile } from "antd";
+import { Button, Form, Input, Upload, type UploadFile } from "antd";
 import {
   CalendarOutlined,
   CloudUploadOutlined,
@@ -140,8 +139,6 @@ function BookingSkeleton() {
 }
 
 export default function BookingCar() {
-  const { message } = App.useApp();
-
   const [form] = Form.useForm<BookingFormValues>();
 
   const [fileList, setFileList] = useState<UploadFile[]>([]);
@@ -149,9 +146,14 @@ export default function BookingCar() {
   const [submitted, setSubmitted] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
 
+  const [notice, setNotice] = useState<{
+    type: "error" | "success" | "info";
+    text: string;
+  } | null>(null);
+
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const submitLockRef = useRef(false);
   const profileLoadedRef = useRef(false);
-
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const createBooking = useCreateBooking();
@@ -170,9 +172,7 @@ export default function BookingCar() {
 
   const isRented = Boolean(apiCar?.isRented);
 
-  const showCarSkeleton =
-    carLoading && !carFetched && !carError;
-
+  const showCarSkeleton = carLoading && !carFetched && !carError;
   const isLoading = submitting || createBooking.isPending;
 
   const carTitle = apiCar
@@ -181,15 +181,9 @@ export default function BookingCar() {
 
   const keyboardOpen = keyboardInset > 80;
 
-  const startAt = Form.useWatch("startAt", form) as
-    | Dayjs
-    | undefined;
+  const startAt = Form.useWatch("startAt", form) as Dayjs | undefined;
+  const endAt = Form.useWatch("endAt", form) as Dayjs | undefined;
 
-  const endAt = Form.useWatch("endAt", form) as
-    | Dayjs
-    | undefined;
-
-  // Foydalanuvchining 18 yoshga to'lishi uchun oxirgi ruxsat etilgan sana.
   const minimumBirthDate = dayjs().subtract(18, "year").startOf("day");
 
   const setTimeOnField = (
@@ -206,11 +200,40 @@ export default function BookingCar() {
     );
   };
 
+  // Forma xabarlari: klaviatura ochiq bo'lsa ham ekranning pastida ko'rinadi.
+  const showNotice = (
+    type: "error" | "success" | "info",
+    text: string,
+    duration = 3500,
+  ) => {
+    if (noticeTimerRef.current) {
+      clearTimeout(noticeTimerRef.current);
+    }
+
+    setNotice({ type, text });
+
+    if (duration > 0) {
+      noticeTimerRef.current = setTimeout(() => {
+        setNotice(null);
+        noticeTimerRef.current = null;
+      }, duration);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
   const checkAge = (birthDate: Dayjs, startDate: Dayjs) => {
     const age = startDate.diff(birthDate, "year");
 
     if (age < 18) {
-      message.error(
+      showNotice(
+        "error",
         "Bron qilish uchun kamida 18 yoshda bo'lishingiz kerak.",
       );
       return false;
@@ -219,7 +242,7 @@ export default function BookingCar() {
     return true;
   };
 
-  // PROFIL MA'LUMOTLARINI VA OLDIN SAQLANGAN GUVOHNOMANI YUKLASH
+  // Oldin saqlangan foydalanuvchi ma'lumotlarini yuklash.
   useEffect(() => {
     if (!user?.id || profileLoadedRef.current) return;
 
@@ -235,8 +258,6 @@ export default function BookingCar() {
 
     const end = start.add(1, "day");
 
-    // Avval yuklangan guvohnoma rasmi mavjud bo'lsa,
-    // uni Upload ichida avtomatik ko'rsatamiz.
     const savedLicenseFile: UploadFile[] = saved?.pravaImg
       ? [
           {
@@ -252,19 +273,15 @@ export default function BookingCar() {
 
     form.setFieldsValue({
       phone: formatUzPhoneDisplay(saved?.phone || user.phone || ""),
-      birthDate: saved?.birthDate
-        ? dayjs(saved.birthDate)
-        : undefined,
+      birthDate: saved?.birthDate ? dayjs(saved.birthDate) : undefined,
       passportNumber: saved?.passportNumber || undefined,
-
       startAt: form.getFieldValue("startAt") ?? start,
       endAt: form.getFieldValue("endAt") ?? end,
-
       pravaImg: savedLicenseFile,
     });
   }, [user, form]);
 
-  // MOBIL KLAVIATURA HOLATI
+  // Mobil klaviatura holatini aniqlash.
   useEffect(() => {
     const vv = window.visualViewport;
 
@@ -277,7 +294,6 @@ export default function BookingCar() {
       );
 
       setKeyboardInset(inset);
-
       document.body.classList.toggle("keyboard-open", inset > 80);
     };
 
@@ -324,27 +340,30 @@ export default function BookingCar() {
     }
 
     if (!carId) {
-      message.error("Mashina topilmadi");
+      showNotice("error", "Mashina topilmadi");
       return;
     }
 
     if (isRented) {
-      message.error("Bu mashina hozir ijarada");
+      showNotice("error", "Bu mashina hozir ijarada");
       return;
     }
 
     if (!values.startAt || !values.endAt) {
-      message.error("Ijara muddatini tanlang");
+      showNotice("error", "Ijara muddatini tanlang");
       return;
     }
 
     if (!values.endAt.isAfter(values.startAt)) {
-      message.error("Qaytarish vaqti olish vaqtidan keyin bo'lishi kerak");
+      showNotice(
+        "error",
+        "Qaytarish vaqti olish vaqtidan keyin bo'lishi kerak",
+      );
       return;
     }
 
     if (!values.birthDate || !values.birthDate.isValid()) {
-      message.error("Tug'ilgan kuningizni kiriting");
+      showNotice("error", "Tug'ilgan kuningizni kiriting");
       return;
     }
 
@@ -352,9 +371,11 @@ export default function BookingCar() {
       return;
     }
 
-    // 18 yoshdan kichik foydalanuvchi sanasini ham tekshiramiz.
     if (values.birthDate.isAfter(minimumBirthDate)) {
-      message.error("Bron qilish uchun kamida 18 yoshda bo'lishingiz kerak.");
+      showNotice(
+        "error",
+        "Bron qilish uchun kamida 18 yoshda bo'lishingiz kerak.",
+      );
       return;
     }
 
@@ -366,18 +387,21 @@ export default function BookingCar() {
         : undefined;
 
     if (!raw && !existingUrl) {
-      message.error("Haydovchilik guvohnomasi rasmini yuklang");
+      showNotice("error", "Haydovchilik guvohnomasi rasmini yuklang");
       return;
     }
 
     if (raw) {
       if (!/^image\/(jpeg|jpg|png|webp|avif)$/i.test(raw.type)) {
-        message.error("Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm");
+        showNotice(
+          "error",
+          "Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm",
+        );
         return;
       }
 
       if (raw.size > 8 * 1024 * 1024) {
-        message.error("Rasm 8 MB dan oshmasin");
+        showNotice("error", "Rasm 8 MB dan oshmasin");
         return;
       }
     }
@@ -388,8 +412,6 @@ export default function BookingCar() {
     setSubmitting(true);
 
     try {
-      // Yangi rasm bo'lsa serverga yuklaymiz.
-      // Eski rasm bo'lsa avvalgi URL'dan foydalanamiz.
       let licenseImageUrl = existingUrl;
 
       if (raw) {
@@ -415,8 +437,6 @@ export default function BookingCar() {
         licenseImageUrl,
       });
 
-      // BRON MUVAFFAQIYATLI YUBORILGANDAN KEYIN
-      // GUVOHNOMA VA SHAXSIY MA'LUMOTLARNI SAQLAYMIZ.
       if (user?.id) {
         saveRenterBookingProfile(user.id, {
           firstName,
@@ -430,19 +450,23 @@ export default function BookingCar() {
 
       setSubmitted(true);
 
-      message.success(
+      showNotice(
+        "success",
         "Bron yuborildi! Kompaniya tasdiqlagach faol bo'ladi.",
+        0,
       );
 
       form.resetFields();
       setFileList([]);
 
-      goToBronlarim();
+      // Success xabari ko'rinishi uchun navigatsiyadan oldin kutamiz.
+      window.setTimeout(goToBronlarim, 1800);
     } catch (error: unknown) {
       submitLockRef.current = false;
       setSubmitting(false);
 
-      message.error(
+      showNotice(
+        "error",
         getApiErrorMessage(error, "Bron qilishda xatolik yuz berdi"),
       );
     }
@@ -502,6 +526,40 @@ export default function BookingCar() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
+          onFinishFailed={({ errorFields }) => {
+            const firstError = errorFields[0];
+            const fieldName = firstError?.name?.[0];
+
+            window.setTimeout(() => {
+              const firstInvalid = document.querySelector<HTMLElement>(
+                ".rent-bron-form .ant-form-item-has-error",
+              );
+
+              firstInvalid?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              });
+
+              const input = firstInvalid?.querySelector<HTMLElement>(
+                "input, textarea, button",
+              );
+
+              input?.focus({ preventScroll: true });
+
+              if (fieldName) {
+                const label = firstInvalid
+                  ?.querySelector(".ant-form-item-label")
+                  ?.textContent?.trim();
+
+                showNotice(
+                  "error",
+                  label
+                    ? `${label} maydonini to'ldiring`
+                    : "Majburiy maydonlarni to'ldiring",
+                );
+              }
+            }, 120);
+          }}
           requiredMark={false}
           size="middle"
           validateTrigger={["onBlur", "onSubmit"]}
@@ -515,14 +573,18 @@ export default function BookingCar() {
               </h2>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* TELEFON */}
                 <Form.Item
                   name="phone"
                   label="Telefon"
+                  validateTrigger={["onChange", "onBlur", "onSubmit"]}
                   className="sm:col-span-2"
                   getValueFromEvent={(e) =>
                     formatUzPhoneDisplay(e?.target?.value ?? "")
                   }
-                  normalize={(v) => formatUzPhoneDisplay(String(v ?? ""))}
+                  normalize={(v) =>
+                    formatUzPhoneDisplay(String(v ?? ""))
+                  }
                   rules={[
                     {
                       required: true,
@@ -554,9 +616,11 @@ export default function BookingCar() {
                   />
                 </Form.Item>
 
+                {/* PASPORT */}
                 <Form.Item
                   name="passportNumber"
                   label="Pasport"
+                  validateTrigger={["onChange", "onBlur", "onSubmit"]}
                   className="sm:col-span-2"
                   rules={[
                     {
@@ -565,7 +629,7 @@ export default function BookingCar() {
                     },
                     {
                       pattern: /^[A-Z]{2}\d{7}$/,
-                      message: "AA1234567",
+                      message: "Pasport formati: AA1234567",
                     },
                   ]}
                   normalize={(value) => value?.toUpperCase()}
@@ -618,7 +682,7 @@ export default function BookingCar() {
               {/* GUVOHNOMA RASMI */}
               <Form.Item
                 name="pravaImg"
-                label="Haydovchilik guvohnomasi"
+                label="Haydovchilik guvohnomasi (majburiy)"
                 required
                 className="!mb-0"
                 rules={[
@@ -638,13 +702,18 @@ export default function BookingCar() {
                   fileList={fileList}
                   className="rent-bron-upload"
                   beforeUpload={(file) => {
-                    if (!/^image\/(jpeg|jpg|png|webp|avif)$/i.test(file.type)) {
-                      message.error("Faqat JPEG, PNG, WebP yoki AVIF");
+                    if (
+                      !/^image\/(jpeg|jpg|png|webp|avif)$/i.test(file.type)
+                    ) {
+                      showNotice(
+                        "error",
+                        "Faqat JPEG, PNG, WebP yoki AVIF",
+                      );
                       return Upload.LIST_IGNORE;
                     }
 
                     if (file.size > 8 * 1024 * 1024) {
-                      message.error("Rasm 8 MB dan oshmasin");
+                      showNotice("error", "Rasm 8 MB dan oshmasin");
                       return Upload.LIST_IGNORE;
                     }
 
@@ -672,6 +741,7 @@ export default function BookingCar() {
                     </div>
                   )}
                 </Upload>
+
               </Form.Item>
             </section>
 
@@ -721,14 +791,18 @@ export default function BookingCar() {
                           | Dayjs
                           | undefined;
 
-                        if (!value || !start) return Promise.resolve();
+                        if (!value || !start) {
+                          return Promise.resolve();
+                        }
 
                         if (value.isAfter(start)) {
                           return Promise.resolve();
                         }
 
                         return Promise.reject(
-                          new Error("Qaytarish sanasi keyinroq bo'lishi kerak"),
+                          new Error(
+                            "Qaytarish sanasi keyinroq bo'lishi kerak",
+                          ),
                         );
                       },
                     }),
@@ -802,7 +876,7 @@ export default function BookingCar() {
             </section>
           </div>
 
-          {/* SUBMIT */}
+          {/* YUBORISH TUGMASI */}
           <div className="rent-bron-footer">
             <Button
               htmlType={submitted ? "button" : "submit"}
@@ -829,6 +903,87 @@ export default function BookingCar() {
           </div>
         </Form>
       </div>
+
+      {/* MOBIL KLAVIATURA USTIDA KO'RINADIGAN XABAR */}
+      <style jsx global>{`
+        .rent-bron-live-notice {
+          position: fixed;
+          left: 16px;
+          right: 16px;
+          z-index: 10050;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: min(560px, calc(100% - 32px));
+          margin-inline: auto;
+          padding: 13px 14px;
+          border: 1px solid;
+          border-radius: 14px;
+          box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.4;
+          transition: bottom 120ms ease;
+          pointer-events: auto;
+        }
+
+        .rent-bron-live-notice__dot {
+          width: 8px;
+          height: 8px;
+          flex: 0 0 8px;
+          border-radius: 999px;
+          background: currentColor;
+        }
+
+        .rent-bron-live-notice__close {
+          margin-left: auto;
+          padding: 0 2px;
+          font-size: 22px;
+          line-height: 1;
+          opacity: 0.7;
+        }
+      `}</style>
+
+      {notice && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="rent-bron-live-notice"
+          style={{
+            bottom: `calc(${keyboardOpen ? keyboardInset : 0}px + env(safe-area-inset-bottom, 0px) + 14px)`,
+            background:
+              notice.type === "success"
+                ? "#e8f7ed"
+                : notice.type === "error"
+                  ? "#fff0ef"
+                  : "#eef5ff",
+            color:
+              notice.type === "success"
+                ? "#147a3d"
+                : notice.type === "error"
+                  ? "#b42318"
+                  : "#1756a9",
+            borderColor:
+              notice.type === "success"
+                ? "#b8e3c7"
+                : notice.type === "error"
+                  ? "#ffc9c4"
+                  : "#c8dcff",
+          }}
+        >
+          <span className="rent-bron-live-notice__dot" />
+          <span>{notice.text}</span>
+
+          <button
+            type="button"
+            aria-label="Xabarni yopish"
+            onClick={() => setNotice(null)}
+            className="rent-bron-live-notice__close"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }
