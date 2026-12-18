@@ -96,7 +96,7 @@ export default function NavbarSearch({
     window.requestAnimationFrame(() => setOpen(true));
   };
 
-  const onSelect = (
+  const pickOption = (
     value: string,
     option: { label?: unknown; brandName?: string },
   ) => {
@@ -162,9 +162,18 @@ export default function NavbarSearch({
         showSearch
         optionFilterProp="label"
         options={options}
-        value={undefined}
+        key={step}
         placeholder={placeholder}
-        onSelect={onSelect}
+        onSelect={(value, option) => {
+          const picked = Array.isArray(option) ? option[0] : option;
+          pickOption(String(value ?? ""), {
+            label: picked?.label,
+            brandName:
+              picked && "brandName" in picked
+                ? String(picked.brandName ?? "")
+                : undefined,
+          });
+        }}
         loading={loading}
         suffixIcon={null}
         variant="borderless"
