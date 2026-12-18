@@ -23,6 +23,7 @@ import { useCar } from "@/src/hooks/use-cars";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { useUser } from "@/src/constants/UseMeContext";
+import { brandLabel } from "@/src/lib/media";
 
 import {
   formatUzPhoneDisplay,
@@ -36,19 +37,84 @@ import {
 } from "@/src/lib/renter-profile-storage";
 
 import {
+  AppDatePicker,
   AppDateTimePicker,
   RentTimeBoxes,
 } from "@/src/components/AppDatePicker";
 
 type BookingFormValues = {
   phone: string;
-  passportNumber: string;
   birthDate: Dayjs;
   startAt: Dayjs;
   endAt: Dayjs;
   comment?: string;
+  passportImg?: UploadFile[];
   pravaImg?: UploadFile[];
 };
+
+const IMAGE_MIME = /^image\/(jpeg|jpg|png|webp|avif)$/i;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+function bookingDayCount(start: Dayjs, end: Dayjs) {
+  return Math.max(1, end.startOf("day").diff(start.startOf("day"), "day"));
+}
+
+type BusyRange = { startAt: string; endAt: string };
+
+const EMPTY_BUSY_RANGES: BusyRange[] = [];
+
+function overlapsBusy(start: Dayjs, end: Dayjs, ranges: BusyRange[]) {
+  const startMs = start.valueOf();
+  const endMs = end.valueOf();
+
+  return ranges.some((range) => {
+    const busyStart = dayjs(range.startAt).valueOf();
+    const busyEnd = dayjs(range.endAt).valueOf();
+    return startMs <= busyEnd && endMs >= busyStart;
+  });
+}
+
+function firstFreeWindow(minDays: number, ranges: BusyRange[]) {
+  let start = dayjs()
+    .add(1, "day")
+    .hour(12)
+    .minute(0)
+    .second(0)
+    .millisecond(0);
+
+  for (let i = 0; i < 366; i += 1) {
+    const end = start.add(minDays, "day");
+    if (!overlapsBusy(start, end, ranges)) {
+      return { start, end };
+    }
+    start = start.add(1, "day");
+  }
+
+  return { start, end: start.add(minDays, "day") };
+}
+
+function dayTouchesBusy(date: Dayjs, ranges: BusyRange[]) {
+  return overlapsBusy(date.startOf("day"), date.endOf("day"), ranges);
+}
+
+function savedUpload(
+  url: string | undefined,
+  name: string,
+  uid: string,
+): UploadFile[] {
+  if (!url) return [];
+  return [{ uid, name, status: "done", url }];
+}
+
+function validateImageFile(file: File) {
+  if (!IMAGE_MIME.test(file.type)) {
+    return "Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm";
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return "Rasm 8 MB dan oshmasin";
+  }
+  return null;
+}
 
 const BRONLARIM_PATH = "/profile/renter/bronlarim";
 
@@ -141,6 +207,7 @@ function BookingSkeleton() {
 export default function BookingCar() {
   const [form] = Form.useForm<BookingFormValues>();
 
+  const [passportList, setPassportList] = useState<UploadFile[]>([]);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -175,8 +242,11 @@ export default function BookingCar() {
   const showCarSkeleton = carLoading && !carFetched && !carError;
   const isLoading = submitting || createBooking.isPending;
 
+  const minDays = Math.max(1, Number(apiCar?.minDays) || 1);
+  const busyRanges = apiCar?.busyRanges ?? EMPTY_BUSY_RANGES;
+
   const carTitle = apiCar
-    ? `${apiCar.brand} ${apiCar.model}`
+    ? `${brandLabel(String(apiCar.brand))} ${apiCar.model}`
     : "Mashina bron qilish";
 
   const keyboardOpen = keyboardInset > 80;
@@ -250,36 +320,59 @@ export default function BookingCar() {
 
     const saved = loadRenterBookingProfile(user.id);
 
-    const start = dayjs()
-      .add(1, "day")
-      .hour(12)
-      .minute(0)
-      .second(0);
+    const { start, end } = firstFreeWindow(minDays, []);
 
-    const end = start.add(1, "day");
+    const savedPassportFile = savedUpload(
+      saved?.passportImg,
+      "Pasport",
+      "saved-passport-image",
+    );
+    const savedLicenseFile = savedUpload(
+      saved?.pravaImg,
+      "Haydovchilik guvohnomasi",
+      "saved-license-image",
+    );
 
-    const savedLicenseFile: UploadFile[] = saved?.pravaImg
-      ? [
-          {
-            uid: "saved-license-image",
-            name: "Haydovchilik guvohnomasi",
-            status: "done",
-            url: saved.pravaImg,
-          },
-        ]
-      : [];
-
+    setPassportList(savedPassportFile);
     setFileList(savedLicenseFile);
 
     form.setFieldsValue({
       phone: formatUzPhoneDisplay(saved?.phone || user.phone || ""),
       birthDate: saved?.birthDate ? dayjs(saved.birthDate) : undefined,
-      passportNumber: saved?.passportNumber || undefined,
       startAt: form.getFieldValue("startAt") ?? start,
       endAt: form.getFieldValue("endAt") ?? end,
+      passportImg: savedPassportFile,
       pravaImg: savedLicenseFile,
     });
-  }, [user, form]);
+  }, [user, form, minDays]);
+
+  useEffect(() => {
+    if (!apiCar) return;
+
+    const start = form.getFieldValue("startAt") as Dayjs | undefined;
+    const end = form.getFieldValue("endAt") as Dayjs | undefined;
+
+    if (!start) {
+      const next = firstFreeWindow(minDays, busyRanges);
+      form.setFieldsValue({ startAt: next.start, endAt: next.end });
+      return;
+    }
+
+    const nextEnd =
+      !end || bookingDayCount(start, end) < minDays
+        ? start.add(minDays, "day")
+        : end;
+
+    if (overlapsBusy(start, nextEnd, busyRanges)) {
+      const next = firstFreeWindow(minDays, busyRanges);
+      form.setFieldsValue({ startAt: next.start, endAt: next.end });
+      return;
+    }
+
+    if (!end || bookingDayCount(start, end) < minDays) {
+      form.setFieldValue("endAt", nextEnd);
+    }
+  }, [apiCar, form, minDays]);
 
   // Mobil klaviatura holatini aniqlash.
   useEffect(() => {
@@ -362,6 +455,22 @@ export default function BookingCar() {
       return;
     }
 
+    if (bookingDayCount(values.startAt, values.endAt) < minDays) {
+      showNotice(
+        "error",
+        `Bu mashina kamida ${minDays} kunga ijaraga beriladi`,
+      );
+      return;
+    }
+
+    if (overlapsBusy(values.startAt, values.endAt, busyRanges)) {
+      showNotice(
+        "error",
+        "Tanlangan sanalarda mashina band — boshqa sanalarni tanlang",
+      );
+      return;
+    }
+
     if (!values.birthDate || !values.birthDate.isValid()) {
       showNotice("error", "Tug'ilgan kuningizni kiriting");
       return;
@@ -379,31 +488,38 @@ export default function BookingCar() {
       return;
     }
 
-    const raw = fileList[0]?.originFileObj as File | undefined;
+    const resolveDocUrl = async (
+      list: UploadFile[],
+      emptyMessage: string,
+      failMessage: string,
+    ) => {
+      const raw = list[0]?.originFileObj as File | undefined;
+      const existingUrl =
+        typeof list[0]?.url === "string" ? list[0].url : undefined;
 
-    const existingUrl =
-      typeof fileList[0]?.url === "string"
-        ? fileList[0].url
-        : undefined;
+      if (!raw && !existingUrl) {
+        throw new Error(emptyMessage);
+      }
 
-    if (!raw && !existingUrl) {
-      showNotice("error", "Haydovchilik guvohnomasi rasmini yuklang");
+      if (raw) {
+        const invalid = validateImageFile(raw);
+        if (invalid) throw new Error(invalid);
+        const uploaded = await uploadImageFile(raw);
+        if (!uploaded) throw new Error(failMessage);
+        return uploaded;
+      }
+
+      return existingUrl as string;
+    };
+
+    if (passportList.length === 0) {
+      showNotice("error", "Pasport rasmini yuklang");
       return;
     }
 
-    if (raw) {
-      if (!/^image\/(jpeg|jpg|png|webp|avif)$/i.test(raw.type)) {
-        showNotice(
-          "error",
-          "Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm",
-        );
-        return;
-      }
-
-      if (raw.size > 8 * 1024 * 1024) {
-        showNotice("error", "Rasm 8 MB dan oshmasin");
-        return;
-      }
+    if (fileList.length === 0) {
+      showNotice("error", "Haydovchilik guvohnomasi rasmini yuklang");
+      return;
     }
 
     const { firstName, lastName } = splitName(user?.fullName);
@@ -412,15 +528,16 @@ export default function BookingCar() {
     setSubmitting(true);
 
     try {
-      let licenseImageUrl = existingUrl;
-
-      if (raw) {
-        licenseImageUrl = await uploadImageFile(raw);
-      }
-
-      if (!licenseImageUrl) {
-        throw new Error("Guvohnoma rasmi yuklanmadi");
-      }
+      const passportImageUrl = await resolveDocUrl(
+        passportList,
+        "Pasport rasmini yuklang",
+        "Pasport rasmi yuklanmadi",
+      );
+      const licenseImageUrl = await resolveDocUrl(
+        fileList,
+        "Haydovchilik guvohnomasi rasmini yuklang",
+        "Guvohnoma rasmi yuklanmadi",
+      );
 
       const phoneE164 = toE164Uz(values.phone);
 
@@ -430,7 +547,7 @@ export default function BookingCar() {
         lastName,
         birthDate: values.birthDate.format("YYYY-MM-DD"),
         phone: phoneE164,
-        passportNumber: values.passportNumber.trim(),
+        passportImageUrl,
         startAt: values.startAt.toDate().toISOString(),
         endAt: values.endAt.toDate().toISOString(),
         comment: values.comment?.trim() || undefined,
@@ -443,7 +560,7 @@ export default function BookingCar() {
           lastName,
           birthDate: values.birthDate.format("YYYY-MM-DD"),
           phone: phoneE164,
-          passportNumber: values.passportNumber.trim(),
+          passportImg: passportImageUrl,
           pravaImg: licenseImageUrl,
         });
       }
@@ -457,6 +574,7 @@ export default function BookingCar() {
       );
 
       form.resetFields();
+      setPassportList([]);
       setFileList([]);
 
       // Success xabari ko'rinishi uchun navigatsiyadan oldin kutamiz.
@@ -468,6 +586,7 @@ export default function BookingCar() {
       showNotice(
         "error",
         getApiErrorMessage(error, "Bron qilishda xatolik yuz berdi"),
+        0,
       );
     }
   };
@@ -616,32 +735,6 @@ export default function BookingCar() {
                   />
                 </Form.Item>
 
-                {/* PASPORT */}
-                <Form.Item
-                  name="passportNumber"
-                  label="Pasport"
-                  validateTrigger={["onChange", "onBlur", "onSubmit"]}
-                  className="sm:col-span-2"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Pasport kiriting",
-                    },
-                    {
-                      pattern: /^[A-Z]{2}\d{7}$/,
-                      message: "Pasport formati: AA1234567",
-                    },
-                  ]}
-                  normalize={(value) => value?.toUpperCase()}
-                >
-                  <Input
-                    placeholder="AA1234567"
-                    maxLength={9}
-                    className="rent-bron-input"
-                    onFocus={scrollFieldIntoView}
-                  />
-                </Form.Item>
-
                 {/* TUG'ILGAN SANA */}
                 <Form.Item
                   name="birthDate"
@@ -669,9 +762,12 @@ export default function BookingCar() {
                     },
                   ]}
                 >
-                  <BookingDateField
+                  <AppDatePicker
                     className="w-full rent-bron-input"
                     placeholder="Tug'ilgan kuningiz"
+                    format="DD.MM.YYYY"
+                    yearMin={1920}
+                    yearMax={minimumBirthDate.year()}
                     disabledDate={(date) =>
                       date.isAfter(minimumBirthDate)
                     }
@@ -679,12 +775,68 @@ export default function BookingCar() {
                 </Form.Item>
               </div>
 
-              {/* GUVOHNOMA RASMI */}
+              <Form.Item
+                name="passportImg"
+                label="Pasport rasmi (majburiy)"
+                required
+                valuePropName="fileList"
+                getValueFromEvent={(e) =>
+                  Array.isArray(e) ? e : e?.fileList
+                }
+                rules={[
+                  {
+                    validator: async () => {
+                      if (passportList.length === 0) {
+                        throw new Error("Pasport rasmini yuklang");
+                      }
+                    },
+                  },
+                ]}
+              >
+                <Upload
+                  listType="picture-card"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  maxCount={1}
+                  fileList={passportList}
+                  className="rent-bron-upload"
+                  beforeUpload={(file) => {
+                    const invalid = validateImageFile(file);
+                    if (invalid) {
+                      showNotice("error", invalid);
+                      return Upload.LIST_IGNORE;
+                    }
+                    return false;
+                  }}
+                  onChange={({ fileList: next }) => {
+                    const one = next.slice(-1);
+                    setPassportList(one);
+                    form.setFieldValue("passportImg", one);
+                    form.validateFields(["passportImg"]).catch(() => {});
+                  }}
+                >
+                  {passportList.length < 1 && (
+                    <div className="rent-bron-upload__hint">
+                      <CloudUploadOutlined className="text-lg text-[#00863e]" />
+                      <span className="text-[12px] font-medium text-[#3f4b44]">
+                        Pasport yuklash
+                      </span>
+                      <span className="text-[10px] text-[#8d9892]">
+                        JPEG, PNG, WebP · max 8 MB
+                      </span>
+                    </div>
+                  )}
+                </Upload>
+              </Form.Item>
+
               <Form.Item
                 name="pravaImg"
                 label="Haydovchilik guvohnomasi (majburiy)"
                 required
                 className="!mb-0"
+                valuePropName="fileList"
+                getValueFromEvent={(e) =>
+                  Array.isArray(e) ? e : e?.fileList
+                }
                 rules={[
                   {
                     validator: async () => {
@@ -702,21 +854,11 @@ export default function BookingCar() {
                   fileList={fileList}
                   className="rent-bron-upload"
                   beforeUpload={(file) => {
-                    if (
-                      !/^image\/(jpeg|jpg|png|webp|avif)$/i.test(file.type)
-                    ) {
-                      showNotice(
-                        "error",
-                        "Faqat JPEG, PNG, WebP yoki AVIF",
-                      );
+                    const invalid = validateImageFile(file);
+                    if (invalid) {
+                      showNotice("error", invalid);
                       return Upload.LIST_IGNORE;
                     }
-
-                    if (file.size > 8 * 1024 * 1024) {
-                      showNotice("error", "Rasm 8 MB dan oshmasin");
-                      return Upload.LIST_IGNORE;
-                    }
-
                     return false;
                   }}
                   onChange={({ fileList: next }) => {
@@ -741,7 +883,6 @@ export default function BookingCar() {
                     </div>
                   )}
                 </Upload>
-
               </Form.Item>
             </section>
 
@@ -750,6 +891,9 @@ export default function BookingCar() {
               <h2 className="rent-bron-card__title">
                 Ijara muddati
               </h2>
+              <p className="mb-2 text-xs text-[#6d7a73]">
+                Minimal muddat: {minDays} kun
+              </p>
 
               <div className="grid grid-cols-2 gap-3">
                 <Form.Item
@@ -769,7 +913,8 @@ export default function BookingCar() {
                     suffixIcon={<CalendarOutlined />}
                     className="rent-bron-input"
                     disabledDate={(date) =>
-                      date.isBefore(dayjs().startOf("day"))
+                      date.isBefore(dayjs().startOf("day")) ||
+                      dayTouchesBusy(date, busyRanges)
                     }
                   />
                 </Form.Item>
@@ -795,15 +940,21 @@ export default function BookingCar() {
                           return Promise.resolve();
                         }
 
-                        if (value.isAfter(start)) {
-                          return Promise.resolve();
+                        if (!value.isAfter(start)) {
+                          return Promise.reject(
+                            new Error(
+                              "Qaytarish sanasi keyinroq bo'lishi kerak",
+                            ),
+                          );
                         }
 
-                        return Promise.reject(
-                          new Error(
-                            "Qaytarish sanasi keyinroq bo'lishi kerak",
-                          ),
-                        );
+                        if (bookingDayCount(start, value) < minDays) {
+                          return Promise.reject(
+                            new Error(`Kamida ${minDays} kun`),
+                          );
+                        }
+
+                        return Promise.resolve();
                       },
                     }),
                   ]}
@@ -820,7 +971,26 @@ export default function BookingCar() {
                       const min =
                         start?.startOf("day") ?? dayjs().startOf("day");
 
-                      return date.isBefore(min);
+                      if (date.isBefore(min.add(minDays, "day"))) {
+                        return true;
+                      }
+
+                      if (
+                        start &&
+                        overlapsBusy(
+                          start,
+                          date
+                            .hour(start.hour())
+                            .minute(start.minute())
+                            .second(0)
+                            .millisecond(0),
+                          busyRanges,
+                        )
+                      ) {
+                        return true;
+                      }
+
+                      return dayTouchesBusy(date, busyRanges);
                     }}
                   />
                 </Form.Item>

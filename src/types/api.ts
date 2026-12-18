@@ -130,6 +130,7 @@ export type ApiCar = {
   phone?: string | null;
   bookingsCount?: number;
   viewsCount?: number;
+  busyRanges?: { startAt: string; endAt: string }[];
   images?: CarImage[];
   company?: ApiCompanyBrief | null;
   region?: { id: string; name: string; nameUz?: string | null } | null;

@@ -176,6 +176,7 @@ export type BookingType = {
   firstName: string;
   lastName: string;
   passportNumber: string;
+  passportImg: UploadFile[];
   phone: string;
   pravaImg: UploadFile[];
   startDate: Dayjs;

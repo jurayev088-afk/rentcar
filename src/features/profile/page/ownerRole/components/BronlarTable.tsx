@@ -36,7 +36,8 @@ import {
 } from "@/src/hooks/use-bookings";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { formatMoney } from "@/src/lib/format";
-import { carPrimaryImage } from "@/src/lib/media";
+import { bookingPassportSrc, carPrimaryImage } from "@/src/lib/media";
+import { DocImage } from "@/src/components/DocImage";
 
 const statusStyles: Record<string, string> = {
   PENDING_COMPANY: "bg-[#fff4e5] text-[#c47a10] ring-[#f0d4a8]",
@@ -63,8 +64,7 @@ export default function BronlarTable() {
   const completeBooking = useCompleteBooking();
 
   const items = data?.items ?? [];
-  console.log(data);
-  
+
 
   const [actionId, setActionId] = useState<string | null>(null);
 
@@ -237,14 +237,16 @@ export default function BronlarTable() {
     },
     {
       title: "Pasport",
-      dataIndex: "passportNumber",
-      key: "passportNumber",
-      width: 140,
-      render: (value: string) => (
-        <span className="rounded-lg bg-[#f3f6f4] px-3 py-2 font-mono text-xs font-semibold text-[#3f4b44]">
-          {value || "-"}
-        </span>
-      ),
+      key: "passportImageUrl",
+      width: 120,
+      render: (_: unknown, record: ApiBooking) => {
+        const src = bookingPassportSrc(record);
+        return src ? (
+          <DocImage src={src} alt="Pasport" width={48} height={42} />
+        ) : (
+          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
+        );
+      },
     },
     {
       title: "Tug‘ilgan sana",
@@ -327,13 +329,7 @@ export default function BronlarTable() {
       width: 120,
       render: (url: string) =>
         url ? (
-          <Image
-            src={url}
-            alt="Guvohnoma"
-            width={48}
-            height={42}
-            className="rounded-lg object-cover"
-          />
+          <DocImage src={url} alt="Guvohnoma" width={48} height={42} />
         ) : (
           <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
         ),
@@ -606,9 +602,19 @@ export default function BronlarTable() {
                       <IdcardOutlined className="text-[#00863e]" />
                       Pasport
                     </p>
-                    <p className="mt-1 break-all font-mono text-xs font-semibold text-[#3f4b44]">
-                      {record.passportNumber || "-"}
-                    </p>
+                    {bookingPassportSrc(record) ? (
+                      <DocImage
+                        src={bookingPassportSrc(record)}
+                        alt="Pasport"
+                        width={64}
+                        height={48}
+                        className="mt-1 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <p className="mt-1 text-xs text-[#8d9892]">
+                        Rasm yo‘q
+                      </p>
+                    )}
                   </div>
 
                   <div className="min-w-0">
@@ -672,12 +678,11 @@ export default function BronlarTable() {
                   </div>
 
                   {record.licenseImageUrl && (
-                    <Image
+                    <DocImage
                       src={record.licenseImageUrl}
                       alt="Guvohnoma"
                       width={64}
                       height={48}
-                      className="rounded-lg object-cover"
                     />
                   )}
                 </div>

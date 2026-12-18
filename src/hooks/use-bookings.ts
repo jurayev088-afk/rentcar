@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
 import { hasAccessToken } from "../lib/auth-storage";
+import { bookingPassportSrc } from "../lib/media";
 import type { Paginated } from "../types/api";
 
 export type ApiBooking = {
@@ -17,6 +18,7 @@ export type ApiBooking = {
   lastName?: string;
   phone?: string;
   passportNumber?: string | null;
+  passportImageUrl?: string | null;
   birthDate?: string | null;
   licenseImageUrl?: string | null;
   comment?: string | null;
@@ -34,6 +36,13 @@ export type ApiBooking = {
   user?: { id: string; fullName?: string; phone?: string };
 };
 
+function withPassportPhoto(item: ApiBooking): ApiBooking {
+  return {
+    ...item,
+    passportImageUrl: bookingPassportSrc(item) || item.passportImageUrl || null,
+  };
+}
+
 export function useMyBookings() {
   return useQuery({
     queryKey: ["my-bookings"],
@@ -42,8 +51,9 @@ export function useMyBookings() {
       const { data } = await api.get<Paginated<ApiBooking>>("/bronlar/mening", {
         params: { page: 1, limit: 50 },
       });
+      const items = Array.isArray(data?.items) ? data.items : [];
       return {
-        items: Array.isArray(data?.items) ? data.items : [],
+        items: items.map(withPassportPhoto),
         meta: data?.meta ?? { page: 1, limit: 50, total: 0, totalPages: 0 },
       };
     },
@@ -60,8 +70,9 @@ export function useCompanyBookings() {
         "/bronlar/kompaniya",
         { params: { page: 1, limit: 50 } },
       );
+      const items = Array.isArray(data?.items) ? data.items : [];
       return {
-        items: Array.isArray(data?.items) ? data.items : [],
+        items: items.map(withPassportPhoto),
         meta: data?.meta ?? { page: 1, limit: 50, total: 0, totalPages: 0 },
       };
     },
@@ -80,8 +91,9 @@ export function useCreateBooking() {
       lastName: string;
       phone: string;
       passportNumber?: string;
+      passportImageUrl: string;
       birthDate?: string;
-      licenseImageUrl?: string;
+      licenseImageUrl: string;
       comment?: string;
     }) => {
       const { data } = await api.post<ApiBooking>("/bronlar", payload);

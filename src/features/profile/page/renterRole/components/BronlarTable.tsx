@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import SafeImage from "@/src/components/SafeImage";
+import { DocImage } from "@/src/components/DocImage";
 import {
   useCancelBooking,
   useMyBookings,
@@ -23,6 +24,7 @@ import {
 } from "@/src/hooks/use-bookings";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { formatMoney } from "@/src/lib/format";
+import { bookingPassportSrc } from "@/src/lib/media";
 import { CarRenterStatus } from "@/src/types";
 
 const STATUS_UI: Record<string, CarRenterStatus> = {
@@ -47,6 +49,9 @@ type Row = {
   image: string;
   companyName?: string;
   ratingScore?: number | null;
+  passportImageUrl?: string | null;
+  licenseImageUrl?: string | null;
+  passportNumber?: string | null;
 };
 
 function formatDate(value?: string) {
@@ -82,6 +87,9 @@ function mapBooking(item: ApiBooking): Row {
       "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=200&q=80",
     companyName: item.company?.name,
     ratingScore: item.ratingScore,
+    passportImageUrl: bookingPassportSrc(item) || null,
+    licenseImageUrl: item.licenseImageUrl,
+    passportNumber: item.passportNumber,
   };
 }
 
@@ -314,6 +322,38 @@ export default function BronlarTable() {
       render: (phone: string) => (
         <span className="text-sm text-[#3f4b44]">{phone}</span>
       ),
+    },
+    {
+      title: "Pasport",
+      key: "passport",
+      width: 110,
+      render: (_, record) =>
+        record.passportImageUrl ? (
+          <DocImage
+            src={record.passportImageUrl}
+            alt="Pasport"
+            width={48}
+            height={42}
+          />
+        ) : (
+          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
+        ),
+    },
+    {
+      title: "Guvohnoma",
+      key: "license",
+      width: 120,
+      render: (_, record) =>
+        record.licenseImageUrl ? (
+          <DocImage
+            src={record.licenseImageUrl}
+            alt="Guvohnoma"
+            width={48}
+            height={42}
+          />
+        ) : (
+          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
+        ),
     },
     {
       title: "Bron holati",
@@ -558,6 +598,40 @@ export default function BronlarTable() {
                     <p className="mt-1 break-words text-sm font-bold text-[#00863e]">
                       {record.price}
                     </p>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#8d9892]">Pasport</p>
+                    {record.passportImageUrl ? (
+                      <DocImage
+                        src={record.passportImageUrl}
+                        alt="Pasport"
+                        width={72}
+                        height={52}
+                        className="mt-1 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <p className="mt-1 text-sm text-[#8d9892]">
+                        Rasm yo‘q
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#8d9892]">Guvohnoma</p>
+                    {record.licenseImageUrl ? (
+                      <DocImage
+                        src={record.licenseImageUrl}
+                        alt="Guvohnoma"
+                        width={72}
+                        height={52}
+                        className="mt-1 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <p className="mt-1 text-sm font-semibold text-[#3f4b44]">
+                        Rasm yo‘q
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

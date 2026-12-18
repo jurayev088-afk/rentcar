@@ -161,6 +161,29 @@ export function resolveMediaUrl(url?: string | null): string {
   return url;
 }
 
+/** Pasport raqami emas, rasm manzili ekanini aniqlash */
+export function isDocImageUrl(value?: string | null): boolean {
+  const v = value?.trim() ?? "";
+  if (!v) return false;
+  if (v.startsWith("/uploads/")) return true;
+  if (!/^https?:\/\//i.test(v)) return false;
+  return /\/uploads\/|\.(webp|jpe?g|png|avif|gif)(\?|#|$)/i.test(v);
+}
+
+/** Kompaniya/ijarachi bronida pasport rasmi: yangi maydon yoki eski number URL */
+export function bookingPassportSrc(booking: {
+  passportImageUrl?: string | null;
+  passportNumber?: string | null;
+}): string {
+  if (isDocImageUrl(booking.passportImageUrl)) {
+    return resolveMediaUrl(booking.passportImageUrl);
+  }
+  if (isDocImageUrl(booking.passportNumber)) {
+    return resolveMediaUrl(booking.passportNumber);
+  }
+  return "";
+}
+
 export function carPrimaryImage(images?: { url: string; isPrimary?: boolean }[]) {
   if (!images?.length) return fallbackCar;
   const raw =

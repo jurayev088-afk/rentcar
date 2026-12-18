@@ -5,8 +5,9 @@ export type RenterBookingProfile = {
   lastName?: string;
   phone?: string;
   passportNumber?: string;
+  passportImg?: string;
   birthDate?: string; // ISO
-  pravaImg?:string;
+  pravaImg?: string;
 };
 
 function key(userId: string) {
