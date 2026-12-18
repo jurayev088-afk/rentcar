@@ -494,7 +494,6 @@ export function AppDatePicker({
         needConfirm={false}
         allowClear={allowClear}
         placement={placement}
-        autoAdjustOverflow={false}
         getPopupContainer={getPopupContainer ?? popupToBody}
         className={[
           "rent-picker",
