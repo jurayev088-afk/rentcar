@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
   type PointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
@@ -34,6 +33,12 @@ const MONTHS_UZ = [
 const popupToBody = () => document.body;
 
 const PICKER_OPEN_EVENT = "rent-datepicker-open";
+
+let blockOpenUntil = 0;
+
+function armPickerGuard(ms = 700) {
+  blockOpenUntil = Math.max(blockOpenUntil, Date.now() + ms);
+}
 
 type MenuOption = {
   value: number;
@@ -343,7 +348,8 @@ export function AppDatePicker({
 
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
-  const ignoreOpenUntil = useRef(0);
+  const [ghostShield, setGhostShield] = useState(false);
+  const shieldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isOpen = open ?? innerOpen;
 
@@ -353,8 +359,24 @@ export function AppDatePicker({
     }
   }, [value]);
 
+  const showGhostShield = () => {
+    armPickerGuard(700);
+    setGhostShield(true);
+    if (shieldTimer.current) clearTimeout(shieldTimer.current);
+    shieldTimer.current = setTimeout(() => {
+      setGhostShield(false);
+      shieldTimer.current = null;
+    }, 700);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (shieldTimer.current) clearTimeout(shieldTimer.current);
+    };
+  }, []);
+
   const setOpen = (next: boolean) => {
-    if (next && Date.now() < ignoreOpenUntil.current) return;
+    if (next && Date.now() < blockOpenUntil) return;
 
     setInnerOpen(next);
     onOpenChange?.(next);
@@ -370,19 +392,23 @@ export function AppDatePicker({
         fallbackPanel();
 
       setPickerValue(clampPanel(nextSeed));
+      return;
     }
+
+    showGhostShield();
   };
 
   const commitDate = (date: Dayjs) => {
     const next = clampPanel(date);
-    ignoreOpenUntil.current = Date.now() + 500;
+    armPickerGuard(700);
     setPickerValue(next);
     onChange?.(next, next.format("DD.MM.YYYY"));
     setInnerOpen(false);
     onOpenChange?.(false);
+    showGhostShield();
   };
 
-  const onCellPick = (event: MouseEvent | PointerEvent) => {
+  const onCellPick = (event: PointerEvent) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
@@ -421,22 +447,29 @@ export function AppDatePicker({
     .filter(Boolean)
     .join(" ");
 
-  const backdrop =
-    isOpen && typeof document !== "undefined"
+  const overlay =
+    typeof document !== "undefined" && (isOpen || ghostShield)
       ? createPortal(
-          <button
-            type="button"
-            aria-label="Kalendarni yopish"
-            className="rent-picker-backdrop"
-            onClick={() => setOpen(false)}
-          />,
+          <>
+            {isOpen && (
+              <button
+                type="button"
+                aria-label="Kalendarni yopish"
+                className="rent-picker-backdrop"
+                onClick={() => setOpen(false)}
+              />
+            )}
+            {ghostShield && (
+              <div className="rent-picker-ghost-shield" aria-hidden />
+            )}
+          </>,
           document.body,
         )
       : null;
 
   return (
     <div className="rent-picker-wrap">
-      {backdrop}
+      {overlay}
       <DatePicker
         {...props}
         value={value}
@@ -446,9 +479,10 @@ export function AppDatePicker({
         onChange={(date, dateString) => {
           onChange?.(date, dateString);
           if (date) {
-            ignoreOpenUntil.current = Date.now() + 500;
+            armPickerGuard(700);
             setInnerOpen(false);
             onOpenChange?.(false);
+            showGhostShield();
           }
         }}
         pickerValue={pickerValue}
@@ -460,6 +494,7 @@ export function AppDatePicker({
         needConfirm={false}
         allowClear={allowClear}
         placement={placement}
+        autoAdjustOverflow={false}
         getPopupContainer={getPopupContainer ?? popupToBody}
         className={[
           "rent-picker",
@@ -492,7 +527,6 @@ export function AppDatePicker({
 
               <div
                 className="rent-picker-panel-body"
-                onClick={onCellPick}
                 onPointerUp={onCellPick}
               >
                 {origin}

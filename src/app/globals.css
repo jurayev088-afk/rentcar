@@ -829,6 +829,13 @@ button:disabled,
   -webkit-tap-highlight-color: transparent;
 }
 
+.rent-picker-ghost-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 100080;
+  touch-action: none;
+}
+
 .rent-picker-popup.ant-picker-dropdown {
   z-index: 100050 !important;
 }
@@ -964,13 +971,13 @@ button:disabled,
 @media (max-width: 1023px) {
   .rent-picker-popup.ant-picker-dropdown {
     position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform: translate(-50%, -50%) !important;
-    width: min(360px, calc(100vw - 32px)) !important;
-    max-width: calc(100vw - 32px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
     z-index: 100050 !important;
     pointer-events: auto !important;
   }
