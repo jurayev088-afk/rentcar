@@ -690,6 +690,7 @@ button:disabled,
 }
 
 .rent-nk-menu {
+  z-index: 100060;
   overflow-x: hidden;
   overflow-y: auto;
   border-radius: 12px;
@@ -776,6 +777,12 @@ button:disabled,
   width: 100%;
 }
 
+.rent-picker.ant-picker,
+.rent-picker.ant-picker input,
+.rent-nk__btn {
+  touch-action: manipulation;
+}
+
 .rent-picker.ant-picker input {
   caret-color: transparent !important;
   -webkit-user-select: none !important;
@@ -810,8 +817,20 @@ button:disabled,
   min-width: 0;
 }
 
+.rent-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100040;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(16, 24, 20, 0.42);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .rent-picker-popup.ant-picker-dropdown {
-  z-index: 3200 !important;
+  z-index: 100050 !important;
 }
 
 .rent-picker-popup .ant-picker-panel-container {
@@ -840,6 +859,8 @@ button:disabled,
 
 .rent-picker-popup .ant-picker-cell {
   padding: 2px 0 !important;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .rent-picker-popup .ant-picker-cell-inner {
@@ -940,13 +961,37 @@ button:disabled,
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .rent-picker-popup.ant-picker-dropdown {
-    z-index: 3200 !important;
-    max-width: calc(100vw - 24px) !important;
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 72px 16px 96px !important;
+    background: transparent !important;
+    pointer-events: none;
+    z-index: 100050 !important;
   }
 
   .rent-picker-popup .ant-picker-panel-container,
+  .rent-picker-popup .rent-picker-panel-wrap {
+    pointer-events: auto;
+  }
+
+  .rent-picker-popup .ant-picker-panel-container {
+    width: min(360px, 100%) !important;
+    max-width: min(360px, 100%) !important;
+  }
+
   .rent-picker-popup .ant-picker-panel-layout,
   .rent-picker-popup .ant-picker-panels {
     width: 100% !important;

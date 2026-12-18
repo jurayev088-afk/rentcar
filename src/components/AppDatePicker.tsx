@@ -31,6 +31,8 @@ const MONTHS_UZ = [
 
 const popupToBody = () => document.body;
 
+const PICKER_OPEN_EVENT = "rent-datepicker-open";
+
 type MenuOption = {
   value: number;
   label: string;
@@ -103,7 +105,7 @@ function NoKeyboardMenu({
           ? window.innerHeight - rect.top + gap
           : undefined,
         maxHeight,
-        zIndex: 3300,
+        zIndex: 100060,
       });
     };
 
@@ -314,9 +316,12 @@ export function AppDatePicker({
   defaultValue,
   open,
   onOpenChange,
+  onChange,
   panelRender,
   ...props
 }: AppDatePickerProps) {
+  const pickerId = useId();
+
   const clampPanel = (date: Dayjs) => {
     let next = date;
     if (next.year() > yearMax) next = next.year(yearMax);
@@ -350,6 +355,10 @@ export function AppDatePicker({
     onOpenChange?.(next);
 
     if (next) {
+      window.dispatchEvent(
+        new CustomEvent(PICKER_OPEN_EVENT, { detail: pickerId }),
+      );
+
       const nextSeed =
         (value && dayjs.isDayjs(value) && value.isValid() && value) ||
         pickerValue ||
@@ -359,6 +368,19 @@ export function AppDatePicker({
     }
   };
 
+  useEffect(() => {
+    const onOtherOpen = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (id !== pickerId) {
+        setInnerOpen(false);
+        onOpenChange?.(false);
+      }
+    };
+
+    window.addEventListener(PICKER_OPEN_EVENT, onOtherOpen);
+    return () => window.removeEventListener(PICKER_OPEN_EVENT, onOtherOpen);
+  }, [pickerId, onOpenChange]);
+
   const popupRoot = [
     "rent-picker-popup",
     "rent-picker-popup--custom-header",
@@ -367,19 +389,43 @@ export function AppDatePicker({
     .filter(Boolean)
     .join(" ");
 
+  const backdrop =
+    isOpen && typeof document !== "undefined"
+      ? createPortal(
+          <button
+            type="button"
+            aria-label="Kalendarni yopish"
+            className="rent-picker-backdrop"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(false);
+            }}
+          />,
+          document.body,
+        )
+      : null;
+
   return (
     <div className="rent-picker-wrap">
+      {backdrop}
       <DatePicker
         {...props}
         value={value}
         defaultValue={defaultValue}
         open={isOpen}
         onOpenChange={setOpen}
+        onChange={(date, dateString) => {
+          onChange?.(date, dateString);
+          if (date) setOpen(false);
+        }}
         pickerValue={pickerValue}
         onPickerValueChange={(next) => {
           if (next) setPickerValue(clampPanel(next));
         }}
         inputReadOnly
+        autoComplete="off"
+        needConfirm={false}
         allowClear={allowClear}
         placement={placement}
         getPopupContainer={getPopupContainer ?? popupToBody}
@@ -399,21 +445,20 @@ export function AppDatePicker({
         }}
         panelRender={(origin) => {
           const body = (
-            <div
-              className="rent-picker-panel-wrap"
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-            >
-              <PickerMonthYearHeader
-                value={pickerValue}
-                onChange={(next) => setPickerValue(clampPanel(next))}
-                yearMin={yearMin}
-                yearMax={yearMax}
-              />
-
-              <div className="rent-picker-panel-body">
-                {origin}
+            <div className="rent-picker-panel-wrap">
+              <div
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+              >
+                <PickerMonthYearHeader
+                  value={pickerValue}
+                  onChange={(next) => setPickerValue(clampPanel(next))}
+                  yearMin={yearMin}
+                  yearMax={yearMax}
+                />
               </div>
+
+              <div className="rent-picker-panel-body">{origin}</div>
             </div>
           );
 
