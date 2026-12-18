@@ -151,6 +151,7 @@ function BookingDateField({
   return (
     <AppDateTimePicker
       {...rest}
+      allowClear={false}
       value={value}
       onChange={(date) => {
         if (!date || !dayjs.isDayjs(date) || !date.isValid()) {
@@ -380,7 +381,29 @@ export default function BookingCar() {
 
     if (!vv) return;
 
+    const isDatePickerUi = () => {
+      const el = document.activeElement;
+      if (
+        el instanceof Element &&
+        el.closest(".ant-picker, .rent-picker-wrap, .rent-nk, .rent-picker-popup")
+      ) {
+        return true;
+      }
+
+      return Boolean(
+        document.querySelector(
+          ".rent-picker-popup.ant-picker-dropdown:not(.ant-picker-dropdown-hidden), .rent-picker-backdrop, .rent-nk-menu",
+        ),
+      );
+    };
+
     const sync = () => {
+      if (isDatePickerUi()) {
+        setKeyboardInset(0);
+        document.body.classList.remove("keyboard-open");
+        return;
+      }
+
       const inset = Math.max(
         0,
         Math.round(window.innerHeight - vv.height - vv.offsetTop),
@@ -749,6 +772,7 @@ export default function BookingCar() {
                   <AppDatePicker
                     className="w-full rent-bron-input"
                     placeholder="Tug'ilgan kuningiz"
+                    allowClear={false}
                     format="DD.MM.YYYY"
                     yearMin={1920}
                     yearMax={minimumBirthDate.year()}

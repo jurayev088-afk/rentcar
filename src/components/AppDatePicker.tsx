@@ -346,10 +346,16 @@ export function AppDatePicker({
       defaultValue) ||
     fallbackPanel();
 
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
   const [ghostShield, setGhostShield] = useState(false);
   const shieldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const blurPickerInput = () => {
+    const input = wrapRef.current?.querySelector("input");
+    if (input instanceof HTMLElement) input.blur();
+  };
 
   const isOpen = open ?? innerOpen;
 
@@ -392,9 +398,11 @@ export function AppDatePicker({
         fallbackPanel();
 
       setPickerValue(clampPanel(nextSeed));
+      window.requestAnimationFrame(blurPickerInput);
       return;
     }
 
+    blurPickerInput();
     showGhostShield();
   };
 
@@ -405,6 +413,7 @@ export function AppDatePicker({
     onChange?.(next, next.format("DD.MM.YYYY"));
     setInnerOpen(false);
     onOpenChange?.(false);
+    blurPickerInput();
     showGhostShield();
   };
 
@@ -468,7 +477,7 @@ export function AppDatePicker({
       : null;
 
   return (
-    <div className="rent-picker-wrap">
+    <div className="rent-picker-wrap" ref={wrapRef}>
       {overlay}
       <DatePicker
         {...props}
