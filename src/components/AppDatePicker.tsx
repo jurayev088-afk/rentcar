@@ -493,11 +493,17 @@ export function AppDatePicker({
         onOpenChange={setOpen}
         onChange={(date, dateString) => {
           onChange?.(date, dateString);
-          if (date) commitDate(date);
+          const picked = Array.isArray(date) ? date[0] : date;
+          if (picked && dayjs.isDayjs(picked) && picked.isValid()) {
+            commitDate(picked);
+          }
         }}
         pickerValue={pickerValue}
         onPickerValueChange={(next) => {
-          if (next) setPickerValue(clampPanel(next));
+          const picked = Array.isArray(next) ? next[0] : next;
+          if (picked && dayjs.isDayjs(picked) && picked.isValid()) {
+            setPickerValue(clampPanel(picked));
+          }
         }}
         inputReadOnly
         autoComplete="off"
