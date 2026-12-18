@@ -647,7 +647,10 @@ export default function BookingCar() {
           onFinish={onFinish}
           onFinishFailed={({ errorFields }) => {
             const firstError = errorFields[0];
-            const fieldName = firstError?.name?.[0];
+            const msg =
+              firstError?.errors?.[0] || "Majburiy maydonlarni to'ldiring";
+
+            showNotice("error", msg, 5000);
 
             window.setTimeout(() => {
               const firstInvalid = document.querySelector<HTMLElement>(
@@ -658,25 +661,6 @@ export default function BookingCar() {
                 behavior: "smooth",
                 block: "center",
               });
-
-              const input = firstInvalid?.querySelector<HTMLElement>(
-                "input, textarea, button",
-              );
-
-              input?.focus({ preventScroll: true });
-
-              if (fieldName) {
-                const label = firstInvalid
-                  ?.querySelector(".ant-form-item-label")
-                  ?.textContent?.trim();
-
-                showNotice(
-                  "error",
-                  label
-                    ? `${label} maydonini to'ldiring`
-                    : "Majburiy maydonlarni to'ldiring",
-                );
-              }
             }, 120);
           }}
           requiredMark={false}
@@ -1046,15 +1030,43 @@ export default function BookingCar() {
             </section>
           </div>
 
-          {/* YUBORISH TUGMASI */}
+          {/* YUBORISH TUGMASI — xato navbar ostida qolmasin */}
           <div className="rent-bron-footer">
+            {notice && (
+              <div
+                role="alert"
+                aria-live="polite"
+                className="rent-bron-footer-notice"
+                data-type={notice.type}
+              >
+                <span className="rent-bron-footer-notice__dot" />
+                <span className="rent-bron-footer-notice__text">
+                  {notice.text}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Xabarni yopish"
+                  onClick={() => setNotice(null)}
+                  className="rent-bron-footer-notice__close"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+
             <Button
               htmlType={submitted ? "button" : "submit"}
               type="primary"
               block
               loading={isLoading}
               disabled={isLoading}
-              onClick={submitted ? goToBronlarim : undefined}
+              onClick={() => {
+                if (submitted) {
+                  goToBronlarim();
+                  return;
+                }
+                form.submit();
+              }}
               className="rent-bron-submit"
               {...touchSubmitButtonProps({
                 disabled: isLoading,
@@ -1073,87 +1085,6 @@ export default function BookingCar() {
           </div>
         </Form>
       </div>
-
-      {/* MOBIL KLAVIATURA USTIDA KO'RINADIGAN XABAR */}
-      <style jsx global>{`
-        .rent-bron-live-notice {
-          position: fixed;
-          left: 16px;
-          right: 16px;
-          z-index: 10050;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          width: min(560px, calc(100% - 32px));
-          margin-inline: auto;
-          padding: 13px 14px;
-          border: 1px solid;
-          border-radius: 14px;
-          box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
-          font-size: 13px;
-          font-weight: 600;
-          line-height: 1.4;
-          transition: bottom 120ms ease;
-          pointer-events: auto;
-        }
-
-        .rent-bron-live-notice__dot {
-          width: 8px;
-          height: 8px;
-          flex: 0 0 8px;
-          border-radius: 999px;
-          background: currentColor;
-        }
-
-        .rent-bron-live-notice__close {
-          margin-left: auto;
-          padding: 0 2px;
-          font-size: 22px;
-          line-height: 1;
-          opacity: 0.7;
-        }
-      `}</style>
-
-      {notice && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="rent-bron-live-notice"
-          style={{
-            bottom: `calc(${keyboardOpen ? keyboardInset : 0}px + env(safe-area-inset-bottom, 0px) + 14px)`,
-            background:
-              notice.type === "success"
-                ? "#e8f7ed"
-                : notice.type === "error"
-                  ? "#fff0ef"
-                  : "#eef5ff",
-            color:
-              notice.type === "success"
-                ? "#147a3d"
-                : notice.type === "error"
-                  ? "#b42318"
-                  : "#1756a9",
-            borderColor:
-              notice.type === "success"
-                ? "#b8e3c7"
-                : notice.type === "error"
-                  ? "#ffc9c4"
-                  : "#c8dcff",
-          }}
-        >
-          <span className="rent-bron-live-notice__dot" />
-          <span>{notice.text}</span>
-
-          <button
-            type="button"
-            aria-label="Xabarni yopish"
-            onClick={() => setNotice(null)}
-            className="rent-bron-live-notice__close"
-          >
-            ×
-          </button>
-        </div>
-      )}
     </div>
   );
 }

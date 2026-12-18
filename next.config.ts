@@ -4,8 +4,21 @@ import type { NextConfig } from "next";
 function apiImageHosts() {
   const raw = process.env.NEXT_PUBLIC_API_URL || "";
   try {
-    const host = new URL(raw).hostname;
-    if (!host || host === "localhost" || host === "127.0.0.1") return [];
+    const parsed = new URL(raw);
+    const host = parsed.hostname;
+    if (!host) return [];
+    if (host === "localhost" || host === "127.0.0.1") {
+      return [
+        {
+          protocol: (parsed.protocol.replace(":", "") || "http") as
+            | "http"
+            | "https",
+          hostname: host,
+          port: parsed.port || "80",
+          pathname: "/**",
+        },
+      ];
+    }
     return [
       {
         protocol: "https" as const,

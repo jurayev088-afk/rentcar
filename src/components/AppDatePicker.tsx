@@ -317,13 +317,22 @@ export function AppDatePicker({
   panelRender,
   ...props
 }: AppDatePickerProps) {
+  const clampPanel = (date: Dayjs) => {
+    let next = date;
+    if (next.year() > yearMax) next = next.year(yearMax);
+    if (next.year() < yearMin) next = next.year(yearMin);
+    return next;
+  };
+
+  const fallbackPanel = () => clampPanel(dayjs());
+
   const seed =
     (value && dayjs.isDayjs(value) && value.isValid() && value) ||
     (defaultValue &&
       dayjs.isDayjs(defaultValue) &&
       defaultValue.isValid() &&
       defaultValue) ||
-    dayjs();
+    fallbackPanel();
 
   const [pickerValue, setPickerValue] = useState<Dayjs>(seed);
   const [innerOpen, setInnerOpen] = useState(false);
@@ -343,9 +352,10 @@ export function AppDatePicker({
     if (next) {
       const nextSeed =
         (value && dayjs.isDayjs(value) && value.isValid() && value) ||
-        pickerValue;
+        pickerValue ||
+        fallbackPanel();
 
-      setPickerValue(nextSeed);
+      setPickerValue(clampPanel(nextSeed));
     }
   };
 
@@ -367,7 +377,7 @@ export function AppDatePicker({
         onOpenChange={setOpen}
         pickerValue={pickerValue}
         onPickerValueChange={(next) => {
-          if (next) setPickerValue(next);
+          if (next) setPickerValue(clampPanel(next));
         }}
         inputReadOnly
         allowClear={allowClear}
@@ -396,7 +406,7 @@ export function AppDatePicker({
             >
               <PickerMonthYearHeader
                 value={pickerValue}
-                onChange={setPickerValue}
+                onChange={(next) => setPickerValue(clampPanel(next))}
                 yearMin={yearMin}
                 yearMax={yearMax}
               />
