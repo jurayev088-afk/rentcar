@@ -125,10 +125,10 @@ export function mapApiCarToUi(car: ApiCar): Car {
         ? "REJECTED"
         : car.status === "INACTIVE"
           ? "INACTIVE"
-          : car.isUnderReview
-            ? "PENDING"
-            : car.isRented
-              ? "IJARADA"
+          : car.isRented
+            ? "IJARADA"
+            : car.isUnderReview || car.status === "PENDING"
+              ? "PENDING"
               : car.isBooked
                 ? "BRON_QILINGAN"
                 : mapStatus(car.status),

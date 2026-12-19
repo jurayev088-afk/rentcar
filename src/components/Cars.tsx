@@ -65,12 +65,12 @@ function occupancyBadge(status?: CarStatus) {
   if (status === "PENDING") {
     return {
       label: "Tekshiruvda",
-      className: "bg-[#fff4e5] text-[#c47a10]",
+      className: "bg-[#fff8e8] text-[#b8860b]",
     };
   }
   if (status === "BRON_QILINGAN") {
     return {
-      label: "Bron qilingan",
+      label: "Band",
       className: "bg-[#fff4e5] text-[#c47a10]",
     };
   }
