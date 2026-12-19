@@ -751,48 +751,129 @@ export default function AddCar() {
     router,
   ]);
 
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const fullHeightRef = useRef(0);
+
   useEffect(() => {
     const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
     if (!isMobile()) return;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.body.classList.add("add-car-open");
+
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const prevViewport = viewportMeta?.getAttribute("content") ?? "";
+    if (viewportMeta) {
+      const next = /interactive-widget=/.test(prevViewport)
+        ? prevViewport.replace(
+            /interactive-widget=[^,]*/g,
+            "interactive-widget=overlays-content",
+          )
+        : `${prevViewport}, interactive-widget=overlays-content`;
+      viewportMeta.setAttribute("content", next);
+    }
+
+    const isField = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      return Boolean(
+        el.closest(
+          "input, textarea, [contenteditable='true'], .ant-input-number-input",
+        ),
+      );
+    };
+
+    const captureFull = () => {
+      const vv = window.visualViewport;
+      const h = Math.max(
+        window.innerHeight,
+        document.documentElement.clientHeight,
+        vv ? Math.round(vv.height + vv.offsetTop) : 0,
+      );
+      if (h > fullHeightRef.current) fullHeightRef.current = h;
+      if (!fullHeightRef.current) fullHeightRef.current = h;
+    };
+
+    const applyShell = () => {
+      const el = shellRef.current;
+      if (!el) return;
+      captureFull();
+      el.style.top = "56px";
+      el.style.bottom = "auto";
+      el.style.height = `${Math.max(0, fullHeightRef.current - 56)}px`;
+    };
+
+    const closeKeyboardUi = () => {
+      setKeyboardOpen(false);
+      window.scrollTo(0, 0);
+      applyShell();
+    };
+
+    const revealActive = () => {
+      const root = scrollRef.current;
+      const el = document.activeElement;
+      if (!root || !(el instanceof HTMLElement)) return;
+      if (!isField(el) || !root.contains(el)) return;
+      const sRect = root.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const target = eRect.top - sRect.top - sRect.height * 0.28;
+      if (Math.abs(target) < 8) return;
+      root.scrollBy({ top: target, behavior: "smooth" });
+    };
+
+    captureFull();
+    applyShell();
+
+    const onFocusIn = () => {
+      if (!isField(document.activeElement)) return;
+      setKeyboardOpen(true);
+      window.setTimeout(revealActive, 60);
+      window.setTimeout(revealActive, 300);
+    };
+
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        if (!isField(document.activeElement)) closeKeyboardUi();
+      }, 40);
+    };
+
+    const onOrient = () => {
+      fullHeightRef.current = 0;
+      window.setTimeout(() => {
+        captureFull();
+        applyShell();
+      }, 200);
+    };
+
+    const onVv = () => {
+      if (isField(document.activeElement)) {
+        setKeyboardOpen(true);
+        revealActive();
+        return;
+      }
+      closeKeyboardUi();
+    };
+
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    window.addEventListener("orientationchange", onOrient);
+    window.visualViewport?.addEventListener("resize", onVv);
+
     return () => {
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("add-car-open");
       document.body.classList.remove("keyboard-open");
-    };
-  }, []);
-
-  // Fokuslangan inputni scroll ichida ko‘rsatish (klaviatura orqasida qolmasin)
-  useEffect(() => {
-    const root = scrollRef.current;
-    if (!root) return;
-
-    const revealActive = () => {
-      const el = document.activeElement;
-      if (!(el instanceof HTMLElement)) return;
-      if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return;
-      if (!root.contains(el)) return;
-      const scroller = scrollRef.current;
-      if (!scroller) return;
-      const sRect = scroller.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      const target = eRect.top - sRect.top - sRect.height * 0.3;
-      if (Math.abs(target) < 8) return;
-      scroller.scrollBy({ top: target, behavior: "smooth" });
-    };
-
-    const onFocusIn = () => {
-      window.setTimeout(revealActive, 50);
-      window.setTimeout(revealActive, 280);
-    };
-
-    root.addEventListener("focusin", onFocusIn);
-    window.visualViewport?.addEventListener("resize", revealActive);
-    return () => {
-      root.removeEventListener("focusin", onFocusIn);
-      window.visualViewport?.removeEventListener("resize", revealActive);
+      if (viewportMeta) viewportMeta.setAttribute("content", prevViewport);
+      const el = shellRef.current;
+      if (el) {
+        el.style.height = "";
+        el.style.top = "";
+        el.style.bottom = "";
+      }
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      window.removeEventListener("orientationchange", onOrient);
+      window.visualViewport?.removeEventListener("resize", onVv);
     };
   }, []);
 
@@ -1079,7 +1160,7 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-0 max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-auto max-sm:h-[calc(100lvh-56px)] max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
@@ -1660,10 +1741,12 @@ export default function AddCar() {
         <div ref={chatEndRef} />
       </div>
 
-      {/* Bottom action — doim ostida, klaviatura ustida */}
+      {/* Klaviatura ochiq — tugma yashirin; yopilganda ekranning eng ostida */}
       <div
         data-addcar-footer
-        className="relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
+        className={`relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl ${
+          keyboardOpen ? "hidden" : ""
+        }`}
       >
         {step.id === "extra" ? (
           <Button
