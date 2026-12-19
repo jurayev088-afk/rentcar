@@ -7,18 +7,19 @@ import {
   Bell,
   Bookmark,
   CalendarCheck,
+  CarFront,
   ChevronRight,
   Headset,
   List,
   Pencil,
   Phone,
-  Settings,
+  Plus,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
 import { useNotifications } from "@/src/hooks/use-notifications";
-import { resolveMediaUrl } from "@/src/lib/media";
+import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 
 type Variant = "renter" | "owner";
 
@@ -49,7 +50,10 @@ function Row({ href, title, icon: Icon, badge }: MenuRow) {
       href={href}
       className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[#f6faf7]"
     >
-      <Icon className="h-[22px] w-[22px] shrink-0 text-[#1f2d25]" strokeWidth={1.75} />
+      <Icon
+        className="h-[22px] w-[22px] shrink-0 text-[#1f2d25]"
+        strokeWidth={1.75}
+      />
       <span className="min-w-0 flex-1 text-[16px] font-medium text-[#1f2d25]">
         {title}
       </span>
@@ -58,7 +62,10 @@ function Row({ href, title, icon: Icon, badge }: MenuRow) {
           {badge > 99 ? "99+" : badge}
         </span>
       ) : null}
-      <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa59e]" strokeWidth={2} />
+      <ChevronRight
+        className="h-5 w-5 shrink-0 text-[#9aa59e]"
+        strokeWidth={2}
+      />
     </Link>
   );
 }
@@ -79,8 +86,13 @@ export default function ProfileHub({
 
   const base = variant === "owner" ? "/profile/owner" : "/profile/renter";
   const fullName = user?.fullName?.trim() || "Foydalanuvchi";
-  const initial = Array.from(fullName)[0]?.toLocaleUpperCase() || "U";
-  const avatar = resolveMediaUrl(user?.avatarUrl);
+  const initial =
+    Array.from(
+      (variant === "owner" ? user?.companyName : fullName)?.trim() || fullName,
+    )[0]?.toLocaleUpperCase() || "U";
+  const avatar =
+    (variant === "owner" ? companyLogo(user?.companyLogoUrl) : "") ||
+    resolveMediaUrl(user?.avatarUrl);
   const roleLabel = variant === "owner" ? "Kompaniya" : "Ijarachi";
   const phone = formatPhone(user?.phone);
   const idLabel = shortId(user?.id);
@@ -149,24 +161,33 @@ export default function ProfileHub({
 
   const group2: MenuRow[] = [
     {
-      href: `${base}/sozlamalar`,
-      title: "Sozlamalar",
-      icon: Settings,
-    },
-    {
       href: `${base}/malumotlar`,
       title: "Shaxsiy ma’lumotlar",
       icon: UserRound,
     },
   ];
 
-  const group3: MenuRow[] = [
-    {
-      href: variant === "owner" ? `${base}/bronlar` : `${base}/bronlarim`,
-      title: "Mening bronlarim",
-      icon: CalendarCheck,
-    },
-  ];
+  const group3: MenuRow[] =
+    variant === "owner"
+      ? [
+          {
+            href: `${base}/moshinalarim`,
+            title: "Moshinalarim",
+            icon: CarFront,
+          },
+          {
+            href: `${base}/bronlar`,
+            title: "Bronlar",
+            icon: CalendarCheck,
+          },
+        ]
+      : [
+          {
+            href: `${base}/bronlarim`,
+            title: "Mening bronlarim",
+            icon: CalendarCheck,
+          },
+        ];
 
   const onLogout = () => {
     logOut();
@@ -174,7 +195,7 @@ export default function ProfileHub({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[430px] pb-8">
+    <div key="profile-hub-v2" className="mx-auto w-full max-w-[430px] pb-8">
       <h1 className="px-1 pb-4 text-[28px] font-bold tracking-tight text-[#1f2d25]">
         Profil
       </h1>
@@ -187,7 +208,7 @@ export default function ProfileHub({
               <img
                 src={avatar}
                 alt=""
-                className="h-[62px] w-[62px] rounded-full object-cover"
+                className="h-[62px] w-[62px] rounded-full object-cover ring-1 ring-[#d7e8dd]"
               />
             ) : (
               <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-[#eaf6ef] text-[26px] font-bold text-[#00863e]">
@@ -248,6 +269,25 @@ export default function ProfileHub({
         })}
       </div>
 
+      {variant === "owner" ? (
+        <Link
+          href={`${base}/moshinalarim/qoshish`}
+          className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-[22px] bg-[#00863e] text-[16px] font-semibold text-white shadow-[0_10px_22px_rgba(0,134,62,0.28)] no-underline active:opacity-90"
+        >
+          <Plus className="h-5 w-5" strokeWidth={2.4} />
+          Mashina qo‘shish
+        </Link>
+      ) : null}
+
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+        {group3.map((row, i) => (
+          <div key={`${row.title}-${row.href}`}>
+            {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
+            <Row {...row} />
+          </div>
+        ))}
+      </section>
+
       <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         {group1.map((row, i) => (
           <div key={row.href}>
@@ -263,12 +303,6 @@ export default function ProfileHub({
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
             <Row {...row} />
           </div>
-        ))}
-      </section>
-
-      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-        {group3.map((row) => (
-          <Row key={row.href} {...row} />
         ))}
       </section>
 

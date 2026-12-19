@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,8 +9,8 @@ import {
   Star,
 } from "lucide-react";
 import MobileSnapRow, { SnapPage } from "@/src/components/MobileSnapRow";
+import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
-import { companyLogo } from "@/src/lib/media";
 import type { HomeData } from "@/src/types/api";
 
 const shell =
@@ -62,43 +61,33 @@ function CompanyCard({
       href={`/kompaniyalar/${company.id}`}
       className="group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-white/70 bg-white no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] active:opacity-95 sm:transition sm:hover:border-[#b9dfc6]"
     >
-      <div className="relative h-[72px] overflow-hidden bg-[#0f1f16] sm:h-[84px]">
-        <Image
-          src={companyLogo(company.logoUrl)}
-          alt=""
-          fill
-          className="object-cover opacity-50 blur-[1px]"
-          sizes="(max-width: 640px) 50vw, 25vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f16] via-[#0f1f16]/50 to-[#00863e]/20" />
+      <div className="relative h-[118px] overflow-hidden bg-[#eaf6ef] sm:h-[132px]">
+        <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-white shadow-[0_6px_16px_rgba(16,37,26,0.1)] ring-1 ring-[#d7e8dd]">
+          <CompanyLogoMark
+            logoUrl={company.logoUrl}
+            name={company.name}
+            variant="banner"
+          />
+        </div>
 
-        <span className="absolute left-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur-md ring-1 ring-white/20">
-          <BadgeCheck className="h-2.5 w-2.5 text-[#7ddea3]" aria-hidden />
+        <span className="absolute left-2 top-2 z-[2] inline-flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#00863e] shadow-sm ring-1 ring-[#b9dfc6]">
+          <BadgeCheck className="h-2.5 w-2.5" aria-hidden />
           Top
         </span>
 
         <span
-          className={`absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold ${rankStyle(rank)}`}
+          className={`absolute right-2 top-2 z-[2] flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold shadow-sm ${rankStyle(rank)}`}
         >
           #{rank}
         </span>
       </div>
 
-      <div className="relative flex flex-1 flex-col px-2.5 pb-2.5 pt-0 sm:px-3 sm:pb-3">
-        <div className="-mt-5 mb-2 flex items-end justify-between gap-1.5">
-          <div className="relative h-10 w-10 overflow-hidden rounded-xl bg-white p-0.5 shadow-md ring-2 ring-white sm:h-11 sm:w-11">
-            <div className="relative h-full w-full overflow-hidden rounded-[10px] bg-[#eef2f0]">
-              <Image
-                src={companyLogo(company.logoUrl)}
-                alt={company.name}
-                fill
-                className="object-cover"
-                sizes="44px"
-              />
-            </div>
-          </div>
-
-          <div className="mb-0.5 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef]">
+      <div className="relative flex flex-1 flex-col px-2.5 pb-2.5 pt-2.5 sm:px-3 sm:pb-3">
+        <div className="mb-1.5 flex items-start justify-between gap-1.5">
+          <h3 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold tracking-tight text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-sm">
+            {company.name}
+          </h3>
+          <div className="shrink-0 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef]">
             <p className="m-0 text-[8px] font-bold uppercase tracking-wide text-[#8a9690]">
               Reyting
             </p>
@@ -107,10 +96,6 @@ function CompanyCard({
             </p>
           </div>
         </div>
-
-        <h3 className="m-0 truncate text-[13px] font-extrabold tracking-tight text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-sm">
-          {company.name}
-        </h3>
 
         <div className="mt-1 flex items-center gap-1.5">
           <Stars value={rating} />

@@ -173,6 +173,7 @@ const YandexMap = forwardRef<YandexMapHandle, YandexMapProps>(
                 "drag",
                 "pinchZoom",
                 "dblClick",
+                "magnifier",
                 ...(initProps.scrollZoom
                   ? (["scrollZoom"] as BehaviorType[])
                   : []),
@@ -444,6 +445,16 @@ const YandexMap = forwardRef<YandexMapHandle, YandexMapProps>(
         className={`relative h-full w-full overflow-hidden ${
           showOpenMapsButton ? "" : "rentocar-ym-hide-open-button"
         } ${className}`}
+        onTouchStart={
+          interactive
+            ? (event) => event.stopPropagation()
+            : undefined
+        }
+        onTouchMove={
+          interactive
+            ? (event) => event.stopPropagation()
+            : undefined
+        }
       >
         <div
           ref={containerRef}

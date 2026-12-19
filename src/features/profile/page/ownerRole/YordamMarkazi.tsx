@@ -248,7 +248,77 @@ export default function YordamMarkazi() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6"> 
+
+     <div className="grid gap-5 lg:grid-cols-2">
+
+        <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
+              <MessageOutlined />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-[#1f2d25]">
+                Murojaat yuborish
+              </h3>
+              <p className="text-sm text-[#6d7a73]">
+                CRM Murojaatlar bo‘limiga boradi
+              </p>
+            </div>
+          </div>
+
+          <Form form={form} layout="vertical" onFinish={handleSubmit}>
+            <Form.Item
+              label="Ismingiz"
+              name="name"
+              rules={[{ required: true, message: "Ismingizni kiriting" }]}
+            >
+              <Input size="large" className="!rounded-xl" />
+            </Form.Item>
+            <Form.Item
+              label="Email yoki telefon"
+              name="contact"
+              rules={[{ required: true, message: "Aloqa ma'lumotini kiriting" }]}
+            >
+              <Input size="large" className="!rounded-xl" />
+            </Form.Item>
+            <Form.Item
+              label="Mavzu"
+              name="subject"
+              rules={[{ required: true, message: "Mavzuni tanlang" }]}
+            >
+              <Select
+                size="large"
+                options={SUBJECT_OPTIONS.map(({ label, value }) => ({
+                  label,
+                  value,
+                }))}
+              />
+            </Form.Item>
+            <Form.Item
+              label="Xabar"
+              name="message"
+              rules={[
+                { required: true, message: "Xabarni yozing" },
+                { min: 3, message: "Kamida 3 belgi" },
+              ]}
+            >
+              <TextArea rows={3} maxLength={1000} showCount className="!rounded-xl" />
+            </Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              loading={createMurojaat.isPending}
+              icon={<MessageOutlined />}
+              className="!h-11 !rounded-full !border-0 !bg-[#00863e] !px-5 hover:!bg-[#006f35]"
+            >
+              Murojaat yuborish
+            </Button>
+          </Form>
+        </div>
+      </div>
+
       <div className="hidden rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block sm:p-6">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
           Egasi kabineti
@@ -262,37 +332,6 @@ export default function YordamMarkazi() {
         </p>
       </div>
 
-      <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(145deg,#0f2a1c,#165a36_52%,#00863e)] px-6 py-9 text-white shadow-[0_14px_32px_rgba(0,134,62,0.18)] md:px-10 md:py-12">
-        <div className="relative z-10 max-w-[650px]">
-          <span className="mb-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-[#b7f0c8]">
-            Kompaniyalar uchun yordam
-          </span>
-
-          <h2 className="text-2xl font-bold leading-tight md:text-4xl">
-            Biznesingizni boshqarish yanada oson!
-          </h2>
-
-          <p className="mt-4 max-w-[550px] text-sm leading-6 text-white/75 md:text-base">
-            Avtomobil e’lonlari, bronlar, mijozlar va to‘lovlar bilan bog‘liq
-            savollarga javoblarni shu yerdan topishingiz mumkin.
-          </p>
-
-          <div className="mt-7 max-w-[500px]">
-            <Input
-              size="large"
-              prefix={<SearchOutlined className="text-[#8d9892]" />}
-              placeholder="Savolingizni yozing..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="!h-12 !rounded-full !border-0 !shadow-[0_8px_20px_rgba(16,37,26,0.12)]"
-            />
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute -right-10 -top-20 hidden h-80 w-80 rounded-full border-[45px] border-white/[0.06] md:block" />
-        <div className="pointer-events-none absolute -bottom-32 right-24 hidden h-72 w-72 rounded-full border-[35px] border-white/[0.06] md:block" />
-        <CarOutlined className="pointer-events-none absolute bottom-8 right-12 hidden text-[150px] text-white/[0.08] md:block" />
-      </div>
 
       <div>
         <h2 className="mb-4 text-lg font-bold text-[#1f2d25]">
@@ -362,114 +401,7 @@ export default function YordamMarkazi() {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eaf6ef] text-xl text-[#00863e]">
-            <CustomerServiceOutlined />
-          </div>
-
-          <h3 className="text-lg font-bold text-[#1f2d25]">
-            Savolingizga javob topmadingizmi?
-          </h3>
-
-          <p className="mt-2 text-sm leading-6 text-[#6d7a73]">
-            Qo‘llab-quvvatlash jamoamizga murojaat qiling. Javob Xabarlar
-            bo‘limiga keladi.
-          </p>
-
-          <div className="mt-5 space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
-                <MailOutlined />
-              </div>
-              <div>
-                <p className="text-xs text-[#8d9892]">Elektron pochta</p>
-                <p className="text-sm font-semibold text-[#1f2d25]">
-                  jurayev088@icloud.com
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
-                <ClockCircleOutlined />
-              </div>
-              <div>
-                <p className="text-xs text-[#8d9892]">Ish vaqti</p>
-                <p className="text-sm font-semibold text-[#1f2d25]">
-                  Dushanba – Shanba, 09:00 – 18:00
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
-              <MessageOutlined />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#1f2d25]">
-                Murojaat yuborish
-              </h3>
-              <p className="text-sm text-[#6d7a73]">
-                CRM Murojaatlar bo‘limiga boradi
-              </p>
-            </div>
-          </div>
-
-          <Form form={form} layout="vertical" onFinish={handleSubmit}>
-            <Form.Item
-              label="Ismingiz"
-              name="name"
-              rules={[{ required: true, message: "Ismingizni kiriting" }]}
-            >
-              <Input size="large" className="!rounded-xl" />
-            </Form.Item>
-            <Form.Item
-              label="Email yoki telefon"
-              name="contact"
-              rules={[{ required: true, message: "Aloqa ma'lumotini kiriting" }]}
-            >
-              <Input size="large" className="!rounded-xl" />
-            </Form.Item>
-            <Form.Item
-              label="Mavzu"
-              name="subject"
-              rules={[{ required: true, message: "Mavzuni tanlang" }]}
-            >
-              <Select
-                size="large"
-                options={SUBJECT_OPTIONS.map(({ label, value }) => ({
-                  label,
-                  value,
-                }))}
-              />
-            </Form.Item>
-            <Form.Item
-              label="Xabar"
-              name="message"
-              rules={[
-                { required: true, message: "Xabarni yozing" },
-                { min: 3, message: "Kamida 3 belgi" },
-              ]}
-            >
-              <TextArea rows={3} maxLength={1000} showCount className="!rounded-xl" />
-            </Form.Item>
-            <Button
-              type="primary"
-              htmlType="submit"
-              size="large"
-              loading={createMurojaat.isPending}
-              icon={<MessageOutlined />}
-              className="!h-11 !rounded-full !border-0 !bg-[#00863e] !px-5 hover:!bg-[#006f35]"
-            >
-              Murojaat yuborish
-            </Button>
-          </Form>
-        </div>
-      </div>
+     
 
       <div className="rounded-2xl border border-[#c6e5d1] bg-[#eff8f2] p-4">
         <p className="text-sm leading-6 text-[#2f6b49]">

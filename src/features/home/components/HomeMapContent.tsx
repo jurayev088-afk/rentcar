@@ -73,12 +73,18 @@ function CompanyMarkerContent({
           <div className="absolute bottom-full left-1/2 z-20 mb-1 w-[250px] -translate-x-1/2 sm:w-[272px]">
             <div className="overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_18px_40px_rgba(16,37,26,0.28)]">
               <div className="flex items-start gap-2.5 border-b border-[#eef2f0] p-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={logo}
-                  alt=""
-                  className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-[#e5e9e7]"
-                />
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={logo}
+                    alt=""
+                    className="h-11 w-11 shrink-0 rounded-xl object-contain bg-white ring-1 ring-[#e5e9e7]"
+                  />
+                ) : (
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-sm font-extrabold text-[#00863e] ring-1 ring-[#e5e9e7]">
+                    {Array.from(company.name)[0]?.toLocaleUpperCase() || "K"}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <Link href={`/kompaniyalar/${company?.id}`} className="m-0 hover:text-[#00863e] cursor-pointer truncate text-sm font-extrabold text-[#17211c]">
                     {company.name}

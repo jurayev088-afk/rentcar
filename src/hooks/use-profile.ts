@@ -52,6 +52,8 @@ export function useUpdateMyCompany() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["my-company"] });
       void qc.invalidateQueries({ queryKey: meQueryKey });
+      void qc.invalidateQueries({ queryKey: ["home"] });
+      void qc.invalidateQueries({ queryKey: ["companies"] });
     },
   });
 }

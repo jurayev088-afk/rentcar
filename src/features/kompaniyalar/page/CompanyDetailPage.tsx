@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -21,6 +20,7 @@ import {
   useInfiniteCars,
 } from "@/src/hooks/use-cars";
 import { toMoneyNumber } from "@/src/lib/format";
+import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { companyLogo } from "@/src/lib/media";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { normalizePoint, pickUsableAddress } from "@/src/lib/yandex-navigation";
@@ -200,13 +200,14 @@ export default function CompanyDetailPage() {
 
         <section className="mb-7 overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_20px_50px_rgba(16,37,26,0.1)]">
           <div className="relative h-[140px] overflow-hidden bg-[#0f1f16] sm:h-[168px]">
-            <Image
-              src={companyLogo(company.logoUrl)}
-              alt=""
-              fill
-              className="object-cover opacity-50 blur-[1.5px]"
-              sizes="1240px"
-            />
+            {companyLogo(company.logoUrl) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={companyLogo(company.logoUrl)}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover opacity-40 blur-[1.5px]"
+              />
+            ) : null}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f16] via-[#0f1f16]/55 to-[#00863e]/30" />
             <div
               aria-hidden
@@ -228,11 +229,9 @@ export default function CompanyDetailPage() {
               <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end">
                 <div className="relative h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[22px] bg-white p-1.5 shadow-[0_14px_32px_rgba(16,37,26,0.22)] ring-2 ring-white sm:h-[112px] sm:w-[112px]">
                   <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-[#eef2f0]">
-                    <Image
-                      src={companyLogo(company.logoUrl)}
-                      alt={company.name}
-                      fill
-                      className="object-cover"
+                    <CompanyLogoMark
+                      logoUrl={company.logoUrl}
+                      name={company.name}
                       sizes="112px"
                     />
                   </div>

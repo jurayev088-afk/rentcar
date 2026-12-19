@@ -101,9 +101,6 @@ const brandLogoByKey: Record<string, string> = {
 const fallbackCar =
   "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80";
 
-const fallbackCompany =
-  "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?auto=format&fit=crop&w=400&q=80";
-
 export function brandLabel(value: string) {
   return value.replaceAll("_", " ");
 }
@@ -192,7 +189,7 @@ export function carPrimaryImage(images?: { url: string; isPrimary?: boolean }[])
 }
 
 export function companyLogo(logoUrl?: string | null) {
-  return resolveMediaUrl(logoUrl) || fallbackCompany;
+  return resolveMediaUrl(logoUrl) || "";
 }
 
 /** Mockupdagi aniq mashina rasmlari — public/categories */

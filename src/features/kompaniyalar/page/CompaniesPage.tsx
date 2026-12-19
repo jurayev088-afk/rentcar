@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,8 +10,8 @@ import {
   Star,
 } from "lucide-react";
 import { useCompanies } from "@/src/hooks/use-companies";
+import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
-import { companyLogo } from "@/src/lib/media";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -86,43 +85,34 @@ export default function CompaniesPage() {
                 href={`/kompaniyalar/${company.id}`}
                 className="group relative overflow-hidden rounded-[16px] border border-white/80 bg-white no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[#b9dfc6] hover:shadow-[0_20px_48px_rgba(0,134,62,0.14)] sm:rounded-[24px]"
               >
-                <div className="relative h-[72px] overflow-hidden bg-[#0f1f16] sm:h-[110px]">
-                  <Image
-                    src={companyLogo(company.logoUrl)}
-                    alt=""
-                    fill
-                    className="object-cover opacity-50 blur-[1px] transition duration-700 group-hover:scale-110"
-                    sizes="(max-width: 640px) 50vw, 33vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f16] via-[#0f1f16]/50 to-[#00863e]/25" />
+                <div className="relative h-[118px] overflow-hidden bg-[#eaf6ef] sm:h-[148px]">
+                  <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-white shadow-[0_6px_16px_rgba(16,37,26,0.1)] ring-1 ring-[#d7e8dd] transition duration-300 group-hover:scale-[1.02] sm:inset-[10px] sm:rounded-[18px]">
+                    <CompanyLogoMark
+                      logoUrl={company.logoUrl}
+                      name={company.name}
+                      variant="banner"
+                    />
+                  </div>
 
-                  <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white backdrop-blur-md ring-1 ring-white/25 sm:left-3 sm:top-3 sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[10px]">
-                    <BadgeCheck className="h-2.5 w-2.5 text-[#7ddea3] sm:h-3 sm:w-3" />
+                  <span className="absolute left-1.5 top-1.5 z-[2] inline-flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[#00863e] shadow-sm ring-1 ring-[#b9dfc6] sm:left-3 sm:top-3 sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[10px]">
+                    <BadgeCheck className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     <span className="sm:hidden">Top</span>
                     <span className="hidden sm:inline">Kompaniya</span>
                   </span>
 
                   <span
-                    className={`absolute right-1.5 top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold sm:right-3 sm:top-3 sm:h-8 sm:min-w-8 sm:px-2 sm:text-xs ${rankStyle(rank)}`}
+                    className={`absolute right-1.5 top-1.5 z-[2] flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold shadow-sm sm:right-3 sm:top-3 sm:h-8 sm:min-w-8 sm:px-2 sm:text-xs ${rankStyle(rank)}`}
                   >
                     #{rank}
                   </span>
                 </div>
 
-                <div className="relative px-2 pb-2.5 sm:px-4 sm:pb-4">
-                  <div className="-mt-5 mb-1.5 flex items-end justify-between gap-1 sm:-mt-8 sm:mb-3 sm:gap-2">
-                    <div className="relative h-10 w-10 overflow-hidden rounded-xl bg-white p-0.5 shadow-md ring-2 ring-white sm:h-16 sm:w-16 sm:rounded-[16px] sm:p-1">
-                      <div className="relative h-full w-full overflow-hidden rounded-[10px] bg-[#eef2f0] sm:rounded-[12px]">
-                        <Image
-                          src={companyLogo(company.logoUrl)}
-                          alt={company.name}
-                          fill
-                          className="object-cover"
-                          sizes="64px"
-                        />
-                      </div>
-                    </div>
-                    <div className="mb-0.5 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef] sm:rounded-xl sm:px-2.5 sm:py-1.5">
+                <div className="relative px-2 pb-2.5 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3">
+                  <div className="mb-1.5 flex items-start justify-between gap-1 sm:mb-3 sm:gap-2">
+                    <h2 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-lg">
+                      {company.name}
+                    </h2>
+                    <div className="shrink-0 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef] sm:rounded-xl sm:px-2.5 sm:py-1.5">
                       <p className="m-0 text-[8px] font-bold uppercase text-[#8a9690] sm:text-[10px]">
                         Reyting
                       </p>
@@ -131,10 +121,6 @@ export default function CompaniesPage() {
                       </p>
                     </div>
                   </div>
-
-                  <h2 className="m-0 truncate text-[13px] font-extrabold text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-lg">
-                    {company.name}
-                  </h2>
 
                   <div className="mt-1 flex items-center gap-1 sm:mt-2 sm:gap-2">
                     <Stars value={rating} />

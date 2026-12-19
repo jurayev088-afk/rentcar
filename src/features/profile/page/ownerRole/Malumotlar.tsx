@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useUser } from "@/src/constants/UseMeContext";
 import {
   UserOutlined,
@@ -11,15 +11,16 @@ import {
   SafetyCertificateOutlined,
   EditOutlined,
   LockOutlined,
+  CameraOutlined,
 } from "@ant-design/icons";
 
 import {
+  App,
   Button,
   Form,
   Input,
   Modal,
   Divider,
-  message,
 } from "antd";
 import {
   useChangePassword,
@@ -27,13 +28,19 @@ import {
   useUpdateProfile,
 } from "@/src/hooks/use-profile";
 import { getErrorMessage } from "@/src/lib/get-error-message";
-import { normalizePhoneInput } from "@/src/lib/media";
+import { companyLogo, normalizePhoneInput } from "@/src/lib/media";
+import { uploadImageFile } from "@/src/lib/upload-media";
+import { useMyCompany } from "@/src/hooks/use-my-company";
 
 export default function Malumotlar() {
+  const { message } = App.useApp();
   const { user } = useUser();
+  const companyQuery = useMyCompany();
   const updateProfile = useUpdateProfile();
   const updateCompany = useUpdateMyCompany();
   const changePassword = useChangePassword();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   const [open, setOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -41,7 +48,11 @@ export default function Malumotlar() {
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
 
-  const saving = updateProfile.isPending || updateCompany.isPending;
+  const saving =
+    updateProfile.isPending || updateCompany.isPending || uploadingLogo;
+  const logoSrc =
+    companyLogo(companyQuery.data?.logoUrl) ||
+    companyLogo(user?.companyLogoUrl);
 
   const handleEdit = () => {
     form.setFieldsValue({
@@ -75,6 +86,25 @@ export default function Malumotlar() {
       form.resetFields();
     } catch (error) {
       message.error(getErrorMessage(error, "Ma'lumotlarni saqlab bo‘lmadi"));
+    }
+  };
+
+  const handleLogoPick = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      message.error("Faqat rasm yuklash mumkin");
+      return;
+    }
+    setUploadingLogo(true);
+    try {
+      const url = await uploadImageFile(file);
+      await updateCompany.mutateAsync({ logoUrl: url });
+      message.success("Kompaniya logosi saqlandi");
+    } catch (error) {
+      message.error(getErrorMessage(error, "Logoni yuklab bo‘lmadi"));
+    } finally {
+      setUploadingLogo(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -175,9 +205,38 @@ export default function Malumotlar() {
       <div className="overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         <div className="bg-[linear-gradient(145deg,#0f2a1c,#165a36_55%,#00863e)] px-6 py-7 sm:px-8">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold text-white backdrop-blur-sm">
-              {user?.companyName?.charAt(0)?.toUpperCase() || "K"}
-            </div>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploadingLogo}
+              className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-white/15 ring-2 ring-white/30"
+              aria-label="Kompaniya logosini yuklash"
+            >
+              {logoSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoSrc}
+                  alt=""
+                  className="h-full w-full object-contain bg-white"
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-white">
+                  {user?.companyName?.charAt(0)?.toUpperCase() || "K"}
+                </span>
+              )}
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-black/45 py-1 text-[10px] text-white">
+                <CameraOutlined />
+              </span>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="hidden"
+              onChange={(event) =>
+                void handleLogoPick(event.target.files?.[0])
+              }
+            />
 
             <div>
               <h2 className="text-xl font-bold text-white">

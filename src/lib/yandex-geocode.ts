@@ -1,4 +1,4 @@
-import { getYandexMapsApiKey } from "./yandex-maps";
+import { getYandexMapsApiKey, loadYandexMaps } from "./yandex-maps";
 
 export type YandexPlace = {
   id: string;
@@ -125,33 +125,220 @@ function parseGeoObject(geo: RawGeoObject, index: number): YandexPlace | null {
   };
 }
 
+function adminFromText(text: string) {
+  const parts = text
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const region = parts.find((part) =>
+    /viloyat|область|республика|toshkent shahri|город ташкент/i.test(part),
+  );
+  const district = parts.find((part) =>
+    /tuman|туман|район|district|шахар|shahar/i.test(part),
+  );
+  const city = parts.find((part) =>
+    /toshkent|olmaliq|samarqand|buxoro|andijon|namangan|farg|qarshi|nukus|termiz|jizzax|navoi|guliston|chirchiq|angren|bekobod/i.test(
+      part,
+    ),
+  );
+  return { region, district, city };
+}
+
+function fromYmapsSearch(
+  item: {
+    properties?: { name?: string; description?: string };
+    geometry?: { coordinates?: [number, number] };
+  },
+  index: number,
+): YandexPlace | null {
+  const coords = item.geometry?.coordinates;
+  if (!coords || coords.length < 2) return null;
+  const lng = Number(coords[0]);
+  const lat = Number(coords[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const name = item.properties?.name?.trim() || "";
+  const description = item.properties?.description?.trim() || "";
+  const displayName = [name, description].filter(Boolean).join(", ");
+  if (!displayName) return null;
+  const admin = adminFromText(`${name}, ${description}`);
+  return {
+    id: `${lat.toFixed(6)},${lng.toFixed(6)}:${index}`,
+    title: name || displayName.split(",")[0] || displayName,
+    displayName,
+    lat,
+    lng,
+    region: admin.region,
+    district: admin.district,
+    city: admin.city || name,
+  };
+}
+
+async function searchViaMapsJs(
+  query: string,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<YandexPlace[]> {
+  if (typeof window === "undefined") return [];
+  if (signal?.aborted) return [];
+  const ymaps3 = await loadYandexMaps();
+  if (signal?.aborted) return [];
+  const results = await ymaps3.search({
+    text: query,
+    type: ["toponyms"],
+    limit,
+  });
+  if (!Array.isArray(results)) return [];
+  const places: YandexPlace[] = [];
+  for (const item of results) {
+    const place = fromYmapsSearch(item, places.length);
+    if (place) places.push(place);
+  }
+  return places;
+}
+
+type NominatimHit = {
+  lat?: string;
+  lon?: string;
+  display_name?: string;
+  name?: string;
+  address?: {
+    state?: string;
+    region?: string;
+    county?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+    suburb?: string;
+    municipality?: string;
+    road?: string;
+    neighbourhood?: string;
+  };
+};
+
+function fromNominatim(hit: NominatimHit, index: number): YandexPlace | null {
+  const lat = Number(hit.lat);
+  const lng = Number(hit.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const displayName = (hit.display_name || "").trim();
+  if (!displayName) return null;
+  const addr = hit.address;
+  return {
+    id: `${lat.toFixed(6)},${lng.toFixed(6)}:osm:${index}`,
+    title: hit.name || addr?.road || displayName.split(",")[0] || displayName,
+    displayName,
+    lat,
+    lng,
+    region: addr?.state || addr?.region,
+    district: addr?.county || addr?.municipality || addr?.suburb,
+    city: addr?.city || addr?.town || addr?.village,
+  };
+}
+
+async function searchViaNominatim(
+  query: string,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<YandexPlace[]> {
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("q", query);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", String(limit));
+  url.searchParams.set("countrycodes", "uz");
+  url.searchParams.set("accept-language", "uz,ru");
+
+  const response = await fetch(url.toString(), {
+    signal,
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) return [];
+  const data = (await response.json()) as NominatimHit[];
+  if (!Array.isArray(data)) return [];
+  const places: YandexPlace[] = [];
+  for (const hit of data) {
+    const place = fromNominatim(hit, places.length);
+    if (place) places.push(place);
+  }
+  return places;
+}
+
+async function reverseViaNominatim(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<YandexPlace | null> {
+  const url = new URL("https://nominatim.openstreetmap.org/reverse");
+  url.searchParams.set("lat", String(lat));
+  url.searchParams.set("lon", String(lng));
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("accept-language", "uz,ru");
+
+  const response = await fetch(url.toString(), {
+    signal,
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) return null;
+  const hit = (await response.json()) as NominatimHit;
+  return fromNominatim(hit, 0);
+}
+
 async function requestGeocode(params: {
   geocode: string;
   results: number;
   signal?: AbortSignal;
 }): Promise<YandexPlace[]> {
-  const apiKey = getYandexMapsApiKey();
-  if (!apiKey) {
-    throw new YandexGeocodeError(
-      "missing-key",
-      "Yandex geokoder kaliti sozlanmagan (NEXT_PUBLIC_YANDEX_MAPS_API_KEY).",
+  try {
+    const viaMaps = await searchViaMapsJs(
+      params.geocode,
+      params.results,
+      params.signal,
     );
+    if (viaMaps.length) return viaMaps;
+  } catch (error) {
+    if (params.signal?.aborted) throw error;
   }
 
-  const search = new URLSearchParams({
-    apikey: apiKey,
-    geocode: params.geocode,
-    format: "json",
-    lang: "ru_RU",
-    results: String(params.results),
-  });
-
-  let response: Response;
-  try {
-    response = await fetch(`${GEOCODER_URL}?${search.toString()}`, {
-      signal: params.signal,
-      headers: { Accept: "application/json" },
+  const apiKey = getYandexMapsApiKey();
+  if (apiKey) {
+    const search = new URLSearchParams({
+      apikey: apiKey,
+      geocode: params.geocode,
+      format: "json",
+      lang: "ru_RU",
+      results: String(params.results),
     });
+
+    try {
+      const response = await fetch(`${GEOCODER_URL}?${search.toString()}`, {
+        signal: params.signal,
+        headers: { Accept: "application/json" },
+      });
+      if (response.ok) {
+        const data = (await response.json()) as GeocodeResponse;
+        const members = data?.response?.GeoObjectCollection?.featureMember;
+        if (Array.isArray(members)) {
+          const places: YandexPlace[] = [];
+          for (const member of members) {
+            const geo = member?.GeoObject;
+            if (!geo) continue;
+            const place = parseGeoObject(geo, places.length);
+            if (place) places.push(place);
+          }
+          if (places.length) return places;
+        }
+      }
+    } catch (error) {
+      if (params.signal?.aborted) throw error;
+    }
+  }
+
+  try {
+    return await searchViaNominatim(
+      params.geocode,
+      params.results,
+      params.signal,
+    );
   } catch (error) {
     if (params.signal?.aborted) throw error;
     throw new YandexGeocodeError(
@@ -159,44 +346,6 @@ async function requestGeocode(params: {
       "Manzil xizmatiga ulanib bo‘lmadi. Internet aloqasini tekshiring.",
     );
   }
-
-  if (response.status === 403) {
-    throw new YandexGeocodeError(
-      "forbidden",
-      "Yandex Geocoder API kaliti rad etildi (403). Kalit sozlamalarini tekshiring.",
-      403,
-    );
-  }
-  if (!response.ok) {
-    throw new YandexGeocodeError(
-      "http",
-      `Manzil xizmatida xatolik (${response.status}). Qayta urinib ko‘ring.`,
-      response.status,
-    );
-  }
-
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    throw new YandexGeocodeError(
-      "http",
-      "Manzil ma’lumotini o‘qib bo‘lmadi.",
-    );
-  }
-
-  const members = (data as GeocodeResponse)?.response?.GeoObjectCollection
-    ?.featureMember;
-  if (!Array.isArray(members)) return [];
-
-  const places: YandexPlace[] = [];
-  for (const member of members) {
-    const geo = member?.GeoObject;
-    if (!geo) continue;
-    const place = parseGeoObject(geo, places.length);
-    if (place) places.push(place);
-  }
-  return places;
 }
 
 /** Manzilni oldinga geokodlash (qidiruv) */
@@ -219,7 +368,12 @@ export async function reverseGeocodeYandex(
       results: 1,
       signal,
     });
-    return places[0] ?? null;
+    if (places[0]) return places[0];
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
+  try {
+    return await reverseViaNominatim(lat, lng, signal);
   } catch (error) {
     if (signal?.aborted) throw error;
     return null;

@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { UploadFile } from "antd";
 import {
   App,
   Input,
-  Select,
   InputNumber,
   Button,
   Upload,
@@ -38,6 +44,10 @@ import { mapApiCarToUi } from "@/src/lib/map-car";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { fetchStaticDistricts } from "@/src/lib/static-catalog";
+import {
+  loadLastCarPlace,
+  saveLastCarPlace,
+} from "@/src/lib/last-car-place";
 import type { District, Region } from "@/src/types/api";
 import {
   formatUzPhoneDisplay,
@@ -303,7 +313,7 @@ const STEPS: { id: StepId; title: string; question: string }[] = [
   {
     id: "brand",
     title: "Brand",
-    question: "Qaysi brand?",
+    question: "Qaysi brand va kategoriya?",
   },
   {
     id: "model",
@@ -370,6 +380,114 @@ function keepKeyboard(e: { preventDefault: () => void; target: EventTarget | nul
   ) {
     e.preventDefault();
   }
+}
+
+function PickList({
+  items,
+  value,
+  onChange,
+  placeholder,
+  loading,
+  disabled,
+  emptyText,
+}: {
+  items: { label: string; value: string }[];
+  value?: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  loading?: boolean;
+  disabled?: boolean;
+  emptyText?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const selected = items.find((item) => item.value === value);
+  const query = q.trim().toLowerCase();
+  const filtered = query
+    ? items.filter((item) => item.label.toLowerCase().includes(query))
+    : items;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (event: MouseEvent | TouchEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (!wrapRef.current?.contains(target)) {
+        setOpen(false);
+        setQ("");
+      }
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("touchstart", onDoc);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("touchstart", onDoc);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`relative ${disabled ? "pointer-events-none opacity-50" : ""}`}
+    >
+      <input
+        type="search"
+        inputMode="search"
+        autoComplete="off"
+        disabled={disabled}
+        placeholder={placeholder}
+        value={open ? q : selected?.label ?? ""}
+        onFocus={() => {
+          setOpen(true);
+          setQ("");
+        }}
+        onClick={() => {
+          setOpen(true);
+          setQ("");
+        }}
+        onChange={(e) => {
+          setOpen(true);
+          setQ(e.target.value);
+        }}
+        className="h-12 w-full rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-[15px] text-[#1f2d25] outline-none ring-0 placeholder:text-[#9aa59e] focus:border-[#00863e]"
+      />
+      {open ? (
+        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-[min(38vh,260px)] overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)]">
+          {loading ? (
+            <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">Yuklanmoqda...</p>
+          ) : filtered.length === 0 ? (
+            <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">
+              {emptyText || "Topilmadi"}
+            </p>
+          ) : (
+            filtered.slice(0, 100).map((item) => {
+              const active = item.value === value;
+              return (
+                <button
+                  type="button"
+                  key={item.value}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onChange(item.value);
+                    setOpen(false);
+                    setQ("");
+                  }}
+                  className={`flex w-full items-center border-b border-[#eef2f0] px-3 py-3 text-left text-[15px] last:border-b-0 ${
+                    active
+                      ? "bg-[#eaf6ef] font-semibold text-[#00863e]"
+                      : "bg-white text-[#1f2d25] active:bg-[#f4f6f5]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function Chip({
@@ -457,7 +575,11 @@ export default function AddCar() {
   const [saving, setSaving] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
 
-  const { data: brandsData, isLoading: brandsLoading } = useBrands({
+  const {
+    data: brandsData,
+    isLoading: brandsLoading,
+    isError: brandsError,
+  } = useBrands({
     limit: 500,
   });
   const brands = useMemo(() => brandsData?.items ?? [], [brandsData?.items]);
@@ -475,13 +597,23 @@ export default function AddCar() {
   const createCar = useCreateCar();
   const updateCar = useUpdateCar();
 
-  /** Xaritada manzil tanlanganda viloyat/tumanni avtomatik to‘ldirish */
+  /** Xaritada manzil tanlanganda viloyat/tuman/ko‘chani avtomatik to‘ldirish */
   const applyResolvedLocation = async (location: ResolvedLocation) => {
+    const street = location.displayName?.trim();
+    if (street) {
+      setDraft((d) => ({ ...d, address: street }));
+    }
+
     const region = resolveRegion(regionsData, location);
     if (!region) return;
 
     setSelectedRegionId(region.id);
-    setDraft((d) => ({ ...d, regionId: region.id, districtId: undefined }));
+    setDraft((d) => ({
+      ...d,
+      regionId: region.id,
+      districtId: undefined,
+      address: street || d.address,
+    }));
 
     try {
       const districts = await fetchStaticDistricts<District>(region.id);
@@ -512,13 +644,36 @@ export default function AddCar() {
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
-  const [vvPad, setVvPad] = useState(0);
+  const hydratedPlaceRef = useRef(false);
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  const [mobileShell, setMobileShell] = useState(false);
 
   // Yangi e'lon: kompaniya telefoni kelganda to‘ldirish (foydalanuvchi o‘zgartirmagan bo‘lsa)
   useEffect(() => {
     if (isEdit || phoneTouched || !companyPhoneDisplay) return;
     setDraft((d) => ({ ...d, phone: d.phone || companyPhoneDisplay }));
   }, [companyPhoneDisplay, isEdit, phoneTouched]);
+
+  // Keyingi mashina: oxirgi saqlangan manzilni avtomatik qo‘yish
+  useEffect(() => {
+    if (isEdit || hydratedPlaceRef.current) return;
+    if (!regionsData.length) return;
+    const saved = loadLastCarPlace(user?.id);
+    if (!saved?.regionId) {
+      hydratedPlaceRef.current = true;
+      return;
+    }
+    hydratedPlaceRef.current = true;
+    setSelectedRegionId(saved.regionId);
+    setDraft((d) => ({
+      ...d,
+      regionId: saved.regionId,
+      districtId: saved.districtId,
+      address: saved.address || d.address,
+      lat: saved.lat ?? d.lat,
+      lng: saved.lng ?? d.lng,
+    }));
+  }, [isEdit, regionsData, user?.id]);
 
   useEffect(() => {
     if (!isEdit || !id) {
@@ -600,39 +755,50 @@ export default function AddCar() {
     router,
   ]);
 
-  // Mobile: orqa fon scrollini to‘xtatish + klaviatura bilan shell balandligi
+  // Mobile: orqa fon scrollini to‘xtatish + klaviatura ustida footer
   useEffect(() => {
-    const mobile = () => window.matchMedia("(max-width: 639px)").matches;
+    const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
     const prevOverflow = document.body.style.overflow;
-    if (mobile()) document.body.style.overflow = "hidden";
 
-    const vv = window.visualViewport;
     const sync = () => {
-      const shell = shellRef.current;
-      if (!shell || !vv) return;
-      if (!mobile()) {
-        shell.style.height = "";
-        shell.style.top = "";
-        setVvPad(0);
+      const mobile = isMobile();
+      setMobileShell(mobile);
+      if (!mobile) {
+        setKeyboardInset(0);
+        document.body.classList.remove("keyboard-open");
+        document.body.classList.remove("add-car-open");
+        document.body.style.overflow = prevOverflow;
         return;
       }
-      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      setVvPad(covered);
-      shell.style.height = `${Math.round(vv.height)}px`;
-      shell.style.top = `${Math.round(vv.offsetTop)}px`;
+
+      document.body.style.overflow = "hidden";
+      document.body.classList.add("add-car-open");
+      const vv = window.visualViewport;
+      const inset = vv
+        ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+        : 0;
+      setKeyboardInset(inset);
+      document.body.classList.toggle("keyboard-open", inset > 80);
     };
 
     sync();
+    const vv = window.visualViewport;
     vv?.addEventListener("resize", sync);
     vv?.addEventListener("scroll", sync);
     window.addEventListener("orientationchange", sync);
     window.addEventListener("resize", sync);
+    window.addEventListener("focusin", sync);
+    window.addEventListener("focusout", sync);
     return () => {
       document.body.style.overflow = prevOverflow;
+      document.body.classList.remove("keyboard-open");
+      document.body.classList.remove("add-car-open");
       vv?.removeEventListener("resize", sync);
       vv?.removeEventListener("scroll", sync);
       window.removeEventListener("orientationchange", sync);
       window.removeEventListener("resize", sync);
+      window.removeEventListener("focusin", sync);
+      window.removeEventListener("focusout", sync);
     };
   }, []);
 
@@ -689,8 +855,14 @@ export default function AddCar() {
 
   const answerText = (sid: StepId): string | null => {
     switch (sid) {
-      case "brand":
-        return draft.brand ? brandLabel(draft.brand) : null;
+      case "brand": {
+        if (!draft.brand) return null;
+        const cat = categoriesData.find((c) => c.id === draft.categoryId);
+        const catName = cat?.nameUz || cat?.name;
+        return catName
+          ? `${brandLabel(draft.brand)} · ${catName}`
+          : brandLabel(draft.brand);
+      }
       case "model":
         return draft.model || null;
       case "year":
@@ -733,7 +905,7 @@ export default function AddCar() {
   const canContinue = (): boolean => {
     switch (step.id) {
       case "brand":
-        return Boolean(draft.brand);
+        return Boolean(draft.brand && draft.categoryId);
       case "model":
         return Boolean(draft.model);
       case "year":
@@ -876,6 +1048,16 @@ export default function AddCar() {
         );
       }
 
+      if (draft.regionId) {
+        saveLastCarPlace(user?.id, {
+          regionId: draft.regionId,
+          districtId: draft.districtId,
+          address: draft.address,
+          lat: draft.lat,
+          lng: draft.lng,
+        });
+      }
+
       message.success(
         isEdit
           ? "Mashina muvaffaqiyatli yangilandi"
@@ -897,10 +1079,21 @@ export default function AddCar() {
     );
   }
 
+  const keyboardOpen = keyboardInset > 80;
+  const shellStyle: CSSProperties | undefined = mobileShell
+    ? {
+        top: 0,
+        bottom: keyboardOpen ? keyboardInset : 0,
+        height: "auto",
+        maxHeight: "none",
+      }
+    : undefined;
+
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:z-[70] max-sm:h-[100dvh] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)]"
+      style={shellStyle}
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:bottom-0 max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)]"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-2xl">
@@ -952,7 +1145,7 @@ export default function AddCar() {
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [-webkit-overflow-scrolling:touch]"
-        style={{ paddingBottom: vvPad > 40 ? 24 : 20 }}
+        style={{ paddingBottom: 20 }}
       >
         {user?.companyName && (
           <p className="text-center text-xs font-medium text-[#6d7a73]">
@@ -981,19 +1174,20 @@ export default function AddCar() {
           {/* Step body */}
           {step.id === "brand" && (
             <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
-              <Select
-                size="large"
-                className="w-full"
-                showSearch
+              <PickList
                 loading={brandsLoading}
                 placeholder="Brandni tanlang"
-                optionFilterProp="label"
                 value={draft.brand}
-                options={brands.map((b) => ({
+                emptyText={
+                  brandsError
+                    ? "Brandlarni yuklab bo‘lmadi"
+                    : "Brand topilmadi"
+                }
+                items={brands.map((b) => ({
                   label: brandLabel(b.name),
                   value: b.name,
                 }))}
-                onChange={(value: string) => {
+                onChange={(value) => {
                   const found = brands.find((b) => b.name === value);
                   setSelectedBrandId(found?.id);
                   setDraft((d) => ({
@@ -1003,51 +1197,42 @@ export default function AddCar() {
                   }));
                 }}
               />
-              {(categoriesData?.length ?? 0) > 0 && (
-                <div className="mt-3">
-                  <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                    Kategoriya (ixtiyoriy)
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {categoriesData.slice(0, 8).map((c) => (
-                      <Chip
-                        key={c.id}
-                        active={draft.categoryId === c.id}
-                        onClick={() =>
-                          setDraft((d) => ({
-                            ...d,
-                            categoryId:
-                              d.categoryId === c.id ? undefined : c.id,
-                          }))
-                        }
-                      >
-                        {c.nameUz || c.name}
-                      </Chip>
-                    ))}
-                  </div>
+              <div className="mt-3">
+                <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
+                  Kategoriya
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {categoriesData.map((c) => (
+                    <Chip
+                      key={c.id}
+                      active={draft.categoryId === c.id}
+                      onClick={() =>
+                        setDraft((d) => ({ ...d, categoryId: c.id }))
+                      }
+                    >
+                      {c.nameUz || c.name}
+                    </Chip>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
           )}
 
           {step.id === "model" && (
             <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
-              <Select
-                size="large"
-                className="w-full"
-                showSearch
+              <PickList
                 loading={modelsLoading}
                 disabled={!selectedBrandId}
                 placeholder={
                   selectedBrandId ? "Modelni tanlang" : "Avval brand tanlang"
                 }
-                optionFilterProp="label"
+                emptyText="Model topilmadi"
                 value={draft.model}
-                options={models.map((m) => ({
+                items={models.map((m) => ({
                   label: m.name,
                   value: m.name,
                 }))}
-                onChange={(value: string) =>
+                onChange={(value) =>
                   setDraft((d) => ({ ...d, model: value }))
                 }
               />
@@ -1223,19 +1408,16 @@ export default function AddCar() {
 
           {step.id === "place" && (
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
-              <Select
-                size="large"
-                className="w-full"
-                showSearch
+              <PickList
                 loading={regionsLoading}
                 placeholder="Viloyat / shahar"
-                optionFilterProp="label"
+                emptyText="Viloyat topilmadi"
                 value={draft.regionId}
-                options={regionsData.map((x) => ({
+                items={regionsData.map((x) => ({
                   label: x.nameUz || x.name,
                   value: x.id,
                 }))}
-                onChange={(value: string) => {
+                onChange={(value) => {
                   setSelectedRegionId(value);
                   setDraft((d) => ({
                     ...d,
@@ -1244,22 +1426,19 @@ export default function AddCar() {
                   }));
                 }}
               />
-              <Select
-                size="large"
-                className="w-full"
-                showSearch
+              <PickList
                 loading={districtsLoading}
                 disabled={!selectedRegionId}
                 placeholder={
                   selectedRegionId ? "Tuman" : "Avval viloyatni tanlang"
                 }
-                optionFilterProp="label"
+                emptyText="Tuman topilmadi"
                 value={draft.districtId}
-                options={districtsData.map((x) => ({
+                items={districtsData.map((x) => ({
                   label: x.name,
                   value: x.id,
                 }))}
-                onChange={(value: string) =>
+                onChange={(value) =>
                   setDraft((d) => ({ ...d, districtId: value }))
                 }
               />
@@ -1495,7 +1674,13 @@ export default function AddCar() {
       </div>
 
       {/* Bottom action — har doim ko‘rinadi (shrink-0) */}
-      <div className="shrink-0 border-t border-[#e8ecea] bg-white px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl">
+      <div
+        className={`shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-3 sm:rounded-b-2xl ${
+          keyboardOpen
+            ? "pb-3"
+            : "pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        }`}
+      >
         {step.id === "extra" ? (
           <Button
             type="primary"

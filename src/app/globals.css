@@ -372,7 +372,8 @@ button:disabled,
     padding-bottom: 20px;
   }
 
-  body.keyboard-open nav[aria-label="Mobil navigatsiya"] {
+  body.keyboard-open nav[aria-label="Mobil navigatsiya"],
+  body.add-car-open nav[aria-label="Mobil navigatsiya"] {
     transform: translateY(110%);
     pointer-events: none;
     opacity: 0;

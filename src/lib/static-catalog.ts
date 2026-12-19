@@ -39,10 +39,12 @@ async function staticGet<T>(path: string, searchParams?: Record<string, string |
     }
   }
 
-  const res = await fetch(url.toString(), {
-    cache: "force-cache",
-    next: { revalidate: 86_400 },
-  });
+  const init: RequestInit = { cache: "force-cache" };
+  if (typeof window === "undefined") {
+    Object.assign(init, { next: { revalidate: 86_400 } });
+  }
+
+  const res = await fetch(url.toString(), init);
 
   if (!res.ok) {
     throw new Error(`Catalog fetch failed: ${res.status} ${path}`);

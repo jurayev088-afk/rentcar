@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LocateFixed } from "lucide-react";
 
 import AddressAutocomplete from "@/src/features/home/components/AddressAutocomplete";
 import {
@@ -121,6 +122,12 @@ export default function LocationPickerContent({
   const mapRef = useRef<YandexMapHandle | null>(null);
   const reverseSeqRef = useRef(0);
   const [search, setSearch] = useState(address ?? "");
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState("");
+
+  useEffect(() => {
+    setSearch(address ?? "");
+  }, [address]);
 
   const [initialZoom] = useState(() => (value ? 15 : 11));
   const center: LocationValue = value ?? DEFAULT_CENTER;
@@ -163,6 +170,33 @@ export default function LocationPickerContent({
     [onChange, onAddressChange, onPlaceResolved],
   );
 
+  const locateMe = () => {
+    if (!navigator.geolocation) {
+      setLocateError("Brauzer joylashuvni qo‘llab-quvvatlamaydi");
+      return;
+    }
+    setLocateError("");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        pick(lat, lng);
+        mapRef.current?.focus([lng, lat], 16, 600);
+        setLocating(false);
+      },
+      (err) => {
+        setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setLocateError("Joylashuvga ruxsat berilmadi");
+          return;
+        }
+        setLocateError("Joylashuvni aniqlab bo‘lmadi");
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 8000 },
+    );
+  };
+
   const handlePlaceSelect = (place: YandexPlace) => {
     const lat = Number(place.lat);
     const lng = Number(place.lng);
@@ -196,8 +230,24 @@ export default function LocationPickerContent({
 
   return (
     <div className={`space-y-2 ${className}`}>
+      <button
+        type="button"
+        onClick={locateMe}
+        disabled={locating}
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#b9dfc6] bg-[#eaf6ef] text-[14px] font-semibold text-[#00863e] transition enabled:active:scale-[0.99] disabled:opacity-60"
+      >
+        <LocateFixed className={`h-4 w-4 ${locating ? "animate-pulse" : ""}`} />
+        {locating ? "Joylashuv aniqlanmoqda..." : "Turgan joyimni belgilash"}
+      </button>
+      {locateError ? (
+        <p className="m-0 text-[12px] font-medium text-red-600">{locateError}</p>
+      ) : null}
       <div className="relative overflow-hidden rounded-xl border border-[#e6ebe8] bg-[#eef2f0] shadow-sm">
-        <div className={`relative ${heightClass} w-full`}>
+        <div
+          className={`relative ${heightClass} w-full touch-none`}
+          onTouchStart={(event) => event.stopPropagation()}
+          onTouchMove={(event) => event.stopPropagation()}
+        >
           <YandexMap
             ref={mapRef}
             markers={markers}
@@ -206,7 +256,7 @@ export default function LocationPickerContent({
             minZoom={5}
             maxZoom={19}
             interactive
-            scrollZoom={false}
+            scrollZoom
             showZoomControls
             controlsClassName="right-2 bottom-2"
             onMapClick={(coordinates) => {
@@ -231,7 +281,7 @@ export default function LocationPickerContent({
           </div>
 
           <span className="pointer-events-none absolute bottom-2 left-2 z-[900] rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold text-[#5b675f] shadow">
-            Xaritani bosib joylashuvni belgilang
+            Barmoq bilan suring yoki bosib belgilang
           </span>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -128,6 +129,8 @@ export default function CarDetails() {
   const [activeImage, setActiveImage] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const [bookingPrompt, setBookingPrompt] = useState(false);
+  const [ctaInView, setCtaInView] = useState(false);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
   const [placement, setPlacement] = useState<"pending" | "mobile" | "desktop">(
     "pending",
   );
@@ -141,6 +144,32 @@ export default function CarDetails() {
   }, []);
 
   const isRented = Boolean(apiCar?.isRented) || car?.status === "IJARADA";
+
+  useEffect(() => {
+    if (showLoading) return;
+
+    const syncCta = () => {
+      const el = ctaRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const fold = window.innerHeight - 130;
+      const visible = rect.top < fold && rect.bottom > 48;
+      setCtaInView(visible);
+    };
+
+    syncCta();
+    window.addEventListener("scroll", syncCta, { passive: true });
+    window.addEventListener("resize", syncCta);
+    const observer = new IntersectionObserver(syncCta, {
+      threshold: [0, 0.1, 0.25, 0.5, 1],
+    });
+    if (ctaRef.current) observer.observe(ctaRef.current);
+    return () => {
+      window.removeEventListener("scroll", syncCta);
+      window.removeEventListener("resize", syncCta);
+      observer.disconnect();
+    };
+  }, [showLoading, id, isRented]);
 
   function openBooking() {
     if (isRented) return;
@@ -713,32 +742,48 @@ export default function CarDetails() {
           </a>
         )}
 
-        {isRented ? (
-          <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
-            <p className="text-sm font-extrabold text-[#1d6fb8]">
-              Bu mashina hozir ijarada
-            </p>
-            <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
-              Ijara tugagach qayta urinib ko‘ring.
-            </p>
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={openBooking}
-              disabled={authLoading}
-              className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
-            >
-              Mashinani bron qilish
-              <ArrowRight size={15} />
-            </button>
-            <p className="text-center text-[10px] leading-4 text-[#8a9690]">
-              Bron orqali ijaraga olish uchun ariza yuborasiz.
-            </p>
-          </>
-        )}
+        <div ref={ctaRef}>
+          {isRented ? (
+            <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
+              <p className="text-sm font-extrabold text-[#1d6fb8]">
+                Bu mashina hozir ijarada
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
+                Ijara tugagach qayta urinib ko‘ring.
+              </p>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={openBooking}
+                disabled={authLoading}
+                className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
+              >
+                Mashinani bron qilish
+                <ArrowRight size={15} />
+              </button>
+              <p className="text-center text-[10px] leading-4 text-[#8a9690]">
+                Bron orqali ijaraga olish uchun ariza yuborasiz.
+              </p>
+            </>
+          )}
+        </div>
       </div>
+
+      {!ctaInView && !lightbox && !isRented ? (
+        <div className="fixed inset-x-0 z-[5000] border-t border-[#e8ecea] bg-white/95 px-3 py-2 shadow-[0_-8px_24px_rgba(16,37,26,0.12)] backdrop-blur-xl lg:hidden bottom-[calc(64px+env(safe-area-inset-bottom,0px))]">
+          <button
+            type="button"
+            onClick={openBooking}
+            disabled={authLoading}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] disabled:opacity-60"
+          >
+            Mashinani bron qilish
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
