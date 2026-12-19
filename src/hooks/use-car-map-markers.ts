@@ -7,13 +7,14 @@ import type { CarMarkerItem } from "../types";
 import { mapApiCarMarkerToUi } from "../lib/map-car";
 
 /** Bosh sahifadagi ixcham xarita uchun markerlar */
-export function useCarMapMarkers() {
+export function useCarMapMarkers(enabled = true) {
   return useQuery({
     queryKey: ["car-map-markers"],
+    enabled,
     queryFn: async () => {
       const { data } = await api.get<{ items: ApiCarMarker[] }>(
-        "/mashinalar",
-        { params: { limit: 50 } },
+        "/mashinalar/xarita",
+        { params: { limit: 100 } },
       );
       const items = Array.isArray(data?.items) ? data.items : [];
       return items

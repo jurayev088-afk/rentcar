@@ -82,7 +82,7 @@ export default function XabarlarInbox({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
+      <div className="hidden rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
@@ -109,6 +109,17 @@ export default function XabarlarInbox({
             </Button>
           </div>
         </div>
+      </div>
+
+      <div className="flex justify-end lg:hidden">
+        <Button
+          icon={<CheckCheck size={16} />}
+          disabled={unreadCount === 0 || markAll.isPending}
+          onClick={() => void onMarkAll()}
+          className="!h-10 !rounded-full"
+        >
+          Hammasini o‘qish
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">

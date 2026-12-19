@@ -383,7 +383,7 @@ export default function BronlarTable() {
   return (
     <div className="w-full min-w-0 space-y-6">
       {/* Sahifa sarlavhasi */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] md:flex-row md:items-center md:p-6">
+      <div className="hidden flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:flex md:flex-row md:items-center md:p-6">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
             Ijarachi kabineti

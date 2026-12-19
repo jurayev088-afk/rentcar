@@ -1,0 +1,284 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  Bell,
+  Bookmark,
+  CalendarCheck,
+  ChevronRight,
+  Headset,
+  List,
+  Pencil,
+  Phone,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+import { useUser } from "@/src/constants/UseMeContext";
+import { useNotifications } from "@/src/hooks/use-notifications";
+import { resolveMediaUrl } from "@/src/lib/media";
+
+type Variant = "renter" | "owner";
+
+type MenuRow = {
+  href: string;
+  title: string;
+  icon: typeof Bell;
+  badge?: number;
+};
+
+function formatPhone(phone?: string) {
+  const raw = (phone || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("+")) return raw;
+  if (raw.startsWith("998")) return `+${raw}`;
+  return raw;
+}
+
+function shortId(id?: string) {
+  if (!id) return "—";
+  const compact = id.replace(/[^a-zA-Z0-9]/g, "");
+  return compact.slice(-5).toUpperCase();
+}
+
+function Row({ href, title, icon: Icon, badge }: MenuRow) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[#f6faf7]"
+    >
+      <Icon className="h-[22px] w-[22px] shrink-0 text-[#1f2d25]" strokeWidth={1.75} />
+      <span className="min-w-0 flex-1 text-[16px] font-medium text-[#1f2d25]">
+        {title}
+      </span>
+      {badge && badge > 0 ? (
+        <span className="mr-1 inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#00863e] px-1.5 py-0.5 text-[11px] font-bold text-white">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      ) : null}
+      <ChevronRight className="h-5 w-5 shrink-0 text-[#9aa59e]" strokeWidth={2} />
+    </Link>
+  );
+}
+
+export default function ProfileHub({
+  variant,
+  listingsCount = 0,
+  savedCount = 0,
+}: {
+  variant: Variant;
+  listingsCount?: number;
+  savedCount?: number;
+}) {
+  const router = useRouter();
+  const { user, logOut } = useUser();
+  const { data: notifications } = useNotifications(Boolean(user));
+  const unreadCount = notifications?.unreadCount ?? 0;
+
+  const base = variant === "owner" ? "/profile/owner" : "/profile/renter";
+  const fullName = user?.fullName?.trim() || "Foydalanuvchi";
+  const initial = Array.from(fullName)[0]?.toLocaleUpperCase() || "U";
+  const avatar = resolveMediaUrl(user?.avatarUrl);
+  const roleLabel = variant === "owner" ? "Kompaniya" : "Ijarachi";
+  const phone = formatPhone(user?.phone);
+  const idLabel = shortId(user?.id);
+
+  const stats =
+    variant === "owner"
+      ? [
+          {
+            href: `${base}/moshinalarim`,
+            title: "Mashinalarim",
+            value: listingsCount,
+            icon: List,
+          },
+          {
+            href: `${base}/bronlar`,
+            title: "Bronlar",
+            value: savedCount,
+            icon: Bookmark,
+          },
+          {
+            href: `${base}/yordam-markazi`,
+            title: "Yordam",
+            value: null as number | null,
+            icon: Phone,
+          },
+        ]
+      : [
+          {
+            href: `${base}/bronlarim`,
+            title: "Bronlarim",
+            value: listingsCount,
+            icon: List,
+          },
+          {
+            href: "/sevimlilar",
+            title: "Saqlanganlar",
+            value: savedCount,
+            icon: Bookmark,
+          },
+          {
+            href: `${base}/yordam-markazi`,
+            title: "Yordam",
+            value: null as number | null,
+            icon: Phone,
+          },
+        ];
+
+  const group1: MenuRow[] = [
+    {
+      href: `${base}/xabarlar`,
+      title: "Xabarlar",
+      icon: Bell,
+      badge: unreadCount,
+    },
+    {
+      href: `${base}/shikoyatlar`,
+      title: "Shikoyatlar",
+      icon: AlertTriangle,
+    },
+    {
+      href: `${base}/yordam-markazi`,
+      title: "Yordam markazi",
+      icon: Headset,
+    },
+  ];
+
+  const group2: MenuRow[] = [
+    {
+      href: `${base}/sozlamalar`,
+      title: "Sozlamalar",
+      icon: Settings,
+    },
+    {
+      href: `${base}/malumotlar`,
+      title: "Shaxsiy ma’lumotlar",
+      icon: UserRound,
+    },
+  ];
+
+  const group3: MenuRow[] = [
+    {
+      href: variant === "owner" ? `${base}/bronlar` : `${base}/bronlarim`,
+      title: "Mening bronlarim",
+      icon: CalendarCheck,
+    },
+  ];
+
+  const onLogout = () => {
+    logOut();
+    router.push("/");
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-[430px] pb-8">
+      <h1 className="px-1 pb-4 text-[28px] font-bold tracking-tight text-[#1f2d25]">
+        Profil
+      </h1>
+
+      <section className="rounded-[22px] border border-[#e5e9e7] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)]">
+        <div className="flex items-start gap-3">
+          <div className="relative shrink-0">
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatar}
+                alt=""
+                className="h-[62px] w-[62px] rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-[#eaf6ef] text-[26px] font-bold text-[#00863e]">
+                {initial}
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-[20px] font-bold leading-tight text-[#1f2d25]">
+                {fullName.split(" ")[0]}
+              </p>
+              <ShieldCheck className="h-4 w-4 shrink-0 fill-[#00863e] text-white" />
+            </div>
+            <p className="mt-1 text-[13px] font-medium text-[#6d7a73]">
+              {roleLabel} · ID {idLabel}
+            </p>
+            {phone ? (
+              <p className="mt-0.5 text-[13px] font-medium text-[#6d7a73]">
+                {phone}
+              </p>
+            ) : null}
+          </div>
+          <Link
+            href={`${base}/malumotlar`}
+            aria-label="Ma’lumotlarni tahrirlash"
+            className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#6d7a73] hover:bg-[#f6faf7] hover:text-[#00863e]"
+          >
+            <Pencil className="h-[18px] w-[18px]" />
+          </Link>
+        </div>
+      </section>
+
+      <div className="mt-3 grid grid-cols-3 gap-2.5">
+        {stats.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.title}
+              href={item.href}
+              className="flex flex-col items-center rounded-[22px] border border-[#e5e9e7] bg-white px-2 py-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-[#f6faf7]"
+            >
+              <span className="relative inline-flex h-9 w-9 items-center justify-center text-[#00863e]">
+                <Icon className="h-[22px] w-[22px]" strokeWidth={1.7} />
+              </span>
+              {item.value !== null ? (
+                <span className="mt-1 text-[18px] font-bold leading-none text-[#1f2d25]">
+                  {item.value}
+                </span>
+              ) : (
+                <span className="mt-1 h-[18px]" />
+              )}
+              <span className="mt-1.5 text-center text-[12px] font-medium leading-tight text-[#6d7a73]">
+                {item.title}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+        {group1.map((row, i) => (
+          <div key={row.href}>
+            {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
+            <Row {...row} />
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+        {group2.map((row, i) => (
+          <div key={row.href}>
+            {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
+            <Row {...row} />
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+        {group3.map((row) => (
+          <Row key={row.href} {...row} />
+        ))}
+      </section>
+
+      <button
+        type="button"
+        onClick={onLogout}
+        className="mt-3 flex h-[54px] w-full items-center justify-center rounded-[22px] border border-[#e5e9e7] bg-white text-[16px] font-semibold text-red-600 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-red-50"
+      >
+        Chiqish
+      </button>
+    </div>
+  );
+}

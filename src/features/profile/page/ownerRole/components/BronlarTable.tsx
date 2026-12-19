@@ -426,7 +426,7 @@ export default function BronlarTable() {
     <div className="w-full min-w-0 space-y-5">
       {/* Header va statistika */}
       <div className="rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
-        <div>
+        <div className="hidden lg:block">
           <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
             Egasi kabineti
           </p>

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 
+import { useCarMapMarkers } from "@/src/hooks/use-car-map-markers";
 import type { CarMarkerItem } from "@/src/types";
 
 const HomeMapContent = dynamic(() => import("./HomeMapContent"), {
@@ -13,12 +14,25 @@ const HomeMapContent = dynamic(() => import("./HomeMapContent"), {
   ),
 });
 
+function HomeMapInner({
+  compact,
+  cars,
+}: {
+  compact: boolean;
+  cars?: CarMarkerItem[];
+}) {
+  const needFetch = !cars?.length;
+  const { data } = useCarMapMarkers(needFetch);
+  const list = cars?.length ? cars : (data ?? []);
+  return <HomeMapContent compact={compact} cars={list} />;
+}
+
 export default function HomeMap({
   compact = false,
-  cars = [],
+  cars,
 }: {
   compact?: boolean;
   cars?: CarMarkerItem[];
 }) {
-  return <HomeMapContent compact={compact} cars={cars} />;
+  return <HomeMapInner compact={compact} cars={cars} />;
 }

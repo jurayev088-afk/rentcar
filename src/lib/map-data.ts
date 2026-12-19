@@ -25,8 +25,8 @@ function unwrap(payload: unknown): MarkerPayload {
 /** /xarita sahifasi uchun server-side markerlar (kompaniya ma’lumoti bilan) */
 export async function fetchCarMapMarkers(): Promise<CarMarkerItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/mashinalar?limit=50`, {
-      next: { revalidate: 60 },
+    const res = await fetch(`${API_BASE}/mashinalar/xarita?limit=100`, {
+      next: { revalidate: 30 },
     });
     if (!res.ok) return [];
     const json: unknown = await res.json();

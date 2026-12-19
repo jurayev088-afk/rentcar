@@ -249,7 +249,7 @@ export default function YordamMarkazi() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
+      <div className="hidden rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block sm:p-6">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
           Egasi kabineti
         </p>

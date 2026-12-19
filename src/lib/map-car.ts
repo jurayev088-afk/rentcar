@@ -39,8 +39,10 @@ function appendPlace(parts: string[], value?: string | null) {
 
 /** Xarita API payload → marker item (koordinatasi yo‘q mashina tashlab yuboriladi) */
 export function mapApiCarMarkerToUi(car: ApiCarMarker): CarMarkerItem | null {
-  const lat = validCoordinate(car.lat, 90);
-  const lng = validCoordinate(car.lng, 180);
+  const lat =
+    validCoordinate(car.lat, 90) ?? validCoordinate(car.company?.lat, 90);
+  const lng =
+    validCoordinate(car.lng, 180) ?? validCoordinate(car.company?.lng, 180);
   if (lat === null || lng === null) return null;
 
   const parts: string[] = [];

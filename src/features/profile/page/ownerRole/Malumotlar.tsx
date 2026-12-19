@@ -151,7 +151,7 @@ export default function Malumotlar() {
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:flex-row sm:items-center sm:p-6">
-        <div>
+        <div className="hidden lg:block">
           <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
             Egasi kabineti
           </p>

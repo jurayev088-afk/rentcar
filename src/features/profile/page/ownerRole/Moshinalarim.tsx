@@ -12,7 +12,7 @@ export default function Moshinalarim() {
     <div className="w-full min-w-0 space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#e5e9e7] bg-white p-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-6">
-        <div className="min-w-0">
+        <div className="hidden min-w-0 lg:block">
           <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#00863e] sm:text-[11px]">
             Egasi kabineti
           </p>
