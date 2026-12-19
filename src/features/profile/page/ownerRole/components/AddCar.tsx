@@ -643,7 +643,6 @@ export default function AddCar() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const hydratedPlaceRef = useRef(false);
-  const [keyboardInset, setKeyboardInset] = useState(0);
 
   // Yangi e'lon: kompaniya telefoni kelganda to‘ldirish (foydalanuvchi o‘zgartirmagan bo‘lsa)
   useEffect(() => {
@@ -752,83 +751,16 @@ export default function AddCar() {
     router,
   ]);
 
-  // Mobile: oynani visualViewport ga yopishtirish — footer klaviatura tepasida
   useEffect(() => {
     const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
+    if (!isMobile()) return;
     const prevOverflow = document.body.style.overflow;
-    let raf = 0;
-
-    const apply = () => {
-      const el = shellRef.current;
-      const mobile = isMobile();
-
-      if (!mobile) {
-        setKeyboardInset(0);
-        document.body.classList.remove("keyboard-open");
-        document.body.classList.remove("add-car-open");
-        document.body.style.overflow = prevOverflow;
-        if (el) {
-          el.style.top = "";
-          el.style.height = "";
-          el.style.bottom = "";
-          el.style.maxHeight = "";
-        }
-        return;
-      }
-
-      document.body.style.overflow = "hidden";
-      document.body.classList.add("add-car-open");
-      const vv = window.visualViewport;
-      const visibleBottom = vv
-        ? Math.round(vv.offsetTop + vv.height)
-        : window.innerHeight;
-      const inset = Math.max(0, Math.round(window.innerHeight - visibleBottom));
-      const focused = document.activeElement;
-      const typing =
-        focused instanceof HTMLElement &&
-        (focused.tagName === "INPUT" || focused.tagName === "TEXTAREA");
-      const lift = inset + (typing && inset > 40 ? 44 : 0);
-      setKeyboardInset(lift);
-      document.body.classList.toggle("keyboard-open", lift > 80);
-      if (el) {
-        el.style.top = "";
-        el.style.height = "";
-        el.style.maxHeight = "";
-        el.style.bottom = `${lift}px`;
-      }
-    };
-
-    const sync = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(apply);
-    };
-
-    apply();
-    const vv = window.visualViewport;
-    vv?.addEventListener("resize", sync);
-    vv?.addEventListener("scroll", sync);
-    window.addEventListener("orientationchange", sync);
-    window.addEventListener("resize", sync);
-    window.addEventListener("focusin", sync);
-    window.addEventListener("focusout", sync);
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("add-car-open");
     return () => {
-      cancelAnimationFrame(raf);
       document.body.style.overflow = prevOverflow;
-      document.body.classList.remove("keyboard-open");
       document.body.classList.remove("add-car-open");
-      vv?.removeEventListener("resize", sync);
-      vv?.removeEventListener("scroll", sync);
-      window.removeEventListener("orientationchange", sync);
-      window.removeEventListener("resize", sync);
-      window.removeEventListener("focusin", sync);
-      window.removeEventListener("focusout", sync);
-      const el = shellRef.current;
-      if (el) {
-        el.style.top = "";
-        el.style.height = "";
-        el.style.bottom = "";
-        el.style.maxHeight = "";
-      }
+      document.body.classList.remove("keyboard-open");
     };
   }, []);
 
@@ -968,10 +900,15 @@ export default function AddCar() {
   };
 
   const advancingRef = useRef(false);
-  const runContinue = (event?: { preventDefault?: () => void; stopPropagation?: () => void }) => {
+  const runContinue = (event?: {
+    preventDefault?: () => void;
+    stopPropagation?: () => void;
+  }) => {
     event?.preventDefault?.();
     event?.stopPropagation?.();
     if (advancingRef.current || saving) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
     if (!canContinue()) {
       message.warning("Iltimos, kerakli maydonni to‘ldiring");
       return;
@@ -981,6 +918,20 @@ export default function AddCar() {
     window.setTimeout(() => {
       advancingRef.current = false;
     }, 400);
+  };
+
+  const dismissKeyboard = (event: { target: EventTarget | null }) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (
+      target.closest(
+        "input, textarea, button, a, label, [data-addcar-footer], .ant-upload, .ant-select, [role='button']",
+      )
+    ) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
   };
 
   const goBack = () => {
@@ -1125,12 +1076,10 @@ export default function AddCar() {
     );
   }
 
-  const keyboardOpen = keyboardInset > 80;
-
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-0 max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
@@ -1181,6 +1130,7 @@ export default function AddCar() {
       {/* Chat thread */}
       <div
         ref={scrollRef}
+        onPointerDown={dismissKeyboard}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [-webkit-overflow-scrolling:touch]"
         style={{ paddingBottom: 20 }}
       >
@@ -1713,11 +1663,7 @@ export default function AddCar() {
       {/* Bottom action — doim ostida, klaviatura ustida */}
       <div
         data-addcar-footer
-        className={`relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 sm:rounded-b-2xl ${
-          keyboardOpen
-            ? "pb-2"
-            : "pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-        }`}
+        className="relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
       >
         {step.id === "extra" ? (
           <Button
