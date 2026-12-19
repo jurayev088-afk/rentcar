@@ -9,6 +9,8 @@ import { brandLabel } from "../lib/media";
 
 type Step = "region" | "brand" | "model";
 
+type Option = { value: string; label: string; brandName?: string };
+
 export default function NavbarSearch({
   className = "",
 }: {
@@ -26,7 +28,7 @@ export default function NavbarSearch({
   const { data: regionsData, isLoading: regionsLoading } = useRegions();
   const { data: brandsData, isLoading: brandsLoading } = useBrands({
     limit: 500,
-    enabled: step !== "region",
+    enabled: step === "brand",
   });
   const { data: modelsData, isLoading: modelsLoading } = useBrandModels(
     step === "model" ? brandId : undefined,
@@ -37,32 +39,41 @@ export default function NavbarSearch({
   const brands = brandsData?.items ?? [];
   const models = modelsData?.items ?? [];
 
-  const options = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (step === "region") {
-      return regions
+  const q = query.trim().toLowerCase();
+
+  const regionOptions = useMemo<Option[]>(
+    () =>
+      regions
         .map((region) => ({
           value: region.id,
           label: region.nameUz || region.name,
         }))
-        .filter((item) => !q || item.label.toLowerCase().includes(q));
-    }
-    if (step === "brand") {
-      return brands
+        .filter((item) => !q || item.label.toLowerCase().includes(q)),
+    [regions, q],
+  );
+
+  const brandOptions = useMemo<Option[]>(
+    () =>
+      brands
         .map((brand) => ({
           value: brand.id,
           label: brandLabel(brand.name),
           brandName: brand.name,
         }))
-        .filter((item) => !q || item.label.toLowerCase().includes(q));
-    }
-    return models
-      .map((model) => ({
-        value: model.name,
-        label: model.name,
-      }))
-      .filter((item) => !q || item.label.toLowerCase().includes(q));
-  }, [step, regions, brands, models, query]);
+        .filter((item) => !q || item.label.toLowerCase().includes(q)),
+    [brands, q],
+  );
+
+  const modelOptions = useMemo<Option[]>(
+    () =>
+      models
+        .map((model) => ({
+          value: model.name,
+          label: model.name,
+        }))
+        .filter((item) => !q || item.label.toLowerCase().includes(q)),
+    [models, q],
+  );
 
   const reset = () => {
     setStep("region");
@@ -71,6 +82,11 @@ export default function NavbarSearch({
     setRegionName("");
     setBrandId(undefined);
     setBrandName("");
+  };
+
+  const close = () => {
+    setOpen(false);
+    reset();
   };
 
   const goCars = (params: {
@@ -84,8 +100,7 @@ export default function NavbarSearch({
     if (params.model) next.set("model", params.model);
     const qs = next.toString();
     router.push(qs ? `/cars?${qs}` : "/cars");
-    setOpen(false);
-    reset();
+    close();
   };
 
   useEffect(() => {
@@ -96,64 +111,71 @@ export default function NavbarSearch({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, brandId, modelsLoading, models.length]);
 
-  const pickOption = (item: {
-    value: string;
-    label: string;
-    brandName?: string;
-  }) => {
-    if (step === "region") {
-      setRegionId(item.value);
-      setRegionName(item.label);
-      setQuery("");
-      setStep("brand");
-      setOpen(true);
-      return;
-    }
-    if (step === "brand") {
-      setBrandId(item.value);
-      setBrandName(item.brandName || item.label);
-      setQuery("");
-      setStep("model");
-      setOpen(true);
-      return;
-    }
-    goCars({
-      regionId,
-      brand: brandName,
-      model: item.value,
-    });
+  const pickRegion = (item: Option) => {
+    setRegionId(item.value);
+    setRegionName(item.label);
+    setBrandId(undefined);
+    setBrandName("");
+    setQuery("");
+    setStep("brand");
+    setOpen(true);
+  };
+
+  const pickBrand = (item: Option) => {
+    setBrandId(item.value);
+    setBrandName(item.brandName || item.label);
+    setQuery("");
+    setStep("model");
+    setOpen(true);
   };
 
   const goBack = () => {
+    setQuery("");
     if (step === "model") {
       setBrandId(undefined);
       setBrandName("");
-      setQuery("");
       setStep("brand");
       setOpen(true);
       return;
     }
     if (step === "brand") {
-      setRegionId(undefined);
-      setRegionName("");
       setBrandId(undefined);
       setBrandName("");
-      setQuery("");
       setStep("region");
       setOpen(true);
     }
   };
 
-  const placeholder = !regionName
-    ? "Viloyat tanlang"
-    : !brandName
-      ? "Brand tanlang"
-      : "Model tanlang";
+  const placeholder =
+    step === "region"
+      ? "Viloyat tanlang"
+      : step === "brand"
+        ? "Brand tanlang"
+        : "Model tanlang";
 
   const loading =
     (step === "region" && regionsLoading) ||
     (step === "brand" && brandsLoading) ||
     (step === "model" && modelsLoading);
+
+  const options =
+    step === "region"
+      ? regionOptions
+      : step === "brand"
+        ? brandOptions
+        : modelOptions;
+
+  const onPick = (item: Option) => {
+    if (step === "region") pickRegion(item);
+    else if (step === "brand") pickBrand(item);
+    else {
+      goCars({
+        regionId,
+        brand: brandName,
+        model: item.value,
+      });
+    }
+  };
 
   return (
     <div className="relative z-40 isolate">
@@ -162,7 +184,7 @@ export default function NavbarSearch({
           type="button"
           aria-label="Yopish"
           className="fixed inset-0 z-0 bg-transparent"
-          onClick={() => setOpen(false)}
+          onClick={close}
         />
       ) : null}
 
@@ -213,27 +235,37 @@ export default function NavbarSearch({
 
       {open ? (
         <div className="absolute left-0 right-0 top-[calc(100%+16px)] z-30 max-h-[min(42vh,280px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
-          <div className="max-h-[min(42vh,280px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
-          {loading ? (
-            <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
-              Yuklanmoqda...
-            </p>
-          ) : options.length === 0 ? (
-            <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
-              Topilmadi
+          {step !== "region" && regionName ? (
+            <p className="truncate border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#00863e]">
+              {regionName}
+              {brandName ? ` · ${brandLabel(brandName)}` : ""}
             </p>
           ) : (
-            options.map((item) => (
-              <button
-                key={`${step}-${item.value}`}
-                type="button"
-                onClick={() => pickOption(item)}
-                className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[#1c2a22] hover:bg-[#eaf6ef] active:bg-[#d7e8dd]"
-              >
-                {item.label}
-              </button>
-            ))
+            <p className="border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#6d7a73]">
+              Viloyatlar
+            </p>
           )}
+          <div className="max-h-[min(42vh,240px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+            {loading ? (
+              <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
+                Yuklanmoqda...
+              </p>
+            ) : options.length === 0 ? (
+              <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
+                Topilmadi
+              </p>
+            ) : (
+              options.map((item) => (
+                <button
+                  key={`${step}-${item.value}`}
+                  type="button"
+                  onClick={() => onPick(item)}
+                  className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[#1c2a22] hover:bg-[#eaf6ef] active:bg-[#d7e8dd]"
+                >
+                  {item.label}
+                </button>
+              ))
+            )}
           </div>
         </div>
       ) : null}

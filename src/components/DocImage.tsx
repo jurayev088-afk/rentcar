@@ -1,19 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { resolveMediaUrl } from "../lib/media";
-
-function candidatesFrom(src?: string | null) {
-  const raw = src?.trim() ?? "";
-  const resolved = resolveMediaUrl(src);
-  const list: string[] = [];
-  for (const item of [resolved, raw]) {
-    if (!item) continue;
-    if (item.startsWith("blob:") || item.startsWith("data:")) continue;
-    if (!list.includes(item)) list.push(item);
-  }
-  return list;
-}
+import { mediaUrlCandidates } from "../lib/media";
 
 export function DocImage({
   src,
@@ -28,7 +16,7 @@ export function DocImage({
   height?: number;
   className?: string;
 }) {
-  const candidates = useMemo(() => candidatesFrom(src), [src]);
+  const candidates = useMemo(() => mediaUrlCandidates(src), [src]);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -63,8 +51,9 @@ export function DocImage({
           referrerPolicy="no-referrer"
           decoding="async"
           className={className ?? "rounded-lg object-cover"}
+          onLoad={() => setFailed(false)}
           onError={() => {
-            if (index + 1 < candidates.length) setIndex(index + 1);
+            if (index + 1 < candidates.length) setIndex((i) => i + 1);
             else setFailed(true);
           }}
         />

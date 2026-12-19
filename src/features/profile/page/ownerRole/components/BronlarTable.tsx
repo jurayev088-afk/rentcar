@@ -603,9 +603,13 @@ export default function BronlarTable() {
                       <IdcardOutlined className="text-[#00863e]" />
                       Pasport
                     </p>
-                    {bookingPassportSrc(record) ? (
+                    {bookingPassportSrc(record) ||
+                    record.passportImageUrl ? (
                       <DocImage
-                        src={bookingPassportSrc(record)}
+                        src={
+                          bookingPassportSrc(record) ||
+                          record.passportImageUrl
+                        }
                         alt="Pasport"
                         width={160}
                         height={112}

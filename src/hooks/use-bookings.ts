@@ -37,11 +37,16 @@ export type ApiBooking = {
 };
 
 function withPassportPhoto(item: ApiBooking): ApiBooking {
+  const passport =
+    bookingPassportSrc(item) ||
+    resolveMediaUrl(item.passportImageUrl) ||
+    item.passportImageUrl ||
+    null;
   return {
     ...item,
-    passportImageUrl:
-      bookingPassportSrc(item) || resolveMediaUrl(item.passportImageUrl) || null,
-    licenseImageUrl: resolveMediaUrl(item.licenseImageUrl) || null,
+    passportImageUrl: passport,
+    licenseImageUrl:
+      resolveMediaUrl(item.licenseImageUrl) || item.licenseImageUrl || null,
   };
 }
 

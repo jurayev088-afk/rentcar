@@ -105,17 +105,30 @@ export async function fetchStaticBrandModels(
   });
 }
 
+function looksLikeBrandCatalog(rows: unknown[]): boolean {
+  const sample = rows.slice(0, 8);
+  if (sample.length === 0) return false;
+  return sample.every((row) => {
+    if (!row || typeof row !== "object") return false;
+    const item = row as Record<string, unknown>;
+    return (
+      typeof item.slug === "string" &&
+      ("logo" in item || "modelsCount" in item)
+    );
+  });
+}
+
 export async function fetchStaticRegions<T = unknown>(): Promise<T[]> {
   const data = await staticGet<unknown>("/lokatsiyalar/viloyatlar");
-  if (Array.isArray(data)) return data as T[];
-  if (
-    data &&
-    typeof data === "object" &&
-    Array.isArray((data as { items?: unknown }).items)
-  ) {
-    return (data as { items: T[] }).items;
-  }
-  return [];
+  const rows = Array.isArray(data)
+    ? data
+    : data &&
+        typeof data === "object" &&
+        Array.isArray((data as { items?: unknown }).items)
+      ? (data as { items: unknown[] }).items
+      : [];
+  if (looksLikeBrandCatalog(rows)) return [];
+  return rows as T[];
 }
 
 export async function fetchStaticDistricts<T = unknown>(regionId: string) {

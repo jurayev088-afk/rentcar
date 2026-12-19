@@ -212,18 +212,53 @@ export function resolveMediaUrl(url?: string | null): string {
   return trimmed;
 }
 
+/** Pasport raqami (AA1234567) — rasm URL emas */
+function looksLikePassportNumber(value: string) {
+  const v = value.trim();
+  if (!v) return true;
+  if (v.startsWith("/uploads/") || /^https?:\/\//i.test(v)) return false;
+  if (v.startsWith("blob:") || v.startsWith("data:")) return false;
+  return v.length < 24 && !/\.(webp|jpe?g|png|avif|gif|heic|heif)$/i.test(v);
+}
+
 /** Pasport raqami emas, rasm manzili ekanini aniqlash */
 export function isDocImageUrl(value?: string | null): boolean {
   const v = value?.trim() ?? "";
-  if (!v) return false;
-  if (v.startsWith("blob:") || v.startsWith("data:")) return false;
+  if (!v || v === "null" || v === "undefined") return false;
+  if (looksLikePassportNumber(v)) return false;
   if (v.startsWith("/uploads/")) return true;
-  if (!/^https?:\/\//i.test(v)) return false;
-  return (
-    /\/uploads\//i.test(v) ||
-    /\.(webp|jpe?g|png|avif|gif|heic|heif)(\?|#|$)/i.test(v) ||
-    /\.r2\.dev|r2\.cloudflarestorage|onrender\.com/i.test(v)
-  );
+  if (v.startsWith("blob:") || v.startsWith("data:image")) return true;
+  return /^https?:\/\//i.test(v);
+}
+
+/** Bir xil faylning R2 / API / asl manzillari — 404 bo‘lsa keyingisini sinash */
+export function mediaUrlCandidates(url?: string | null): string[] {
+  const raw = url?.trim() ?? "";
+  if (!raw || raw === "null" || raw === "undefined") return [];
+  if (raw.startsWith("blob:") || raw.startsWith("data:")) return [];
+
+  const list: string[] = [];
+  const add = (value: string) => {
+    const v = value.trim();
+    if (!v || list.includes(v)) return;
+    list.push(v);
+  };
+
+  const resolved = resolveMediaUrl(raw);
+  add(resolved);
+  add(raw);
+
+  const path = uploadsPathFromUrl(raw) || uploadsPathFromUrl(resolved);
+  if (path) {
+    const api = apiOrigin().replace(/\/$/, "");
+    add(`${api}${path}`);
+    const cdn = DEFAULT_R2_PUBLIC.replace(/\/$/, "");
+    add(`${cdn}${path}`);
+    const envCdn = (process.env.NEXT_PUBLIC_MEDIA_URL || "").replace(/\/$/, "");
+    if (envCdn) add(`${envCdn}${path}`);
+  }
+
+  return list;
 }
 
 /** Kompaniya/ijarachi bronida pasport rasmi: yangi maydon yoki eski number URL */
@@ -231,11 +266,11 @@ export function bookingPassportSrc(booking: {
   passportImageUrl?: string | null;
   passportNumber?: string | null;
 }): string {
-  if (isDocImageUrl(booking.passportImageUrl)) {
-    return resolveMediaUrl(booking.passportImageUrl);
-  }
-  if (isDocImageUrl(booking.passportNumber)) {
-    return resolveMediaUrl(booking.passportNumber);
+  for (const value of [booking.passportImageUrl, booking.passportNumber]) {
+    if (!isDocImageUrl(value)) continue;
+    const urls = mediaUrlCandidates(value);
+    if (urls[0]) return urls[0];
+    if (value?.trim()) return value.trim();
   }
   return "";
 }
