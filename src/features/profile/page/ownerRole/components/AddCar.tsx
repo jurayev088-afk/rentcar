@@ -781,14 +781,16 @@ export default function AddCar() {
       document.body.classList.add("add-car-open");
       const vv = window.visualViewport;
       const top = vv ? Math.round(vv.offsetTop) : 0;
-      const height = vv ? Math.round(vv.height) : window.innerHeight;
-      const inset = Math.max(0, Math.round(window.innerHeight - height - top));
+      const vvHeight = vv ? Math.round(vv.height) : window.innerHeight;
+      const inset = Math.max(0, Math.round(window.innerHeight - vvHeight - top));
       setKeyboardInset(inset);
       document.body.classList.toggle("keyboard-open", inset > 80);
       if (el) {
+        // iOS Safari URL-bar bo‘shligini yopish: tugma klaviatura tepasiga tushsin
+        const chromeGap = inset > 80 ? 72 : 0;
         el.style.top = `${top}px`;
-        el.style.height = `${height}px`;
-        el.style.bottom = "auto";
+        el.style.height = "auto";
+        el.style.bottom = `${Math.max(0, inset - chromeGap)}px`;
         el.style.maxHeight = "none";
       }
     };
@@ -1109,10 +1111,10 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:top-[68px] sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto lg:h-[calc(100dvh-7rem)]"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-0 max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto lg:h-[calc(100dvh-7rem)]"
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-2xl">
+      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -1691,10 +1693,10 @@ export default function AddCar() {
 
       {/* Bottom action — ekranning eng ostida */}
       <div
-        className={`mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-3 sm:rounded-b-2xl ${
+        className={`mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 sm:rounded-b-2xl ${
           keyboardOpen
-            ? "pb-3"
-            : "pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            ? "pb-2"
+            : "pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         }`}
       >
         {step.id === "extra" ? (
