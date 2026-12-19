@@ -38,7 +38,7 @@ export default function Header2() {
         <HomeMapPreview />
       </section>
 
-      <section className="relative z-[2] mt-4 sm:mt-5">
+      <section className="relative z-50 mt-4 sm:mt-5">
         <NavbarSearch />
       </section>
     </div>

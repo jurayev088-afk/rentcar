@@ -238,7 +238,9 @@ export default function BookingCar() {
     isFetched: carFetched,
   } = useCar(carId || undefined);
 
-  const isRented = Boolean(apiCar?.isRented);
+  const isRented = Boolean(
+    apiCar?.isRented || apiCar?.isBooked || apiCar?.isUnderReview,
+  );
 
   const showCarSkeleton = carLoading && !carFetched && !carError;
   const isLoading = submitting || createBooking.isPending;

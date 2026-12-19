@@ -9,7 +9,7 @@ import {
   Tag,
   Form,
   Select,
-  message,
+  App,
 } from "antd";
 import {
   SearchOutlined,
@@ -180,6 +180,7 @@ const faqs = [
 ];
 
 export default function YordamMarkazi() {
+  const { message: toast } = App.useApp();
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [form] = Form.useForm();
@@ -229,7 +230,7 @@ export default function YordamMarkazi() {
         subject: option?.subject ?? values.subject,
         message: values.message.trim(),
       });
-      message.success(
+      toast.success(
         "Murojaat yuborildi. Javob Xabarlar bo‘limiga keladi.",
       );
       form.setFieldsValue({ subject: undefined, message: "" });
@@ -237,7 +238,7 @@ export default function YordamMarkazi() {
       const msg =
         (err as { response?: { data?: { message?: string | string[] } } })
           ?.response?.data?.message;
-      message.error(
+      toast.error(
         Array.isArray(msg)
           ? msg[0]
           : typeof msg === "string"

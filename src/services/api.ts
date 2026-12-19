@@ -17,6 +17,12 @@ const api = axios.create({
   },
 });
 
+function isPublicAuthUrl(url?: string) {
+  return /\/auth\/(kirish|royxatdan-otish|yangilash|parolni-unutish|parolni-tiklash)/.test(
+    url ?? "",
+  );
+}
+
 function unwrapPayload<T>(payload: unknown): T {
   if (
     payload &&
@@ -32,7 +38,7 @@ function unwrapPayload<T>(payload: unknown): T {
 api.interceptors.request.use(
   (config) => {
     const accessToken = getAccessToken();
-    if (accessToken) {
+    if (accessToken && !isPublicAuthUrl(config.url)) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
     // FormData uchun default application/json ni olib tashlash (boundary kerak)
@@ -80,7 +86,12 @@ api.interceptors.response.use(
     const original = error.config as
       | (typeof error.config & { _retry?: boolean })
       | undefined;
-    if (error.response?.status === 401 && original && !original._retry) {
+    if (
+      error.response?.status === 401 &&
+      original &&
+      !original._retry &&
+      !isPublicAuthUrl(original.url)
+    ) {
       original._retry = true;
       refreshPromise ??= refreshAccessToken().finally(() => {
         refreshPromise = null;

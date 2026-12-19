@@ -8,7 +8,7 @@ import {
   Space,
   Tooltip,
   Empty,
-  message,
+  App,
   Dropdown,
   Modal,
 } from "antd";
@@ -58,6 +58,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function BronlarTable() {
+  const { message } = App.useApp();
   const { data, isLoading } = useCompanyBookings();
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
@@ -606,9 +607,9 @@ export default function BronlarTable() {
                       <DocImage
                         src={bookingPassportSrc(record)}
                         alt="Pasport"
-                        width={64}
-                        height={48}
-                        className="mt-1 rounded-lg object-cover"
+                        width={160}
+                        height={112}
+                        className="h-28 w-full rounded-xl object-cover"
                       />
                     ) : (
                       <p className="mt-1 text-xs text-[#8d9892]">
@@ -681,8 +682,9 @@ export default function BronlarTable() {
                     <DocImage
                       src={record.licenseImageUrl}
                       alt="Guvohnoma"
-                      width={64}
-                      height={48}
+                      width={160}
+                      height={112}
+                      className="h-28 w-36 rounded-xl object-cover"
                     />
                   )}
                 </div>

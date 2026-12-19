@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { App } from "antd";
 import api from "../services/api";
 import { clearTokens, getRefreshToken } from "../lib/auth-storage";
 import { getErrorMessage } from "../lib/get-error-message";
@@ -9,6 +9,7 @@ import { meQueryKey } from "./use-me";
 
 export function useLogout() {
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
 
   return useMutation({
     mutationFn: async () => {

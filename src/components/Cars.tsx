@@ -20,7 +20,7 @@ import {
 } from "react";
 
 import { WishlistContext } from "../constants/UseWishlist";
-import type { Car } from "../types";
+import type { Car, CarStatus } from "../types";
 import { useUser } from "../constants/UseMeContext";
 import { brandLabel, resolveMediaUrl } from "../lib/media";
 import { formatMoneyAmount } from "../lib/format";
@@ -61,6 +61,28 @@ function carImageUrls(car: Car): string[] {
   return urls.length > 0 ? urls : [fallbackImage];
 }
 
+function occupancyBadge(status?: CarStatus) {
+  if (status === "PENDING") {
+    return {
+      label: "Tekshiruvda",
+      className: "bg-[#fff4e5] text-[#c47a10]",
+    };
+  }
+  if (status === "BRON_QILINGAN") {
+    return {
+      label: "Bron qilingan",
+      className: "bg-[#fff4e5] text-[#c47a10]",
+    };
+  }
+  if (status === "IJARADA") {
+    return {
+      label: "Ijarada",
+      className: "bg-[#e8f1fb] text-[#1d6fb8]",
+    };
+  }
+  return null;
+}
+
 export type CarCardProps = {
   car: Car;
   className?: string;
@@ -81,7 +103,8 @@ export function CarCard({
   const carName = `${brandLabel(car.brand)} ${car.model}`.trim();
   const images = useMemo(() => carImageUrls(car), [car]);
   const hasDiscount = Number(car.oldPrice) > Number(car.price);
-  const available = car.status !== "IJARADA" && car.status !== "BRON_QILINGAN";
+  const occupancy = occupancyBadge(car.status);
+  const available = !occupancy;
   const phone = (car.phone || "").trim();
   const deposit = Number(car.deposit || 0);
 
@@ -93,8 +116,7 @@ export function CarCard({
     axis: null as null | "x" | "y",
     swiping: false,
   });
-  console.log(car);
-  
+
 
   const goTo = useCallback(
     (index: number) => {
@@ -105,11 +127,13 @@ export function CarCard({
 
   const openCar = useCallback(() => {
     if (dragRef.current.moved || dragRef.current.swiping) return;
+    if (car.status === "PENDING") return;
     router.push(`/cars/${car.id}`);
-  }, [car.id, router]);
+  }, [car.id, car.status, router]);
 
   const bookCar = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!available || car.status === "PENDING") return;
     router.push(`/cars/${car.id}/bron`);
   };
 
@@ -212,7 +236,9 @@ export function CarCard({
       onClick={openCar}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      className={`group cursor-pointer overflow-hidden rounded-[16px] border border-[#e8ecea] bg-white shadow-[0_6px_18px_rgba(16,37,26,0.06)] transition-all duration-300 hover:border-[#b9dfc6] hover:shadow-[0_14px_32px_rgba(0,134,62,0.12)] ${className}`}
+      className={`group overflow-hidden rounded-[16px] border border-[#e8ecea] bg-white shadow-[0_6px_18px_rgba(16,37,26,0.06)] transition-all duration-300 hover:border-[#b9dfc6] hover:shadow-[0_14px_32px_rgba(0,134,62,0.12)] ${
+        car.status === "PENDING" ? "cursor-default" : "cursor-pointer"
+      } ${className}`}
     >
       {/* ========== MOBILE: gorizontal list card ========== */}
       <div className="flex gap-2.5 p-2.5 sm:hidden">
@@ -243,9 +269,11 @@ export function CarCard({
               ))}
             </div>
             {wishlistBtn}
-            {!available && (
-              <span className="absolute left-1.5 top-1.5 z-[1] rounded-full bg-[#e8f1fb] px-1.5 py-0.5 text-[8px] font-bold text-[#1d6fb8]">
-                Ijarada
+            {occupancy && (
+              <span
+                className={`absolute left-1.5 top-1.5 z-[1] rounded-full px-1.5 py-0.5 text-[8px] font-bold ${occupancy.className}`}
+              >
+                {occupancy.label}
               </span>
             )}
              {hasDiscount && available && (
@@ -310,9 +338,10 @@ export function CarCard({
             <button
               type="button"
               onClick={bookCar}
-              className="inline-flex h-9 items-center justify-center rounded-full bg-[#00863e] px-3.5 text-[12px] font-extrabold text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] active:scale-[0.98]"
+              disabled={!available}
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#00863e] px-3.5 text-[12px] font-extrabold text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
             >
-              Bron qilish
+              {occupancy ? occupancy.label : "Bron qilish"}
             </button>
           </div>
         </div>
@@ -345,9 +374,11 @@ export function CarCard({
             ))}
           </div>
 
-          {!available && (
-            <span className="absolute left-2 top-2 z-[1] rounded-full bg-[#e8f1fb] px-2 py-0.5 text-[10px] font-bold text-[#1d6fb8] shadow-sm">
-              Ijarada
+          {occupancy && (
+            <span
+              className={`absolute left-2 top-2 z-[1] rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm ${occupancy.className}`}
+            >
+              {occupancy.label}
             </span>
           )}
           {hasDiscount && available && (
@@ -476,9 +507,10 @@ export function CarCard({
             <button
               type="button"
               onClick={bookCar}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#00863e] px-2 text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)] transition hover:bg-[#006f35] active:scale-[0.98]"
+              disabled={!available}
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#00863e] px-2 text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
             >
-              Bron qilish
+              {occupancy ? occupancy.label : "Bron qilish"}
             </button>
           </div>
         </div>
@@ -491,6 +523,8 @@ interface CarsProps {
   cars: Car[];
   filteredCars: Car[];
   showWishlist?: boolean;
+  /** Kompaniya sahifasi: ijarada / tekshiruvda kartalar ham */
+  showUnavailable?: boolean;
   isLoading?: boolean;
   forceEmpty?: boolean;
 }
@@ -499,6 +533,7 @@ export default function Cars({
   cars,
   filteredCars,
   showWishlist = true,
+  showUnavailable = false,
   isLoading = false,
   forceEmpty = false,
 }: CarsProps) {
@@ -509,10 +544,12 @@ export default function Cars({
 
   const availableCars = displayedCars.filter((car) => {
     if (!car?.status) return true;
+    if (car.status === "INACTIVE" || car.status === "REJECTED") return false;
+    if (showUnavailable) return true;
     return (
-      car.status !== "INACTIVE" &&
-      car.status !== "REJECTED" &&
-      car.status !== "PENDING"
+      car.status !== "PENDING" &&
+      car.status !== "IJARADA" &&
+      car.status !== "BRON_QILINGAN"
     );
   });
 

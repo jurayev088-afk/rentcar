@@ -24,7 +24,7 @@ import {
 } from "@/src/hooks/use-bookings";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { formatMoney } from "@/src/lib/format";
-import { bookingPassportSrc } from "@/src/lib/media";
+import { bookingPassportSrc, resolveMediaUrl } from "@/src/lib/media";
 import { CarRenterStatus } from "@/src/types";
 
 const STATUS_UI: Record<string, CarRenterStatus> = {
@@ -88,7 +88,9 @@ function mapBooking(item: ApiBooking): Row {
     companyName: item.company?.name,
     ratingScore: item.ratingScore,
     passportImageUrl: bookingPassportSrc(item) || null,
-    licenseImageUrl: item.licenseImageUrl,
+    licenseImageUrl: item.licenseImageUrl
+      ? resolveMediaUrl(item.licenseImageUrl)
+      : null,
     passportNumber: item.passportNumber,
   };
 }

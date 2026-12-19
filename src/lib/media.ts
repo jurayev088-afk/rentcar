@@ -164,20 +164,51 @@ function mediaPublicOrigin() {
   return apiOrigin();
 }
 
+function uploadsPathFromUrl(value: string): string | null {
+  if (value.startsWith("/uploads/")) return value;
+  try {
+    const parsed = new URL(value);
+    if (parsed.pathname.startsWith("/uploads/")) {
+      return `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function isLocalHostName(host: string) {
+  return /^(localhost|127\.0\.0\.1)$/i.test(host);
+}
+
 /**
- * Backend ba’zan http://localhost:3001/uploads/... saqlaydi.
+ * Backend ba’zan localhost yoki Render /uploads/... saqlaydi.
  * Productionda R2 CDN (yoki NEXT_PUBLIC_MEDIA_URL) ga almashtiramiz.
  */
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return "";
   const trimmed = url.trim();
   if (!trimmed || trimmed === "null" || trimmed === "undefined") return "";
-  const origin = mediaPublicOrigin();
-  if (trimmed.startsWith("/uploads/")) return `${origin}${trimmed}`;
-  const local = trimmed.match(
-    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/uploads\/.+)$/i,
-  );
-  if (local) return `${origin}${local[1]}`;
+  if (trimmed.startsWith("blob:") || trimmed.startsWith("data:")) return "";
+
+  const path = uploadsPathFromUrl(trimmed);
+  if (!path) return trimmed;
+
+  const origin = mediaPublicOrigin().replace(/\/$/, "");
+  const originIsRemote = origin && !/localhost|127\.0\.0\.1/i.test(origin);
+
+  if (originIsRemote) {
+    return `${origin}${path}`;
+  }
+
+  if (trimmed.startsWith("/uploads/")) return `${origin}${path}`;
+  try {
+    if (isLocalHostName(new URL(trimmed).hostname)) {
+      return `${origin}${path}`;
+    }
+  } catch {
+    // ignore
+  }
   return trimmed;
 }
 
@@ -185,9 +216,14 @@ export function resolveMediaUrl(url?: string | null): string {
 export function isDocImageUrl(value?: string | null): boolean {
   const v = value?.trim() ?? "";
   if (!v) return false;
+  if (v.startsWith("blob:") || v.startsWith("data:")) return false;
   if (v.startsWith("/uploads/")) return true;
   if (!/^https?:\/\//i.test(v)) return false;
-  return /\/uploads\/|\.(webp|jpe?g|png|avif|gif)(\?|#|$)/i.test(v);
+  return (
+    /\/uploads\//i.test(v) ||
+    /\.(webp|jpe?g|png|avif|gif|heic|heif)(\?|#|$)/i.test(v) ||
+    /\.r2\.dev|r2\.cloudflarestorage|onrender\.com/i.test(v)
+  );
 }
 
 /** Kompaniya/ijarachi bronida pasport rasmi: yangi maydon yoki eski number URL */

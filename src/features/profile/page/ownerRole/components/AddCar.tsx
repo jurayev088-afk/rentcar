@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import type { UploadFile } from "antd";
@@ -646,7 +645,6 @@ export default function AddCar() {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const hydratedPlaceRef = useRef(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
-  const [mobileShell, setMobileShell] = useState(false);
 
   // Yangi e'lon: kompaniya telefoni kelganda to‘ldirish (foydalanuvchi o‘zgartirmagan bo‘lsa)
   useEffect(() => {
@@ -755,33 +753,52 @@ export default function AddCar() {
     router,
   ]);
 
-  // Mobile: orqa fon scrollini to‘xtatish + klaviatura ustida footer
+  // Mobile: oynani visualViewport ga yopishtirish — footer klaviatura tepasida
   useEffect(() => {
     const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
     const prevOverflow = document.body.style.overflow;
+    let raf = 0;
 
-    const sync = () => {
+    const apply = () => {
+      const el = shellRef.current;
       const mobile = isMobile();
-      setMobileShell(mobile);
+
       if (!mobile) {
         setKeyboardInset(0);
         document.body.classList.remove("keyboard-open");
         document.body.classList.remove("add-car-open");
         document.body.style.overflow = prevOverflow;
+        if (el) {
+          el.style.top = "";
+          el.style.height = "";
+          el.style.bottom = "";
+          el.style.maxHeight = "";
+        }
         return;
       }
 
       document.body.style.overflow = "hidden";
       document.body.classList.add("add-car-open");
       const vv = window.visualViewport;
-      const inset = vv
-        ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-        : 0;
+      const top = vv ? Math.round(vv.offsetTop) : 0;
+      const height = vv ? Math.round(vv.height) : window.innerHeight;
+      const inset = Math.max(0, Math.round(window.innerHeight - height - top));
       setKeyboardInset(inset);
       document.body.classList.toggle("keyboard-open", inset > 80);
+      if (el) {
+        el.style.top = `${top}px`;
+        el.style.height = `${height}px`;
+        el.style.bottom = "auto";
+        el.style.maxHeight = "none";
+      }
     };
 
-    sync();
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(apply);
+    };
+
+    apply();
     const vv = window.visualViewport;
     vv?.addEventListener("resize", sync);
     vv?.addEventListener("scroll", sync);
@@ -790,6 +807,7 @@ export default function AddCar() {
     window.addEventListener("focusin", sync);
     window.addEventListener("focusout", sync);
     return () => {
+      cancelAnimationFrame(raf);
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("keyboard-open");
       document.body.classList.remove("add-car-open");
@@ -799,6 +817,13 @@ export default function AddCar() {
       window.removeEventListener("resize", sync);
       window.removeEventListener("focusin", sync);
       window.removeEventListener("focusout", sync);
+      const el = shellRef.current;
+      if (el) {
+        el.style.top = "";
+        el.style.height = "";
+        el.style.bottom = "";
+        el.style.maxHeight = "";
+      }
     };
   }, []);
 
@@ -1080,20 +1105,11 @@ export default function AddCar() {
   }
 
   const keyboardOpen = keyboardInset > 80;
-  const shellStyle: CSSProperties | undefined = mobileShell
-    ? {
-        top: 0,
-        bottom: keyboardOpen ? keyboardInset : 0,
-        height: "auto",
-        maxHeight: "none",
-      }
-    : undefined;
 
   return (
     <div
       ref={shellRef}
-      style={shellStyle}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:bottom-0 max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)]"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:z-[100001] max-sm:h-[100dvh] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)]"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-2xl">

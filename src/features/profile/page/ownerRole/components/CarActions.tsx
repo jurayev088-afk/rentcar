@@ -1,12 +1,13 @@
 "use client";
 
-import { Button, message, Popconfirm, Space } from "antd";
+import { App, Button, Popconfirm, Space } from "antd";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { Car } from "@/src/types";
 import { useDeleteCar } from "@/src/hooks/use-my-cars";
 
 export default function CarActions({ record }: { record: Car }) {
+  const { message } = App.useApp();
   const router = useRouter();
   const deleteCar = useDeleteCar();
 

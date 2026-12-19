@@ -35,9 +35,11 @@ export function useBrands(params?: {
   search?: string;
   page?: number;
   limit?: number;
+  enabled?: boolean;
 }) {
   return useQuery({
-    queryKey: ["brands-catalog", params],
+    enabled: params?.enabled !== false,
+    queryKey: ["brands-catalog", params?.search, params?.page, params?.limit],
     queryFn: async (): Promise<Paginated<ApiBrand>> => {
       const data = await fetchStaticBrands({
         page: params?.page ?? 1,

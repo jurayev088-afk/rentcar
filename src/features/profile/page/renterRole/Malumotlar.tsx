@@ -16,7 +16,7 @@ import {
   BadgeCheck,
   KeyRound,
 } from "lucide-react";
-import { Button, Input, Form, message } from "antd";
+import { App, Button, Input, Form } from "antd";
 import {
   useChangePassword,
   useUpdateProfile,
@@ -24,6 +24,7 @@ import {
 import { getErrorMessage } from "@/src/lib/get-error-message";
 
 export default function Malumotlar() {
+  const { message } = App.useApp();
   const { user } = useUser();
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();

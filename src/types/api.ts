@@ -116,6 +116,10 @@ export type ApiCar = {
   status?: string;
   /** Hozir CONFIRMED/ACTIVE bron oralig‘ida */
   isRented?: boolean;
+  /** PENDING_COMPANY bron bor — katalogda yo‘q, kompaniyada “Bron qilingan” */
+  isBooked?: boolean;
+  /** CarStatus.PENDING — faqat kompaniya sahifasida “Tekshiruvda” */
+  isUnderReview?: boolean;
   color?: string | null;
   plateNumber?: string | null;
   address?: string | null;

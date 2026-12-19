@@ -143,7 +143,10 @@ export default function CarDetails() {
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  const isRented = Boolean(apiCar?.isRented) || car?.status === "IJARADA";
+  const isRented =
+    Boolean(apiCar?.isRented || apiCar?.isBooked) ||
+    car?.status === "IJARADA" ||
+    car?.status === "BRON_QILINGAN";
 
   useEffect(() => {
     if (showLoading) return;
@@ -746,7 +749,9 @@ export default function CarDetails() {
           {isRented ? (
             <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
               <p className="text-sm font-extrabold text-[#1d6fb8]">
-                Bu mashina hozir ijarada
+                {apiCar?.isBooked && !apiCar?.isRented
+                  ? "Bu mashina bron qilingan"
+                  : "Bu mashina hozir ijarada"}
               </p>
               <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
                 Ijara tugagach qayta urinib ko‘ring.

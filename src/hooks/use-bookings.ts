@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
 import { hasAccessToken } from "../lib/auth-storage";
-import { bookingPassportSrc } from "../lib/media";
+import { bookingPassportSrc, resolveMediaUrl } from "../lib/media";
 import type { Paginated } from "../types/api";
 
 export type ApiBooking = {
@@ -39,7 +39,9 @@ export type ApiBooking = {
 function withPassportPhoto(item: ApiBooking): ApiBooking {
   return {
     ...item,
-    passportImageUrl: bookingPassportSrc(item) || item.passportImageUrl || null,
+    passportImageUrl:
+      bookingPassportSrc(item) || resolveMediaUrl(item.passportImageUrl) || null,
+    licenseImageUrl: resolveMediaUrl(item.licenseImageUrl) || null,
   };
 }
 

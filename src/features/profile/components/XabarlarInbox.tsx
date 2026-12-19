@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Empty, Spin, Tag, message } from "antd";
+import { App, Button, Empty, Spin, Tag } from "antd";
 import { Bell, CheckCheck, MailOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -50,6 +50,7 @@ export default function XabarlarInbox({
 }: {
   roleLabel: string;
 }) {
+  const { message } = App.useApp();
   // localStorage token SSR’da yo‘q — mount bo‘lguncha bir xil skeleton
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

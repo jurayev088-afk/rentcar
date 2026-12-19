@@ -336,6 +336,7 @@ export default function CompanyDetailPage() {
               cars={cars}
               filteredCars={cars}
               showWishlist={false}
+              showUnavailable
               isLoading={false}
               forceEmpty={!carsPending && !isFetching && cars.length === 0}
             />

@@ -104,21 +104,30 @@ export default function Login({
   }, [user, router, afterAuthPath]);
 
   async function signIn(values: Credentials) {
-    await loginMutation.mutateAsync({
-      ...values,
-      phone: uzPhoneDigits(values.phone),
-    });
-    router.replace(afterAuthPath);
+    try {
+      await loginMutation.mutateAsync({
+        ...values,
+        phone: uzPhoneDigits(values.phone),
+        role,
+      });
+      router.replace(afterAuthPath);
+    } catch {
+      // Toast useLogin onError da
+    }
   }
 
   async function signUp(values: Registration) {
-    await registerMutation.mutateAsync({
-      ...values,
-      phone: uzPhoneDigits(values.phone),
-      role,
-      companyName: role === "COMPANY" ? values.companyName : undefined,
-    });
-    router.replace(afterAuthPath);
+    try {
+      await registerMutation.mutateAsync({
+        ...values,
+        phone: uzPhoneDigits(values.phone),
+        role,
+        companyName: role === "COMPANY" ? values.companyName : undefined,
+      });
+      router.replace(afterAuthPath);
+    } catch {
+      // Toast useRegister onError da
+    }
   }
 
   const busy =

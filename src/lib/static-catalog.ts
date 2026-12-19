@@ -105,8 +105,17 @@ export async function fetchStaticBrandModels(
   });
 }
 
-export async function fetchStaticRegions<T = unknown>() {
-  return staticGet<T[]>("/lokatsiyalar/viloyatlar");
+export async function fetchStaticRegions<T = unknown>(): Promise<T[]> {
+  const data = await staticGet<unknown>("/lokatsiyalar/viloyatlar");
+  if (Array.isArray(data)) return data as T[];
+  if (
+    data &&
+    typeof data === "object" &&
+    Array.isArray((data as { items?: unknown }).items)
+  ) {
+    return (data as { items: T[] }).items;
+  }
+  return [];
 }
 
 export async function fetchStaticDistricts<T = unknown>(regionId: string) {

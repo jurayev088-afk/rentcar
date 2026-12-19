@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { message } from "antd";
+import { App } from "antd";
 import api from "../services/api";
 import { setTokens } from "../lib/auth-storage";
 import { getErrorMessage } from "../lib/get-error-message";
@@ -19,6 +19,7 @@ type RegisterPayload = {
 
 export function useRegister() {
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
 
   return useMutation({
     mutationFn: async (payload: RegisterPayload) => {

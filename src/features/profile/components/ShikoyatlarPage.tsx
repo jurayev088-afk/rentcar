@@ -9,7 +9,7 @@ import {
   Select,
   Spin,
   Tag,
-  message,
+  App,
 } from "antd";
 import { AlertTriangle, Send } from "lucide-react";
 import {
@@ -53,6 +53,7 @@ export default function ShikoyatlarPage({
 }: {
   roleLabel: string;
 }) {
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const { data, isLoading, refetch } = useMyShikoyatlar();
   const create = useCreateShikoyat();

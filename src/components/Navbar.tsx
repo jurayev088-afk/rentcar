@@ -25,7 +25,7 @@ import {
 } from "@ant-design/icons";
 
 import { ArrowRight, Bell, Heart, HeartIcon } from "lucide-react";
-import { message } from "antd";
+import { App } from "antd";
 
 import { useUser } from "../constants/UseMeContext";
 import { UseWishlist } from "../constants/UseWishlist";
@@ -40,6 +40,7 @@ const navLinks = [
 ];
 
 export default function Navbar({ home = false }: { home?: boolean }) {
+  const { message } = App.useApp();
   const pathname = usePathname();
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);

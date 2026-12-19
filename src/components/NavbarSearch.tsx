@@ -26,9 +26,10 @@ export default function NavbarSearch({
   const { data: regionsData, isLoading: regionsLoading } = useRegions();
   const { data: brandsData, isLoading: brandsLoading } = useBrands({
     limit: 500,
+    enabled: step !== "region",
   });
   const { data: modelsData, isLoading: modelsLoading } = useBrandModels(
-    brandId,
+    step === "model" ? brandId : undefined,
     { limit: 1000 },
   );
 
@@ -155,14 +156,13 @@ export default function NavbarSearch({
     (step === "model" && modelsLoading);
 
   return (
-    <div className="relative z-30">
+    <div className="relative z-40 isolate">
       {open ? (
         <button
           type="button"
           aria-label="Yopish"
-          className="fixed inset-0 z-10 touch-none"
+          className="fixed inset-0 z-0 bg-transparent"
           onClick={() => setOpen(false)}
-          onTouchMove={(e) => e.preventDefault()}
         />
       ) : null}
 
@@ -212,7 +212,8 @@ export default function NavbarSearch({
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+14px)] z-20 max-h-[min(48vh,320px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#e2e7e4] bg-white p-1.5 shadow-[0_16px_40px_rgba(16,37,26,0.18)] [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+        <div className="absolute left-0 right-0 top-[calc(100%+16px)] z-30 max-h-[min(42vh,280px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
+          <div className="max-h-[min(42vh,280px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
           {loading ? (
             <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
               Yuklanmoqda...
@@ -233,6 +234,7 @@ export default function NavbarSearch({
               </button>
             ))
           )}
+          </div>
         </div>
       ) : null}
     </div>
