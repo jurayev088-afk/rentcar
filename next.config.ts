@@ -86,7 +86,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.r2.dev",
+        hostname: "**.r2.dev",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "pub-0e57bd25c54a49e4a4b705109fa2a9c2.r2.dev",
         pathname: "/**",
       },
       ...apiImageHosts(),

@@ -144,17 +144,38 @@ export function apiOrigin() {
   return base.replace(/\/api\/v1$/i, "") || base;
 }
 
+/** R2 public CDN — productionda localhost /uploads shu yerga o‘giriladi */
+const DEFAULT_R2_PUBLIC =
+  "https://pub-0e57bd25c54a49e4a4b705109fa2a9c2.r2.dev";
+
+function mediaPublicOrigin() {
+  const fromEnv = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") || "";
+  if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
+
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+      return DEFAULT_R2_PUBLIC;
+    }
+  } else if (process.env.NODE_ENV === "production") {
+    return DEFAULT_R2_PUBLIC;
+  }
+
+  return apiOrigin();
+}
+
 /**
- * Backend ba’zan http://localhost:3000/uploads/... saqlaydi.
- * Brauzerda Render hostiga almashtiramiz.
+ * Backend ba’zan http://localhost:3001/uploads/... saqlaydi.
+ * Productionda R2 CDN (yoki NEXT_PUBLIC_MEDIA_URL) ga almashtiramiz.
  */
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return "";
-  if (url.startsWith("/uploads/")) return `${apiOrigin()}${url}`;
+  const origin = mediaPublicOrigin();
+  if (url.startsWith("/uploads/")) return `${origin}${url}`;
   const local = url.match(
     /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/uploads\/.+)$/i,
   );
-  if (local) return `${apiOrigin()}${local[1]}`;
+  if (local) return `${origin}${local[1]}`;
   return url;
 }
 

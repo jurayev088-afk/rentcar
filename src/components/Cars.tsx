@@ -22,7 +22,7 @@ import {
 import { WishlistContext } from "../constants/UseWishlist";
 import type { Car } from "../types";
 import { useUser } from "../constants/UseMeContext";
-import { brandLabel } from "../lib/media";
+import { brandLabel, resolveMediaUrl } from "../lib/media";
 import { formatMoneyAmount } from "../lib/format";
 import CarsLoadingGrid from "./CarsLoadingGrid";
 
@@ -50,10 +50,12 @@ function carImageUrls(car: Car): string[] {
   const urls = (car.images ?? [])
     .map(
       (img) =>
-        img?.url ||
-        img?.originalUrl ||
-        img?.thumbUrl ||
-        (typeof img === "string" ? img : ""),
+        resolveMediaUrl(
+          img?.url ||
+            img?.originalUrl ||
+            img?.thumbUrl ||
+            (typeof img === "string" ? img : ""),
+        ),
     )
     .filter(Boolean) as string[];
   return urls.length > 0 ? urls : [fallbackImage];
