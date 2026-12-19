@@ -409,19 +409,17 @@ function PickList({
 
   useEffect(() => {
     if (!open) return;
-    const onDoc = (event: MouseEvent | TouchEvent) => {
+    const onDoc = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (!wrapRef.current?.contains(target)) {
-        setOpen(false);
-        setQ("");
-      }
+      if (!(target instanceof Element)) return;
+      if (wrapRef.current?.contains(target)) return;
+      if (target.closest("[data-addcar-footer]")) return;
+      setOpen(false);
+      setQ("");
     };
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("touchstart", onDoc);
+    document.addEventListener("pointerdown", onDoc);
     return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("touchstart", onDoc);
+      document.removeEventListener("pointerdown", onDoc);
     };
   }, [open]);
 
@@ -466,8 +464,9 @@ function PickList({
                 <button
                   type="button"
                   key={item.value}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     onChange(item.value);
                     setOpen(false);
                     setQ("");
@@ -780,20 +779,22 @@ export default function AddCar() {
       document.body.style.overflow = "hidden";
       document.body.classList.add("add-car-open");
       const vv = window.visualViewport;
-      const vvTop = vv ? Math.round(vv.offsetTop) : 0;
-      const vvHeight = vv ? Math.round(vv.height) : window.innerHeight;
-      const inset = Math.max(
-        0,
-        Math.round(window.innerHeight - vvHeight - vvTop),
-      );
-      setKeyboardInset(inset);
-      document.body.classList.toggle("keyboard-open", inset > 80);
+      const visibleBottom = vv
+        ? Math.round(vv.offsetTop + vv.height)
+        : window.innerHeight;
+      const inset = Math.max(0, Math.round(window.innerHeight - visibleBottom));
+      const focused = document.activeElement;
+      const typing =
+        focused instanceof HTMLElement &&
+        (focused.tagName === "INPUT" || focused.tagName === "TEXTAREA");
+      const lift = inset + (typing && inset > 40 ? 44 : 0);
+      setKeyboardInset(lift);
+      document.body.classList.toggle("keyboard-open", lift > 80);
       if (el) {
-        const navH = window.matchMedia("(min-width: 640px)").matches ? 68 : 56;
-        el.style.top = `${navH}px`;
-        el.style.height = "auto";
-        el.style.bottom = inset > 80 ? `${inset}px` : "0px";
-        el.style.maxHeight = "none";
+        el.style.top = "";
+        el.style.height = "";
+        el.style.maxHeight = "";
+        el.style.bottom = `${lift}px`;
       }
     };
 
@@ -966,6 +967,22 @@ export default function AddCar() {
     if (stepIndex < STEPS.length - 1) setStepIndex((i) => i + 1);
   };
 
+  const advancingRef = useRef(false);
+  const runContinue = (event?: { preventDefault?: () => void; stopPropagation?: () => void }) => {
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    if (advancingRef.current || saving) return;
+    if (!canContinue()) {
+      message.warning("Iltimos, kerakli maydonni to‘ldiring");
+      return;
+    }
+    advancingRef.current = true;
+    goNext();
+    window.setTimeout(() => {
+      advancingRef.current = false;
+    }, 400);
+  };
+
   const goBack = () => {
     if (stepIndex === 0) {
       router.push("/profile/owner/moshinalarim");
@@ -1113,7 +1130,7 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex h-[calc(100dvh-56px)] w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
@@ -1693,9 +1710,10 @@ export default function AddCar() {
         <div ref={chatEndRef} />
       </div>
 
-      {/* Bottom action — ekranning eng ostida */}
+      {/* Bottom action — doim ostida, klaviatura ustida */}
       <div
-        className={`mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 sm:rounded-b-2xl ${
+        data-addcar-footer
+        className={`relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 sm:rounded-b-2xl ${
           keyboardOpen
             ? "pb-2"
             : "pb-[max(0.5rem,env(safe-area-inset-bottom))]"
@@ -1707,40 +1725,29 @@ export default function AddCar() {
             size="large"
             block
             loading={saving}
-            onMouseDown={(e) => e.preventDefault()}
             onPointerDown={(e) => {
-              if (e.pointerType === "touch" || e.pointerType === "pen") {
-                e.preventDefault();
-              }
-            }}
-            onTouchEnd={(e) => {
-              if (saving) return;
               e.preventDefault();
-              onSubmit();
+              e.stopPropagation();
+              if (!saving) onSubmit();
             }}
-            onClick={onSubmit}
+            onClick={() => {
+              if (!saving) onSubmit();
+            }}
             className="!h-12 !rounded-full !border-0 !bg-[#00863e] !text-[15px] !font-bold hover:!bg-[#006f35]"
           >
             {isEdit ? "Saqlash" : "E'lonni joylashtirish"}
           </Button>
         ) : (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={!canContinue()}
-              // pointerdown: blur/klaviatura yopilishi clickni yutib yubormasin
-              onPointerDown={(e) => {
-                if (e.button !== 0) return;
-                if (!canContinue()) return;
-                e.preventDefault();
-                goNext();
-              }}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#00863e] text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(0,134,62,0.22)] transition enabled:hover:bg-[#006f35] disabled:cursor-not-allowed disabled:bg-[#a7c4b4]"
-            >
-              Davom etish
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={!canContinue()}
+            onPointerDown={runContinue}
+            onClick={runContinue}
+            className="flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[#00863e] text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(0,134,62,0.22)] transition enabled:active:scale-[0.99] enabled:hover:bg-[#006f35] disabled:cursor-not-allowed disabled:bg-[#a7c4b4]"
+          >
+            Davom etish
+            <ArrowRight className="h-4 w-4" />
+          </button>
         )}
       </div>
     </div>
