@@ -1109,7 +1109,7 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:z-[100001] max-sm:h-[100dvh] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)]"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:top-[68px] sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto lg:h-[calc(100dvh-7rem)]"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-2xl">
@@ -1689,9 +1689,9 @@ export default function AddCar() {
         <div ref={chatEndRef} />
       </div>
 
-      {/* Bottom action — har doim ko‘rinadi (shrink-0) */}
+      {/* Bottom action — ekranning eng ostida */}
       <div
-        className={`shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-3 sm:rounded-b-2xl ${
+        className={`mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-3 sm:rounded-b-2xl ${
           keyboardOpen
             ? "pb-3"
             : "pb-[max(0.75rem,env(safe-area-inset-bottom))]"

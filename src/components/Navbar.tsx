@@ -485,7 +485,9 @@ export default function Navbar({ home = false }: { home?: boolean }) {
         onCancel={() => setBookingPrompt(false)}
       />
 
-      {!mobileOpen && <MobileBottomNav />}
+      {!mobileOpen && !pathname.includes("/moshinalarim/qoshish") ? (
+        <MobileBottomNav />
+      ) : null}
     </>
   );
 }
