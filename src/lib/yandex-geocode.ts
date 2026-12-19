@@ -147,7 +147,7 @@ function adminFromText(text: string) {
 function fromYmapsSearch(
   item: {
     properties?: { name?: string; description?: string };
-    geometry?: { coordinates?: [number, number] };
+    geometry?: { type?: string; coordinates?: number[] };
   },
   index: number,
 ): YandexPlace | null {
@@ -190,7 +190,17 @@ async function searchViaMapsJs(
   if (!Array.isArray(results)) return [];
   const places: YandexPlace[] = [];
   for (const item of results) {
-    const place = fromYmapsSearch(item, places.length);
+    const raw = item.geometry?.coordinates;
+    const coordinates = Array.isArray(raw)
+      ? raw.map((value) => Number(value))
+      : [];
+    const place = fromYmapsSearch(
+      {
+        properties: item.properties,
+        geometry: { coordinates },
+      },
+      places.length,
+    );
     if (place) places.push(place);
   }
   return places;
