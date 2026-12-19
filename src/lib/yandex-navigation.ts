@@ -44,14 +44,46 @@ export function pickUsableAddress(
   return null;
 }
 
-function formatRoutePoint(point: LatLngPoint): string {
-  return `${point.lat.toFixed(6)},${point.lng.toFixed(6)}`;
+function formatLngLat(point: LatLngPoint): string {
+  return `${point.lng.toFixed(6)},${point.lat.toFixed(6)}`;
+}
+
+function placeQuery(params: {
+  destination?: LatLngPoint | null;
+  destinationAddress?: string | null;
+}): string | null {
+  const address = pickUsableAddress(params.destinationAddress);
+  const point = params.destination;
+  if (point) {
+    const ll = formatLngLat(point);
+    // `pt` + `whatshere` — saytda pin, ilovaga o‘tganda ham shu nuqta (marshrut emas).
+    // `text` qo‘shilmaydi: ilova manzil qidiruvi bilan koordinatani yutib yuborishi mumkin.
+    return [
+      `ll=${ll}`,
+      `z=16`,
+      `l=map`,
+      `pt=${ll},pm2rdm`,
+      `whatshere[point]=${ll}`,
+      `whatshere[zoom]=16`,
+    ].join("&");
+  }
+  if (!address) return null;
+  return `text=${encodeURIComponent(address)}&z=16&l=map`;
+}
+
+/** Brauzerda nuqtani xaritada ko‘rsatadi (marshrut emas). Ilova so‘roviga ham shu URL ketadi. */
+export function buildYandexPlaceUrl(params: {
+  destination?: LatLngPoint | null;
+  destinationAddress?: string | null;
+}): string | null {
+  const query = placeQuery(params);
+  if (!query) return null;
+  return `https://yandex.ru/maps/?${query}`;
 }
 
 /**
  * Yandex Maps marshrut havolasini yasaydi:
- * https://yandex.com/maps/?rtext=<from>~<to>&rtt=auto
- * Koordinatalar `lat,lng` tartibida va URL uchun to‘g‘ri encode qilinadi.
+ * https://yandex.ru/maps/?rtext=<from>~<to>&rtt=auto
  */
 export function buildYandexRouteUrl(params: {
   destination?: LatLngPoint | null;
@@ -60,12 +92,14 @@ export function buildYandexRouteUrl(params: {
 }): string | null {
   const address = pickUsableAddress(params.destinationAddress);
   const destinationPart = params.destination
-    ? formatRoutePoint(params.destination)
+    ? `${params.destination.lat.toFixed(6)},${params.destination.lng.toFixed(6)}`
     : address;
   if (!destinationPart) return null;
 
-  const originPart = params.origin ? formatRoutePoint(params.origin) : "";
-  return `https://yandex.com/maps/?rtext=${encodeURIComponent(
+  const originPart = params.origin
+    ? `${params.origin.lat.toFixed(6)},${params.origin.lng.toFixed(6)}`
+    : "";
+  return `https://yandex.ru/maps/?rtext=${encodeURIComponent(
     originPart,
   )}~${encodeURIComponent(destinationPart)}&rtt=auto`;
 }
@@ -78,25 +112,9 @@ export function detectPlatform(): MobilePlatform {
   return "desktop";
 }
 
-/**
- * Mobil qurilmada Yandex Maps ilovasi bo‘lsa uni ochishga harakat qiladi,
- * ilova bo‘lmasa brauzerdagi havolaga qaytadi.
- * - Android: intent:// + browser_fallback_url
- * - iOS: universal link (o‘rnatilgan bo‘lsa ilova, aks holda brauzer)
- */
-export function buildYandexLaunchUrl(
-  webUrl: string,
-  platform: MobilePlatform = detectPlatform(),
-): string {
-  if (platform !== "android") return webUrl;
-
-  try {
-    const parsed = new URL(webUrl);
-    const fallback = encodeURIComponent(webUrl);
-    return `intent://maps.yandex.com${parsed.pathname}${parsed.search}#Intent;scheme=yandexmaps;package=ru.yandex.yandexmaps;S.browser_fallback_url=${fallback};end`;
-  } catch {
-    return webUrl;
-  }
+/** Sayt orqali ochamiz — ilovasi yo‘qlarga ham ishlaydi. */
+export function buildYandexLaunchUrl(webUrl: string): string {
+  return webUrl;
 }
 
 /**
@@ -130,40 +148,45 @@ export function closePreOpenedWindow(win?: Window | null): void {
   }
 }
 
-/** Tayyor URL ni ochadi: desktop — yangi oyna, mobil — ilova/brauzer */
+/** Tayyor URL ni ochadi: avval Yandex sayti. Ilova so‘ralganda shu URL ketadi. */
 export function openYandexRouteUrl(
   webUrl: string,
   options?: { preOpenedWindow?: Window | null },
 ): void {
   if (typeof window === "undefined") return;
 
-  const platform = detectPlatform();
-  if (platform === "desktop") {
-    const preOpened = options?.preOpenedWindow;
-    if (preOpened && !preOpened.closed) {
-      try {
-        preOpened.opener = null;
-      } catch {
-        // e’tiborsiz
-      }
-      preOpened.location.href = webUrl;
-      return;
+  const preOpened = options?.preOpenedWindow;
+  if (preOpened && !preOpened.closed) {
+    try {
+      preOpened.opener = null;
+    } catch {
+      // e’tiborsiz
     }
-
-    const opened = window.open(webUrl, "_blank");
-    if (opened) {
-      try {
-        opened.opener = null;
-      } catch {
-        // e’tiborsiz
-      }
-      return;
-    }
-
-    // Popup bloklangan bo‘lsa — shu oynada ochamiz
-    window.location.assign(webUrl);
+    preOpened.location.href = webUrl;
     return;
   }
 
-  window.location.href = buildYandexLaunchUrl(webUrl, platform);
+  const opened = window.open(webUrl, "_blank", "noopener,noreferrer");
+  if (opened) {
+    try {
+      opened.opener = null;
+    } catch {
+      // e’tiborsiz
+    }
+    return;
+  }
+
+  window.location.assign(webUrl);
+}
+
+/** Manzilni Yandex Maps saytida nuqta sifatida ochadi. */
+export function openYandexPlace(params: {
+  destination?: LatLngPoint | null;
+  destinationAddress?: string | null;
+  preOpenedWindow?: Window | null;
+}): boolean {
+  const webUrl = buildYandexPlaceUrl(params);
+  if (!webUrl) return false;
+  openYandexRouteUrl(webUrl, { preOpenedWindow: params.preOpenedWindow });
+  return true;
 }
