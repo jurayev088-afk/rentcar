@@ -500,10 +500,12 @@ function Chip({
   return (
     <button
       type="button"
-      onMouseDown={(e) => e.preventDefault()}
-      onPointerDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClick();
+      }}
+      className={`touch-manipulation rounded-full border px-4 py-2.5 text-sm font-semibold transition ${
         active
           ? "border-[#00863e] bg-[#00863e] text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)]"
           : "border-[#d8e0db] bg-white text-[#1f2d25] hover:border-[#00863e]/50"
@@ -641,7 +643,6 @@ export default function AddCar() {
   const hydratedCarIdRef = useRef<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const shellRef = useRef<HTMLDivElement | null>(null);
   const hydratedPlaceRef = useRef(false);
 
   // Yangi e'lon: kompaniya telefoni kelganda to‘ldirish (foydalanuvchi o‘zgartirmagan bo‘lsa)
@@ -752,27 +753,14 @@ export default function AddCar() {
   ]);
 
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const fullHeightRef = useRef(0);
 
   useEffect(() => {
-    const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
-    if (!isMobile()) return;
+    const isMobile = window.matchMedia("(max-width: 639px)").matches;
+    if (!isMobile) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.body.classList.add("add-car-open");
-
-    const viewportMeta = document.querySelector('meta[name="viewport"]');
-    const prevViewport = viewportMeta?.getAttribute("content") ?? "";
-    if (viewportMeta) {
-      const next = /interactive-widget=/.test(prevViewport)
-        ? prevViewport.replace(
-            /interactive-widget=[^,]*/g,
-            "interactive-widget=overlays-content",
-          )
-        : `${prevViewport}, interactive-widget=overlays-content`;
-      viewportMeta.setAttribute("content", next);
-    }
 
     const isField = (el: EventTarget | null) => {
       if (!(el instanceof HTMLElement)) return false;
@@ -783,97 +771,24 @@ export default function AddCar() {
       );
     };
 
-    const captureFull = () => {
-      const vv = window.visualViewport;
-      const h = Math.max(
-        window.innerHeight,
-        document.documentElement.clientHeight,
-        vv ? Math.round(vv.height + vv.offsetTop) : 0,
-      );
-      if (h > fullHeightRef.current) fullHeightRef.current = h;
-      if (!fullHeightRef.current) fullHeightRef.current = h;
-    };
-
-    const applyShell = () => {
-      const el = shellRef.current;
-      if (!el) return;
-      captureFull();
-      el.style.top = "56px";
-      el.style.bottom = "auto";
-      el.style.height = `${Math.max(0, fullHeightRef.current - 56)}px`;
-    };
-
-    const closeKeyboardUi = () => {
-      setKeyboardOpen(false);
-      window.scrollTo(0, 0);
-      applyShell();
-    };
-
-    const revealActive = () => {
-      const root = scrollRef.current;
-      const el = document.activeElement;
-      if (!root || !(el instanceof HTMLElement)) return;
-      if (!isField(el) || !root.contains(el)) return;
-      const sRect = root.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      const target = eRect.top - sRect.top - sRect.height * 0.28;
-      if (Math.abs(target) < 8) return;
-      root.scrollBy({ top: target, behavior: "smooth" });
-    };
-
-    captureFull();
-    applyShell();
-
-    const onFocusIn = () => {
-      if (!isField(document.activeElement)) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isField(event.target)) return;
       setKeyboardOpen(true);
-      window.setTimeout(revealActive, 60);
-      window.setTimeout(revealActive, 300);
     };
-
     const onFocusOut = () => {
       window.setTimeout(() => {
-        if (!isField(document.activeElement)) closeKeyboardUi();
-      }, 40);
-    };
-
-    const onOrient = () => {
-      fullHeightRef.current = 0;
-      window.setTimeout(() => {
-        captureFull();
-        applyShell();
-      }, 200);
-    };
-
-    const onVv = () => {
-      if (isField(document.activeElement)) {
-        setKeyboardOpen(true);
-        revealActive();
-        return;
-      }
-      closeKeyboardUi();
+        if (!isField(document.activeElement)) setKeyboardOpen(false);
+      }, 50);
     };
 
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
-    window.addEventListener("orientationchange", onOrient);
-    window.visualViewport?.addEventListener("resize", onVv);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("add-car-open");
       document.body.classList.remove("keyboard-open");
-      if (viewportMeta) viewportMeta.setAttribute("content", prevViewport);
-      const el = shellRef.current;
-      if (el) {
-        el.style.height = "";
-        el.style.top = "";
-        el.style.bottom = "";
-      }
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
-      window.removeEventListener("orientationchange", onOrient);
-      window.visualViewport?.removeEventListener("resize", onVv);
     };
   }, []);
 
@@ -1159,16 +1074,19 @@ export default function AddCar() {
 
   return (
     <div
-      ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-auto max-sm:h-[calc(100lvh-56px)] max-sm:z-[100001] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-0 max-sm:z-[60] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={goBack}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              goBack();
+            }}
+            className="relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
             aria-label="Orqaga"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -1183,8 +1101,12 @@ export default function AddCar() {
           </div>
           <button
             type="button"
-            onClick={() => router.push("/profile/owner/moshinalarim")}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              router.push("/profile/owner/moshinalarim");
+            }}
+            className="relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
             aria-label="Yopish"
           >
             <X className="h-5 w-5" />
