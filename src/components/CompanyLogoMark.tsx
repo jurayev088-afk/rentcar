@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { companyLogo } from "../lib/media";
 
 export default function CompanyLogoMark({
@@ -18,6 +18,10 @@ export default function CompanyLogoMark({
   const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() || "K";
   const isBanner = variant === "banner";
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src || failed) {
     return (
       <span
@@ -33,13 +37,18 @@ export default function CompanyLogoMark({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      key={src}
       src={src}
       alt={name}
+      referrerPolicy="no-referrer"
+      decoding="async"
+      loading={isBanner ? "eager" : "lazy"}
       className={
         isBanner
-          ? "h-full w-full object-cover"
-          : "h-full w-full object-contain bg-white p-0.5"
+          ? "h-full w-full bg-white object-contain p-2"
+          : "h-full w-full bg-white object-contain p-0.5"
       }
+      onLoad={() => setFailed(false)}
       onError={() => setFailed(true)}
     />
   );

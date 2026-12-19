@@ -170,13 +170,15 @@ function mediaPublicOrigin() {
  */
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed || trimmed === "null" || trimmed === "undefined") return "";
   const origin = mediaPublicOrigin();
-  if (url.startsWith("/uploads/")) return `${origin}${url}`;
-  const local = url.match(
+  if (trimmed.startsWith("/uploads/")) return `${origin}${trimmed}`;
+  const local = trimmed.match(
     /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/uploads\/.+)$/i,
   );
   if (local) return `${origin}${local[1]}`;
-  return url;
+  return trimmed;
 }
 
 /** Pasport raqami emas, rasm manzili ekanini aniqlash */
