@@ -780,17 +780,19 @@ export default function AddCar() {
       document.body.style.overflow = "hidden";
       document.body.classList.add("add-car-open");
       const vv = window.visualViewport;
-      const top = vv ? Math.round(vv.offsetTop) : 0;
+      const vvTop = vv ? Math.round(vv.offsetTop) : 0;
       const vvHeight = vv ? Math.round(vv.height) : window.innerHeight;
-      const inset = Math.max(0, Math.round(window.innerHeight - vvHeight - top));
+      const inset = Math.max(
+        0,
+        Math.round(window.innerHeight - vvHeight - vvTop),
+      );
       setKeyboardInset(inset);
       document.body.classList.toggle("keyboard-open", inset > 80);
       if (el) {
-        // iOS Safari URL-bar bo‘shligini yopish: tugma klaviatura tepasiga tushsin
-        const chromeGap = inset > 80 ? 72 : 0;
-        el.style.top = `${top}px`;
+        const navH = window.matchMedia("(min-width: 640px)").matches ? 68 : 56;
+        el.style.top = `${navH}px`;
         el.style.height = "auto";
-        el.style.bottom = `${Math.max(0, inset - chromeGap)}px`;
+        el.style.bottom = inset > 80 ? `${inset}px` : "0px";
         el.style.maxHeight = "none";
       }
     };
@@ -1111,10 +1113,10 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-0 max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto lg:h-[calc(100dvh-7rem)]"
+      className="mx-auto flex h-[calc(100dvh-56px)] w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[56px] max-sm:z-[100001] max-sm:h-auto max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:rounded-t-2xl">
+      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
