@@ -86,7 +86,7 @@ export default function Login({
 
   const afterAuthPath = useMemo(() => {
     if (destination && destination !== "/") return destination;
-    if (role === "COMPANY") return "/profile/owner/moshinalarim/qoshish";
+    if (role === "COMPANY") return "/profile/owner/profile";
     return "/";
   }, [destination, role]);
 

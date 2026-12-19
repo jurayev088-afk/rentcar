@@ -40,7 +40,7 @@ export function DocImage({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-1 block overflow-hidden rounded-lg"
+        className="block w-full overflow-hidden rounded-lg"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

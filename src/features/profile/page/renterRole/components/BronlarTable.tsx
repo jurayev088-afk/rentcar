@@ -12,12 +12,14 @@ import {
   Star,
   MoreVertical,
   Phone,
+  Trash2,
 } from "lucide-react";
 
 import SafeImage from "@/src/components/SafeImage";
 import { DocImage } from "@/src/components/DocImage";
 import {
   useCancelBooking,
+  useHideMyBookings,
   useMyBookings,
   useRateBooking,
   type ApiBooking,
@@ -101,6 +103,7 @@ export default function BronlarTable() {
 
   const cancelBooking = useCancelBooking();
   const rateBooking = useRateBooking();
+  const hideBookings = useHideMyBookings();
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("BARCHASI");
@@ -119,6 +122,34 @@ export default function BronlarTable() {
     } catch (error: unknown) {
       message.error(getApiErrorMessage(error, "Bekor qilishda xatolik"));
     }
+  };
+
+  const confirmClearPage = () => {
+    if (bronlar.length === 0) {
+      message.info("Tozalash uchun bron yo‘q");
+      return;
+    }
+    Modal.confirm({
+      title: "Bronlar ro‘yxatini tozalaysizmi?",
+      content:
+        "Bronlar faqat shu sahifadan yashiriladi. Ma’lumotlar, tasdiqlangan mashinalar va CRM to‘lovlari o‘chmaydi. Yangi bronlar yana chiqadi.",
+      okText: "Tozalash",
+      cancelText: "Bekor qilish",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          const result = await hideBookings.mutateAsync();
+          message.success(
+            result.hidden
+              ? `${result.hidden} ta bron sahifadan yashirildi`
+              : "Ro‘yxat tozalandi",
+          );
+        } catch (error: unknown) {
+          message.error(getApiErrorMessage(error, "Tozalashda xatolik"));
+          throw error;
+        }
+      },
+    });
   };
 
   const handleRateSubmit = async () => {
@@ -505,6 +536,17 @@ export default function BronlarTable() {
                 })),
               ]}
             />
+
+            <Button
+              danger
+              icon={<Trash2 size={15} />}
+              loading={hideBookings.isPending}
+              disabled={bronlar.length === 0}
+              onClick={confirmClearPage}
+              className="!h-10 !rounded-full"
+            >
+              Ro‘yxatni tozalash
+            </Button>
           </div>
         </div>
 

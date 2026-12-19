@@ -120,13 +120,18 @@ export function mapApiCarToUi(car: ApiCar): Car {
     seats: car.seats ?? 5,
     transmission: car.transmission || "",
     year: car.year,
-    status: car.isUnderReview
-      ? "PENDING"
-      : car.isRented
-        ? "IJARADA"
-        : car.isBooked
-          ? "BRON_QILINGAN"
-          : mapStatus(car.status),
+    status:
+      car.status === "REJECTED"
+        ? "REJECTED"
+        : car.status === "INACTIVE"
+          ? "INACTIVE"
+          : car.isUnderReview
+            ? "PENDING"
+            : car.isRented
+              ? "IJARADA"
+              : car.isBooked
+                ? "BRON_QILINGAN"
+                : mapStatus(car.status),
     phone: car.phone || car.company?.phone || "",
     bookingsCount: car.bookingsCount,
   };

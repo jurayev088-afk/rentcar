@@ -28,6 +28,7 @@ import { ArrowRight, Bell, Heart, HeartIcon } from "lucide-react";
 import { App } from "antd";
 
 import { useUser } from "../constants/UseMeContext";
+import { useCompanyPending } from "../hooks/use-company-pending";
 import { UseWishlist } from "../constants/UseWishlist";
 import { useNotifications } from "../hooks/use-notifications";
 import BookingAuthDialog from "../features/mashinalar/components/BookingAuthDialog";
@@ -50,6 +51,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   const [bookingPrompt, setBookingPrompt] = useState(false);
 
   const { user, loading } = useUser();
+  const { pending: companyPending, warnPending } = useCompanyPending();
   const { data: notifications } = useNotifications(Boolean(user));
   const { wishlist } = UseWishlist();
   const unreadCount = notifications?.unreadCount ?? 0;
@@ -393,6 +395,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 }
                 onClick={(event) => {
                   if (user?.role === "OWNER") {
+                    if (companyPending) {
+                      event.preventDefault();
+                      warnPending();
+                    }
                     closeMobile();
                     return;
                   }

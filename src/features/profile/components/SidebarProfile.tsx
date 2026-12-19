@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { renterSidebar } from "../config/renterSidebar";
 import { ownerSidebar } from "../config/ownerSidebar";
 import { useUser } from "@/src/constants/UseMeContext";
+import { useCompanyPending } from "@/src/hooks/use-company-pending";
 
 export default function SidebarProfile() {
   const pathname = usePathname();
   const { user, logOut } = useUser();
+  const { onLockedNav } = useCompanyPending();
   const menu = user?.role === "RENTER" ? renterSidebar : ownerSidebar;
 
   const fullName = user?.fullName?.trim() || "Foydalanuvchi";
@@ -69,6 +71,7 @@ export default function SidebarProfile() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onLockedNav(item.href)}
               className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 text-[15px] font-medium transition ${
                 active
                   ? "bg-[#eaf6ef] text-[#00863e] shadow-[inset_0_0_0_1px_rgba(0,134,62,0.12)]"

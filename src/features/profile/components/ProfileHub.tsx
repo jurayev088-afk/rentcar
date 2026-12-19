@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -18,8 +19,10 @@ import {
   UserRound,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
+import { useCompanyPending } from "@/src/hooks/use-company-pending";
 import { useNotifications } from "@/src/hooks/use-notifications";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
+import CompanyPendingBanner from "./CompanyPendingBanner";
 
 type Variant = "renter" | "owner";
 
@@ -44,10 +47,17 @@ function shortId(id?: string) {
   return compact.slice(-5).toUpperCase();
 }
 
-function Row({ href, title, icon: Icon, badge }: MenuRow) {
+function Row({
+  href,
+  title,
+  icon: Icon,
+  badge,
+  onClick,
+}: MenuRow & { onClick?: (event: MouseEvent) => void }) {
   return (
     <Link
       href={href}
+      onClick={onClick}
       className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[#f6faf7]"
     >
       <Icon
@@ -81,6 +91,7 @@ export default function ProfileHub({
 }) {
   const router = useRouter();
   const { user, logOut } = useUser();
+  const { pending: companyPending, onLockedNav } = useCompanyPending();
   const { data: notifications } = useNotifications(Boolean(user));
   const unreadCount = notifications?.unreadCount ?? 0;
 
@@ -200,6 +211,12 @@ export default function ProfileHub({
         Profil
       </h1>
 
+      {variant === "owner" && companyPending ? (
+        <div className="mb-3">
+          <CompanyPendingBanner />
+        </div>
+      ) : null}
+
       <section className="rounded-[22px] border border-[#e5e9e7] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)]">
         <div className="flex items-start gap-3">
           <div className="relative shrink-0">
@@ -249,6 +266,7 @@ export default function ProfileHub({
             <Link
               key={item.title}
               href={item.href}
+              onClick={onLockedNav(item.href)}
               className="flex flex-col items-center rounded-[22px] border border-[#e5e9e7] bg-white px-2 py-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-[#f6faf7]"
             >
               <span className="relative inline-flex h-9 w-9 items-center justify-center text-[#00863e]">
@@ -272,6 +290,7 @@ export default function ProfileHub({
       {variant === "owner" ? (
         <Link
           href={`${base}/moshinalarim/qoshish`}
+          onClick={onLockedNav(`${base}/moshinalarim/qoshish`)}
           className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-[22px] bg-[#00863e] text-[16px] font-semibold text-white shadow-[0_10px_22px_rgba(0,134,62,0.28)] no-underline active:opacity-90"
         >
           <Plus className="h-5 w-5" strokeWidth={2.4} />
@@ -283,7 +302,7 @@ export default function ProfileHub({
         {group3.map((row, i) => (
           <div key={`${row.title}-${row.href}`}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
-            <Row {...row} />
+            <Row {...row} onClick={onLockedNav(row.href)} />
           </div>
         ))}
       </section>
@@ -292,7 +311,7 @@ export default function ProfileHub({
         {group1.map((row, i) => (
           <div key={row.href}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
-            <Row {...row} />
+            <Row {...row} onClick={onLockedNav(row.href)} />
           </div>
         ))}
       </section>
@@ -301,7 +320,7 @@ export default function ProfileHub({
         {group2.map((row, i) => (
           <div key={row.href}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
-            <Row {...row} />
+            <Row {...row} onClick={onLockedNav(row.href)} />
           </div>
         ))}
       </section>

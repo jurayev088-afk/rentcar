@@ -3,6 +3,7 @@ export function bookingPath(carId: string) {
 }
 
 const ADD_CAR_PATH = "/profile/owner/moshinalarim/qoshish";
+const OWNER_PROFILE_PATH = "/profile/owner/profile";
 
 /** Ichki next yo‘llarni xavfsiz qabul qilish */
 export function authDestination(next: string | string[] | undefined) {
@@ -16,6 +17,7 @@ export function authDestination(next: string | string[] | undefined) {
     if (
       /^\/cars\/(?:[\w.-]|%(?!2f|5c)[\da-f]{2})+\/bron$/i.test(decoded) ||
       decoded === ADD_CAR_PATH ||
+      decoded === OWNER_PROFILE_PATH ||
       decoded.startsWith(`${ADD_CAR_PATH}/`) ||
       decoded.startsWith("/profile/") ||
       decoded.startsWith("/cars")
@@ -57,7 +59,7 @@ export function addCarAuthHref() {
   return authHref({
     mode: "register",
     role: "COMPANY",
-    next: ADD_CAR_PATH,
+    next: OWNER_PROFILE_PATH,
   });
 }
 

@@ -18,12 +18,12 @@ const statusStyles: Record<string, string> = {
   IJARADA: "bg-[#e7f3ff] text-[#1d6fb8] ring-[#b7d7f0]",
   BRON_QILINGAN: "bg-[#fff4e5] text-[#c47a10] ring-[#f0d4a8]",
   INACTIVE: "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]",
+  REJECTED: "bg-red-50 text-red-600 ring-red-200",
 };
 
 function getStatusLabel(status: string) {
-  return (
-    carStatus.find((item) => item.value === status)?.label || status
-  );
+  if (status === "BRON_QILINGAN") return "Band";
+  return carStatus.find((item) => item.value === status)?.label || status;
 }
 
 function StatusBadge({ status }: { status: string }) {

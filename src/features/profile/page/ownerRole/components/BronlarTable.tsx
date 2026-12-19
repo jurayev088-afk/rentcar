@@ -17,13 +17,12 @@ import {
   CalendarOutlined,
   UserOutlined,
   MoreOutlined,
-  CarOutlined,
   IdcardOutlined,
-  ClockCircleOutlined,
   FileImageOutlined,
   CheckOutlined,
   CloseOutlined,
   CheckCircleOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import type { MenuProps } from "antd";
@@ -31,6 +30,7 @@ import {
   useCompanyBookings,
   useCompleteBooking,
   useConfirmBooking,
+  useHideCompanyBookings,
   useRejectBooking,
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
@@ -63,28 +63,30 @@ export default function BronlarTable() {
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
   const completeBooking = useCompleteBooking();
+  const hideBookings = useHideCompanyBookings();
 
   const items = data?.items ?? [];
 
 
   const [actionId, setActionId] = useState<string | null>(null);
 
-  const formatDate = (date?: string | null) => {
+  const formatDay = (date?: string | null) => {
     if (!date) return "-";
-
     const d = new Date(date);
-
     if (Number.isNaN(d.getTime())) return "-";
-
-    const sana = `${String(d.getDate()).padStart(2, "0")}.${String(
+    return `${String(d.getDate()).padStart(2, "0")}.${String(
       d.getMonth() + 1,
     ).padStart(2, "0")}.${d.getFullYear()}`;
+  };
 
+  const formatDate = (date?: string | null) => {
+    if (!date) return "-";
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return "-";
     const soat = `${String(d.getHours()).padStart(2, "0")}:${String(
       d.getMinutes(),
     ).padStart(2, "0")}`;
-
-    return `${sana} · ${soat}`;
+    return `${formatDay(date)} · ${soat}`;
   };
 
   const bookingDays = (record: ApiBooking) => {
@@ -125,6 +127,34 @@ export default function BronlarTable() {
     } catch (error: unknown) {
       message.error(getApiErrorMessage(error, "Yakunlashda xatolik"));
     }
+  };
+
+  const confirmClearPage = () => {
+    if (items.length === 0) {
+      message.info("Tozalash uchun bron yo‘q");
+      return;
+    }
+    Modal.confirm({
+      title: "Bronlar ro‘yxatini tozalaysizmi?",
+      content:
+        "Bronlar faqat shu sahifadan yashiriladi. Ma’lumotlar, tasdiqlangan mashinalar va CRM to‘lovlari o‘chmaydi. Yangi bronlar yana chiqadi.",
+      okText: "Tozalash",
+      cancelText: "Bekor qilish",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          const result = await hideBookings.mutateAsync();
+          message.success(
+            result.hidden
+              ? `${result.hidden} ta bron sahifadan yashirildi`
+              : "Ro‘yxat tozalandi",
+          );
+        } catch (error: unknown) {
+          message.error(getApiErrorMessage(error, "Tozalashda xatolik"));
+          throw error;
+        }
+      },
+    });
   };
 
   const getActionItems = (record: ApiBooking): MenuProps["items"] => {
@@ -255,7 +285,7 @@ export default function BronlarTable() {
       key: "birthDate",
       width: 145,
       render: (date: string) => (
-        <span className="text-sm text-[#6d7a73]">{formatDate(date)}</span>
+        <span className="text-sm text-[#6d7a73]">{formatDay(date)}</span>
       ),
     },
     {
@@ -424,9 +454,9 @@ export default function BronlarTable() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-5">
+    <div className="w-full min-w-0 space-y-3 sm:space-y-5">
       {/* Header va statistika */}
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
+      <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:rounded-3xl sm:p-6">
         <div className="hidden lg:block">
           <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
             Egasi kabineti
@@ -437,37 +467,52 @@ export default function BronlarTable() {
           </p>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
-          <div className="min-w-0 rounded-2xl border border-[#e5e9e7] bg-[#f6faf7] p-3 sm:px-4 sm:py-3">
-            <p className="text-[11px] text-[#8d9892] sm:text-xs">
-              Jami bronlar
+        <div className="mb-3 flex justify-end lg:mt-5">
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            loading={hideBookings.isPending}
+            disabled={items.length === 0}
+            onClick={confirmClearPage}
+            className="!rounded-full"
+          >
+            Ro‘yxatni tozalash
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
+          <div className="min-w-0 rounded-xl border border-[#e5e9e7] bg-[#f6faf7] px-1.5 py-2 text-center sm:rounded-2xl sm:px-4 sm:py-3 sm:text-left">
+            <p className="text-[9px] leading-tight text-[#8d9892] sm:text-xs">
+              Jami
             </p>
-            <p className="mt-1 text-xl font-bold text-[#1f2d25] sm:text-2xl">
+            <p className="mt-0.5 text-base font-bold text-[#1f2d25] sm:text-2xl">
               {items.length}
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#f0d4a8] bg-[#fff4e5] p-3 sm:px-4 sm:py-3">
-            <p className="text-[11px] text-[#c47a10] sm:text-xs">Kutilmoqda</p>
-            <p className="mt-1 text-xl font-bold text-[#c47a10] sm:text-2xl">
+          <div className="min-w-0 rounded-xl border border-[#f0d4a8] bg-[#fff4e5] px-1.5 py-2 text-center sm:rounded-2xl sm:px-4 sm:py-3 sm:text-left">
+            <p className="text-[9px] leading-tight text-[#c47a10] sm:text-xs">
+              Kutilmoqda
+            </p>
+            <p className="mt-0.5 text-base font-bold text-[#c47a10] sm:text-2xl">
               {items.filter((x) => x.status === "PENDING_COMPANY").length}
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] p-3 sm:px-4 sm:py-3">
-            <p className="text-[11px] text-[#00863e] sm:text-xs">
+          <div className="min-w-0 rounded-xl border border-[#b9dfc6] bg-[#eaf6ef] px-1.5 py-2 text-center sm:rounded-2xl sm:px-4 sm:py-3 sm:text-left">
+            <p className="text-[9px] leading-tight text-[#00863e] sm:text-xs">
               Faol
             </p>
-            <p className="mt-1 text-xl font-bold text-[#00863e] sm:text-2xl">
+            <p className="mt-0.5 text-base font-bold text-[#00863e] sm:text-2xl">
               {items.filter((x) => x.status === "CONFIRMED").length}
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] p-3 sm:px-4 sm:py-3">
-            <p className="text-[11px] text-[#00863e] sm:text-xs">
+          <div className="min-w-0 rounded-xl border border-[#b9dfc6] bg-[#eaf6ef] px-1.5 py-2 text-center sm:rounded-2xl sm:px-4 sm:py-3 sm:text-left">
+            <p className="text-[9px] leading-tight text-[#00863e] sm:text-xs">
               Yakunlangan
             </p>
-            <p className="mt-1 text-xl font-bold text-[#00863e] sm:text-2xl">
+            <p className="mt-0.5 text-base font-bold text-[#00863e] sm:text-2xl">
               {items.filter((x) => x.status === "COMPLETED").length}
             </p>
           </div>
@@ -500,9 +545,9 @@ export default function BronlarTable() {
       </div>
 
       {/* Mobile cards */}
-      <div className="space-y-3 md:hidden">
+      <div className="space-y-2.5 md:hidden">
         {items.length === 0 ? (
-          <div className="rounded-3xl border border-[#e5e9e7] bg-white py-12">
+          <div className="rounded-2xl border border-[#e5e9e7] bg-white py-10">
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description="Hozircha bronlar mavjud emas"
@@ -515,39 +560,45 @@ export default function BronlarTable() {
             const carImage = carPrimaryImage(car?.images);
             const days = bookingDays(record);
             const menuItems = getActionItems(record);
+            const customerName =
+              [record.firstName, record.lastName].filter(Boolean).join(" ") ||
+              record.user?.fullName ||
+              "Mijoz";
+            const passportSrc =
+              bookingPassportSrc(record) || record.passportImageUrl;
 
             return (
               <div
                 key={record.id}
-                className="w-full min-w-0 overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_5px_18px_rgba(16,37,26,0.04)]"
+                className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_4px_14px_rgba(16,37,26,0.04)]"
               >
-                {/* Mashina va amallar */}
-                <div className="flex min-w-0 items-start gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <Image
                     src={carImage}
                     alt={carName}
-                    width={88}
-                    height={72}
-                    className="shrink-0 rounded-2xl object-cover"
+                    width={56}
+                    height={42}
+                    className="h-[42px] w-14 shrink-0 rounded-xl object-cover"
                     preview={{ src: carImage }}
                   />
 
-                  <div className="min-w-0 flex-1 pt-1">
-                    <p className="break-words text-sm font-bold text-[#1f2d25]">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-bold leading-tight text-[#1f2d25]">
                       {carName}
                     </p>
-                    <p className="mt-1 break-all text-[11px] text-[#8d9892]">
-                      {record.code || record.id}
-                    </p>
-                    <span
-                      className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${
-                        statusStyles[record.status] ||
-                        "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
-                      }`}
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-                      {statusLabels[record.status] || record.status}
-                    </span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <p className="truncate text-[10px] text-[#8d9892]">
+                        {record.code || record.id}
+                      </p>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold ring-1 ring-inset ${
+                          statusStyles[record.status] ||
+                          "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
+                        }`}
+                      >
+                        {statusLabels[record.status] || record.status}
+                      </span>
+                    </div>
                   </div>
 
                   {(menuItems ?? []).length > 0 && (
@@ -558,174 +609,130 @@ export default function BronlarTable() {
                     >
                       <Button
                         type="text"
+                        size="small"
                         shape="circle"
-                        icon={<MoreOutlined className="text-xl" />}
-                        className="shrink-0 !bg-[#f3f6f4] !text-[#3f4b44]"
+                        icon={<MoreOutlined />}
+                        className="shrink-0 !h-8 !w-8 !bg-[#f3f6f4] !text-[#3f4b44]"
                         aria-label="Bron amallari"
                       />
                     </Dropdown>
                   )}
                 </div>
 
-                {/* Mijoz */}
-                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f6faf7] p-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-lg text-[#00863e]">
-                    <UserOutlined />
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] px-2.5 py-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e]">
+                      <UserOutlined className="text-xs" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-medium text-[#8d9892]">
+                        Mijoz
+                      </p>
+                      <p className="truncate text-[12px] font-bold text-[#1f2d25]">
+                        {customerName}
+                      </p>
+                    </div>
                   </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-medium text-[#8d9892]">
-                      Mijoz
-                    </p>
-                    <p className="break-words text-sm font-bold text-[#1f2d25]">
-                      {record.user?.fullName}
-                    </p>
-                  </div>
+                  <a
+                    href={`tel:${record.phone}`}
+                    className="shrink-0 text-[11px] font-semibold text-[#00863e]"
+                  >
+                    {record.phone || "-"}
+                  </a>
                 </div>
 
-                {/* Ma'lumotlar */}
-                <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
-                      <PhoneOutlined className="text-[#00863e]" />
-                      Telefon
-                    </p>
-                    <a
-                      href={`tel:${record.phone}`}
-                      className="mt-1 block break-all text-xs font-semibold text-[#3f4b44]"
-                    >
-                      {record.phone || "-"}
-                    </a>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
-                      <IdcardOutlined className="text-[#00863e]" />
-                      Pasport
-                    </p>
-                    {bookingPassportSrc(record) ||
-                    record.passportImageUrl ? (
-                      <DocImage
-                        src={
-                          bookingPassportSrc(record) ||
-                          record.passportImageUrl
-                        }
-                        alt="Pasport"
-                        width={160}
-                        height={112}
-                        className="h-28 w-full rounded-xl object-cover"
-                      />
-                    ) : (
-                      <p className="mt-1 text-xs text-[#8d9892]">
-                        Rasm yo‘q
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
-                      <CalendarOutlined className="text-[#00863e]" />
-                      Tug‘ilgan sana
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
-                      {formatDate(record.birthDate)}
+                <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="rounded-lg bg-[#f8faf9] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Tug‘ilgan sana</p>
+                    <p className="font-semibold text-[#3f4b44]">
+                      {formatDay(record.birthDate)}
                     </p>
                   </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
-                      <ClockCircleOutlined className="text-[#00863e]" />
-                      Ijara muddati
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
+                  <div className="rounded-lg bg-[#f8faf9] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Ijara muddati</p>
+                    <p className="font-semibold text-[#3f4b44]">
                       {days > 0 ? `${days} kun` : "-"}
                     </p>
                   </div>
                 </div>
 
-                {/* Sana */}
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="min-w-0 rounded-xl border border-[#e5e9e7] p-3">
-                    <p className="flex items-center gap-1.5 text-[10px] text-[#8d9892]">
-                      <CalendarOutlined className="text-[#00863e]" />
-                      Boshlanishi
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="min-w-0">
+                    <p className="mb-1 flex items-center gap-1 text-[9px] font-medium text-[#8d9892]">
+                      <IdcardOutlined className="text-[#00863e]" />
+                      Pasport
                     </p>
+                    {passportSrc ? (
+                      <DocImage
+                        src={passportSrc}
+                        alt="Pasport"
+                        width={140}
+                        height={72}
+                        className="h-[72px] w-full rounded-lg object-cover"
+                      />
+                    ) : (
+                      <p className="flex h-[72px] items-center justify-center rounded-lg bg-[#eef2f0] text-[10px] text-[#8d9892]">
+                        Rasm yo‘q
+                      </p>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="mb-1 flex items-center gap-1 text-[9px] font-medium text-[#8d9892]">
+                      <FileImageOutlined className="text-[#00863e]" />
+                      Guvohnoma
+                    </p>
+                    {record.licenseImageUrl ? (
+                      <DocImage
+                        src={record.licenseImageUrl}
+                        alt="Guvohnoma"
+                        width={140}
+                        height={72}
+                        className="h-[72px] w-full rounded-lg object-cover"
+                      />
+                    ) : (
+                      <p className="flex h-[72px] items-center justify-center rounded-lg bg-[#eef2f0] text-[10px] text-[#8d9892]">
+                        Rasm yo‘q
+                      </p>
+                    )}
+                  </div>
+                </div>
 
-                    <p className="mt-2 text-sm font-bold text-[#00863e]">
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Boshlanishi</p>
+                    <p className="text-[11px] font-bold text-[#00863e]">
                       {formatDate(record.startAt)}
                     </p>
                   </div>
-
-                  <div className="min-w-0 rounded-xl border border-[#e5e9e7] p-3">
-                    <p className="flex items-center gap-1.5 text-[10px] text-[#8d9892]">
-                      <CalendarOutlined className="text-red-500" />
-                      Tugashi
-                    </p>
-
-                    <p className="mt-2 text-sm font-bold text-red-500">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Tugashi</p>
+                    <p className="text-[11px] font-bold text-red-500">
                       {formatDate(record.endAt)}
                     </p>
                   </div>
                 </div>
 
-                {/* Guvohnoma */}
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#8d9892]">
-                      <FileImageOutlined className="text-[#00863e]" />
-                      Haydovchilik guvohnomasi
-                    </p>
-                    {!record.licenseImageUrl && (
-                      <p className="mt-1 text-xs text-[#8d9892]">
-                        Rasm yuklanmagan
-                      </p>
-                    )}
-                  </div>
+                {record.comment ? (
+                  <p className="mt-2 line-clamp-2 rounded-lg bg-[#f6faf7] px-2 py-1.5 text-[11px] leading-4 text-[#3f4b44]">
+                    {record.comment}
+                  </p>
+                ) : null}
 
-                  {record.licenseImageUrl && (
-                    <DocImage
-                      src={record.licenseImageUrl}
-                      alt="Guvohnoma"
-                      width={160}
-                      height={112}
-                      className="h-28 w-36 rounded-xl object-cover"
-                    />
-                  )}
-                </div>
-
-                {/* Izoh */}
-                {record.comment && (
-                  <div className="mt-4 rounded-xl bg-[#f6faf7] p-3">
-                    <p className="text-[10px] font-semibold text-[#8d9892]">
-                      Mijoz izohi
-                    </p>
-                    <p className="mt-1 break-words text-xs leading-5 text-[#3f4b44]">
-                      {record.comment}
-                    </p>
-                  </div>
-                )}
-
-                {/* Summa */}
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e5e9e7] pt-4">
-                  <div>
-                    <p className="text-[11px] text-[#8d9892]">Umumiy summa</p>
-                    <p className="mt-1 text-lg font-extrabold text-[#00863e]">
-                      {formatMoney(record.totalAmount)}
-                    </p>
-                  </div>
-
-                  {record.status === "COMPLETED" && (
-                    <span className="text-right text-xs font-semibold text-[#5a675f]">
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#eef2f0] pt-2">
+                  <p className="text-[13px] font-extrabold text-[#00863e]">
+                    {formatMoney(record.totalAmount)}
+                  </p>
+                  {record.status === "COMPLETED" ? (
+                    <span className="text-[10px] font-semibold text-[#5a675f]">
                       Yakunlangan
                       {record.ratingScore ? ` · ${record.ratingScore}/5` : ""}
                     </span>
-                  )}
-
-                  {record.status === "REJECTED" && (
-                    <span className="text-xs font-semibold text-red-600">
+                  ) : null}
+                  {record.status === "REJECTED" ? (
+                    <span className="text-[10px] font-semibold text-red-600">
                       Rad etilgan
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );

@@ -175,6 +175,36 @@ export function useCompleteBooking() {
   });
 }
 
+export function useHideMyBookings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data } = await api.post<{ hidden: number }>(
+        "/bronlar/mening/tozalash",
+      );
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+    },
+  });
+}
+
+export function useHideCompanyBookings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data } = await api.post<{ hidden: number }>(
+        "/bronlar/kompaniya/tozalash",
+      );
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["company-bookings"] });
+    },
+  });
+}
+
 export function useRateBooking() {
   const qc = useQueryClient();
   return useMutation({
