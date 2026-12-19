@@ -27,7 +27,7 @@ function isRegionRow(value: unknown): value is Region {
 
 export function useRegions() {
   return useQuery({
-    queryKey: ["uz-viloyatlar-v3"],
+    queryKey: ["uz-viloyatlar-v4"],
     queryFn: async () => {
       const data = await fetchStaticRegions<Region>();
       return data.filter(isRegionRow);

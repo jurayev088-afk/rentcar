@@ -39,7 +39,7 @@ export function useBrands(params?: {
 }) {
   return useQuery({
     enabled: params?.enabled !== false,
-    queryKey: ["brands-catalog", params?.search, params?.page, params?.limit],
+    queryKey: ["brands-catalog-latin", params?.search, params?.page, params?.limit],
     queryFn: async (): Promise<Paginated<ApiBrand>> => {
       const data = await fetchStaticBrands({
         page: params?.page ?? 1,
@@ -52,7 +52,8 @@ export function useBrands(params?: {
       };
     },
     ...staticCatalogQueryOptions,
-    placeholderData: keepPreviousData,
+    placeholderData:
+      params?.enabled === false ? undefined : keepPreviousData,
   });
 }
 
@@ -61,7 +62,7 @@ export function useBrandModels(
   params?: { search?: string; limit?: number },
 ) {
   return useQuery({
-    queryKey: ["brand-models", brandId, params],
+    queryKey: ["brand-models-latin", brandId, params],
     enabled: Boolean(brandId),
     queryFn: async (): Promise<Paginated<ApiCarModel>> => {
       const data = await fetchStaticBrandModels(brandId!, {

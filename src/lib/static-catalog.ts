@@ -54,6 +54,13 @@ async function staticGet<T>(path: string, searchParams?: Record<string, string |
   return unwrap<T>(json);
 }
 
+/** Kirill brand/model nomlari selectda ko‘rsatilmaydi */
+const CYRILLIC_RE = /[\u0400-\u04FF]/;
+
+export function isLatinCatalogName(name: string): boolean {
+  return Boolean(name?.trim()) && !CYRILLIC_RE.test(name);
+}
+
 export type StaticBrand = {
   id: string;
   name: string;
@@ -87,22 +94,49 @@ export async function fetchStaticBrands(params?: {
   limit?: number;
   search?: string;
 }) {
-  return staticGet<Paginated<StaticBrand>>("/brands", {
+  const data = await staticGet<Paginated<StaticBrand>>("/brands", {
     page: params?.page ?? 1,
     limit: params?.limit ?? 500,
     search: params?.search || undefined,
   });
+  const items = (data.items ?? []).filter((item) =>
+    isLatinCatalogName(item.name),
+  );
+  return {
+    ...data,
+    items,
+    meta: {
+      ...data.meta,
+      total: items.length,
+      totalPages: Math.ceil(items.length / (data.meta?.limit || items.length || 1)),
+    },
+  };
 }
 
 export async function fetchStaticBrandModels(
   brandId: string,
   params?: { limit?: number; search?: string },
 ) {
-  return staticGet<Paginated<StaticCarModel>>(`/brands/${brandId}/models`, {
-    page: 1,
-    limit: params?.limit ?? 1000,
-    search: params?.search || undefined,
-  });
+  const data = await staticGet<Paginated<StaticCarModel>>(
+    `/brands/${brandId}/models`,
+    {
+      page: 1,
+      limit: params?.limit ?? 1000,
+      search: params?.search || undefined,
+    },
+  );
+  const items = (data.items ?? []).filter((item) =>
+    isLatinCatalogName(item.name),
+  );
+  return {
+    ...data,
+    items,
+    meta: {
+      ...data.meta,
+      total: items.length,
+      totalPages: Math.ceil(items.length / (data.meta?.limit || items.length || 1)),
+    },
+  };
 }
 
 function looksLikeBrandCatalog(rows: unknown[]): boolean {

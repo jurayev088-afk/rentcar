@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useBrandModels, useBrands } from "../hooks/use-brands";
 import { useRegions } from "../hooks/use-regions";
+import { isLatinCatalogName } from "../lib/static-catalog";
 import { brandLabel } from "../lib/media";
 
 type Step = "region" | "brand" | "model";
@@ -48,13 +49,18 @@ export default function NavbarSearch({
           value: region.id,
           label: region.nameUz || region.name,
         }))
-        .filter((item) => !q || item.label.toLowerCase().includes(q)),
+        .filter(
+          (item) =>
+            isLatinCatalogName(item.label) &&
+            (!q || item.label.toLowerCase().includes(q)),
+        ),
     [regions, q],
   );
 
   const brandOptions = useMemo<Option[]>(
     () =>
       brands
+        .filter((brand) => isLatinCatalogName(brand.name))
         .map((brand) => ({
           value: brand.id,
           label: brandLabel(brand.name),
@@ -67,6 +73,7 @@ export default function NavbarSearch({
   const modelOptions = useMemo<Option[]>(
     () =>
       models
+        .filter((model) => isLatinCatalogName(model.name))
         .map((model) => ({
           value: model.name,
           label: model.name,
@@ -245,7 +252,13 @@ export default function NavbarSearch({
               Viloyatlar
             </p>
           )}
-          <div className="max-h-[min(42vh,240px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+          <div
+            key={step}
+            ref={(el) => {
+              if (el) el.scrollTop = 0;
+            }}
+            className="max-h-[min(42vh,240px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]"
+          >
             {loading ? (
               <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
                 Yuklanmoqda...
