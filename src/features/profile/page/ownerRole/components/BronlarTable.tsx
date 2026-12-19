@@ -58,7 +58,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function BronlarTable() {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const { data, isLoading } = useCompanyBookings();
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
@@ -134,12 +134,12 @@ export default function BronlarTable() {
       message.info("Tozalash uchun bron yo‘q");
       return;
     }
-    Modal.confirm({
-      title: "Bronlar ro‘yxatini tozalaysizmi?",
+    modal.confirm({
+      title: "Hammasini o‘chirmoqchimisiz?",
       content:
-        "Bronlar faqat shu sahifadan yashiriladi. Ma’lumotlar, tasdiqlangan mashinalar va CRM to‘lovlari o‘chmaydi. Yangi bronlar yana chiqadi.",
-      okText: "Tozalash",
-      cancelText: "Bekor qilish",
+        "Barcha bronlar shu sahifadan yashiriladi. CRM va to‘lovlar o‘chmaydi.",
+      okText: "Ha, hammasini o‘chirish",
+      cancelText: "Yo‘q",
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
