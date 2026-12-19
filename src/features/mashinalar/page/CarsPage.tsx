@@ -36,7 +36,10 @@ export default function CarsPage() {
     isError,
     hasNextPage,
     fetchNextPage,
-  } = useInfiniteCars(filters);
+  } = useInfiniteCars({
+    ...filters,
+    includeRented: true,
+  });
 
   const cars = useMemo(
     () => (data?.pages ?? []).flatMap((p) => p.items).map(mapApiCarToUi),
