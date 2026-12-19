@@ -1,27 +1,19 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useUser } from "@/src/constants/UseMeContext";
 import {
   UserOutlined,
   MailOutlined,
   PhoneOutlined,
   BankOutlined,
-  IdcardOutlined,
   SafetyCertificateOutlined,
   EditOutlined,
   LockOutlined,
   CameraOutlined,
 } from "@ant-design/icons";
-
-import {
-  App,
-  Button,
-  Form,
-  Input,
-  Modal,
-  Divider,
-} from "antd";
+import { App, Form, Input } from "antd";
+import { X } from "lucide-react";
 import {
   useChangePassword,
   useUpdateMyCompany,
@@ -31,6 +23,81 @@ import { getErrorMessage } from "@/src/lib/get-error-message";
 import { companyLogo, normalizePhoneInput } from "@/src/lib/media";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { useMyCompany } from "@/src/hooks/use-my-company";
+
+function Sheet({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+}: {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer: ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100002] flex items-end justify-center sm:items-center sm:p-4">
+      <button
+        type="button"
+        aria-label="Yopish"
+        className="absolute inset-0 bg-[#10251a]/45 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+      <div className="relative flex max-h-[min(92dvh,720px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_-12px_40px_rgba(16,37,26,0.18)] sm:rounded-[28px] sm:shadow-[0_24px_60px_rgba(16,37,26,0.2)]">
+        <div className="flex justify-center pt-2 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-[#d7e8dd]" />
+        </div>
+        <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-3 sm:px-6 sm:pt-5">
+          <div className="min-w-0">
+            <h2 className="m-0 text-lg font-extrabold tracking-tight text-[#1f2d25]">
+              {title}
+            </h2>
+            {subtitle ? (
+              <p className="mt-1 text-sm leading-5 text-[#6d7a73]">{subtitle}</p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f4f7f5] text-[#1f2d25]"
+            aria-label="Yopish"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 sm:px-6">
+          {children}
+        </div>
+        <div className="border-t border-[#eef2f0] bg-white px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:px-6">
+          {footer}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const fieldClass =
+  "!h-12 !rounded-2xl !border-[#e5e9e7] !bg-[#f8fbf9] !px-3 !text-[15px] !text-[#1f2d25] hover:!border-[#b9dfc6] focus:!border-[#00863e]";
 
 export default function Malumotlar() {
   const { message } = App.useApp();
@@ -60,9 +127,7 @@ export default function Malumotlar() {
       companyName: user?.companyName,
       email: user?.email,
       phone: user?.phone,
-      stir: user?.stir,
     });
-
     setOpen(true);
   };
 
@@ -78,7 +143,6 @@ export default function Malumotlar() {
           name: values.companyName,
           phone: normalizePhoneInput(values.phone),
           email: values.email,
-          stir: values.stir,
         }),
       ]);
       message.success("Ma'lumotlar yangilandi!");
@@ -164,11 +228,6 @@ export default function Malumotlar() {
       icon: <PhoneOutlined />,
     },
     {
-      label: "STIR",
-      value: user?.stir || "Kiritilmagan",
-      icon: <IdcardOutlined />,
-    },
-    {
       label: "Hisob turi",
       value:
         user?.role === "OWNER"
@@ -193,13 +252,14 @@ export default function Malumotlar() {
           </p>
         </div>
 
-        <Button
+        <button
+          type="button"
           onClick={handleEdit}
-          icon={<EditOutlined />}
-          className="!h-11 !rounded-full !border-none !bg-[#00863e] !px-5 !font-semibold !text-white hover:!bg-[#006f35]"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#00863e] px-5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(0,134,62,0.28)] hover:bg-[#006f35]"
         >
+          <EditOutlined />
           Tahrirlash
-        </Button>
+        </button>
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
@@ -217,7 +277,7 @@ export default function Malumotlar() {
                 <img
                   src={logoSrc}
                   alt=""
-                  className="h-full w-full object-contain bg-white"
+                  className="h-full w-full bg-white object-contain"
                 />
               ) : (
                 <span className="flex h-full w-full items-center justify-center text-2xl font-bold text-white">
@@ -269,7 +329,6 @@ export default function Malumotlar() {
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg text-[#00863e] shadow-sm">
                   {item.icon}
                 </div>
-
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#2f3a34]">
                     {item.label}
@@ -289,79 +348,78 @@ export default function Malumotlar() {
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-lg text-[#00863e]">
             <SafetyCertificateOutlined />
           </div>
-
           <div className="flex-1">
             <h3 className="font-semibold text-[#1f2d25]">Hisob xavfsizligi</h3>
             <p className="mt-1 text-sm leading-6 text-[#2f3a34]">
               Hisobingiz xavfsizligi uchun parolingizni vaqti-vaqti bilan yangilab
               turishingiz tavsiya etiladi.
             </p>
-
-            <Button
+            <button
+              type="button"
               onClick={() => setPasswordOpen(true)}
-              icon={<LockOutlined />}
-              className="!mt-4 !h-10 !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !font-semibold !text-[#00863e]"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[#d7e8dd] bg-[#f6faf7] px-4 text-sm font-semibold text-[#00863e]"
             >
+              <LockOutlined />
               Parolni o‘zgartirish
-            </Button>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Edit information Modal */}
-      <Modal
-        title="Ma’lumotlarni tahrirlash"
+      <Sheet
         open={open}
-        onCancel={handleCancel}
-        footer={null}
-        centered
-        destroyOnHidden
+        title="Ma’lumotlarni tahrirlash"
+        subtitle="Ism, kompaniya, telefon va emailni yangilang."
+        onClose={handleCancel}
+        footer={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="h-12 flex-1 rounded-2xl border border-[#e5e9e7] bg-white text-sm font-bold text-[#5a675f]"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="button"
+              onClick={() => form.submit()}
+              disabled={saving}
+              className="h-12 flex-[1.2] rounded-2xl bg-[#00863e] text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.28)] disabled:opacity-60"
+            >
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
+            </button>
+          </div>
+        }
       >
-        <p className="mb-5 text-sm text-slate-500">
-          Kerakli ma’lumotlarni o‘zgartirib, saqlashingiz mumkin.
-        </p>
-
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
           requiredMark={false}
+          className="rent-profile-edit"
         >
-
           <Form.Item
             name="fullName"
             label="To‘liq ism"
-            rules={[
-              {
-                required: true,
-                message: "To‘liq ismni kiriting",
-              },
-            ]}
+            rules={[{ required: true, message: "To‘liq ismni kiriting" }]}
           >
             <Input
-              prefix={<UserOutlined className="text-slate-400" />}
-              size="large"
+              prefix={<UserOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
               placeholder="Abdulloh Jorayev"
             />
           </Form.Item>
-
           <Form.Item
             name="companyName"
             label="Kompaniya nomi"
-            rules={[
-              {
-                required: true,
-                message: "Kompaniya nomini kiriting",
-              },
-            ]}
+            rules={[{ required: true, message: "Kompaniya nomini kiriting" }]}
           >
             <Input
-              prefix={<BankOutlined className="text-slate-400" />}
-              size="large"
-              placeholder="Uzum"
+              prefix={<BankOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
+              placeholder="RentCar"
             />
           </Form.Item>
-
           <Form.Item
             name="email"
             label="Email manzil"
@@ -371,83 +429,50 @@ export default function Malumotlar() {
             ]}
           >
             <Input
-              prefix={<MailOutlined className="text-slate-400" />}
-              size="large"
+              prefix={<MailOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
               placeholder="example@gmail.com"
             />
           </Form.Item>
-
           <Form.Item
             name="phone"
             label="Telefon raqam"
-            rules={[
-              {
-                required: true,
-                message: "Telefon raqamni kiriting",
-              },
-            ]}
+            rules={[{ required: true, message: "Telefon raqamni kiriting" }]}
           >
             <Input
-              prefix={<PhoneOutlined className="text-slate-400" />}
-              size="large"
-              placeholder="931055477"
+              prefix={<PhoneOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
+              placeholder="+998 93 105 54 77"
             />
           </Form.Item>
-
-          <Form.Item
-            name="stir"
-            label="STIR"
-            rules={[
-              {
-                required: true,
-                message: "STIRni kiriting",
-              },
-            ]}
-          >
-            <Input
-              prefix={<IdcardOutlined className="text-slate-400" />}
-              size="large"
-              placeholder="STIR"
-            />
-          </Form.Item>
-
-          <div className="mt-6 flex justify-end gap-3">
-            <Button size="large" onClick={handleCancel}>
-              Bekor qilish
-            </Button>
-
-            <Button
-              type="primary"
-              htmlType="submit"
-              size="large"
-              loading={saving}
-              className="!rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
-            >
-              Saqlash
-            </Button>
-          </div>
-
         </Form>
-      </Modal>
+      </Sheet>
 
-      {/* Change password Modal */}
-      <Modal
-        title={
-          <div className="flex items-center gap-2">
-            <LockOutlined className="text-[#00863e]" />
-            <span>Parolni o‘zgartirish</span>
+      <Sheet
+        open={passwordOpen}
+        title="Parolni o‘zgartirish"
+        subtitle="Hisobingiz uchun yangi parol o‘rnating."
+        onClose={handlePasswordCancel}
+        footer={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handlePasswordCancel}
+              className="h-12 flex-1 rounded-2xl border border-[#e5e9e7] bg-white text-sm font-bold text-[#5a675f]"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="button"
+              onClick={() => passwordForm.submit()}
+              disabled={changePassword.isPending}
+              className="h-12 flex-[1.2] rounded-2xl bg-[#00863e] text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.28)] disabled:opacity-60"
+            >
+              {changePassword.isPending ? "Saqlanmoqda..." : "Saqlash"}
+            </button>
           </div>
         }
-        open={passwordOpen}
-        onCancel={handlePasswordCancel}
-        footer={null}
-        centered
-        destroyOnHidden
       >
-        <p className="mb-5 text-sm text-[#2f3a34]">
-          Hisobingiz uchun yangi parol o‘rnating.
-        </p>
-
         <Form
           form={passwordForm}
           layout="vertical"
@@ -457,97 +482,52 @@ export default function Malumotlar() {
           <Form.Item
             name="currentPassword"
             label="Joriy parol"
-            rules={[
-              {
-                required: true,
-                message: "Joriy parolni kiriting",
-              },
-            ]}
+            rules={[{ required: true, message: "Joriy parolni kiriting" }]}
           >
             <Input.Password
-              prefix={<LockOutlined className="text-slate-400" />}
-              size="large"
+              prefix={<LockOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
               placeholder="Joriy parol"
             />
           </Form.Item>
-
           <Form.Item
             name="newPassword"
             label="Yangi parol"
             rules={[
-              {
-                required: true,
-                message: "Yangi parolni kiriting",
-              },
-              {
-                min: 8,
-                message: "Parol kamida 8 ta belgidan iborat bo‘lsin",
-              },
+              { required: true, message: "Yangi parolni kiriting" },
+              { min: 8, message: "Parol kamida 8 ta belgidan iborat bo‘lsin" },
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined className="text-slate-400" />}
-              size="large"
+              prefix={<LockOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
               placeholder="Yangi parol"
             />
           </Form.Item>
-
           <Form.Item
             name="confirmPassword"
             label="Yangi parolni tasdiqlash"
             dependencies={["newPassword"]}
             rules={[
-              {
-                required: true,
-                message: "Parolni qayta kiriting",
-              },
+              { required: true, message: "Parolni qayta kiriting" },
               ({ getFieldValue }) => ({
                 validator(_, value) {
-                  if (
-                    !value ||
-                    getFieldValue("newPassword") === value
-                  ) {
+                  if (!value || getFieldValue("newPassword") === value) {
                     return Promise.resolve();
                   }
-
-                  return Promise.reject(
-                    new Error("Parollar bir xil emas!")
-                  );
+                  return Promise.reject(new Error("Parollar bir xil emas!"));
                 },
               }),
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined className="text-slate-400" />}
-              size="large"
+              prefix={<LockOutlined className="text-[#8a9690]" />}
+              className={fieldClass}
               placeholder="Parolni tasdiqlang"
             />
           </Form.Item>
-
-          <Divider />
-
-          <div className="flex justify-end gap-3">
-            <Button
-              size="large"
-              onClick={handlePasswordCancel}
-            >
-              Bekor qilish
-            </Button>
-
-            <Button
-              type="primary"
-              htmlType="submit"
-              size="large"
-              loading={changePassword.isPending}
-              className="!rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
-            >
-              Yangi parolni saqlash
-            </Button>
-          </div>
-
         </Form>
-      </Modal>
-
+      </Sheet>
     </div>
   );
 }

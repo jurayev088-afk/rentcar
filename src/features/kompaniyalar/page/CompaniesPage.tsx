@@ -12,6 +12,7 @@ import {
 import { useCompanies } from "@/src/hooks/use-companies";
 import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
+import { pickUsableAddress } from "@/src/lib/yandex-navigation";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -134,10 +135,12 @@ export default function CompaniesPage() {
                       <Car className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                       {carsCount} ta
                     </span>
-                    {company.address && (
+                    {pickUsableAddress(company.address) && (
                       <span className="inline-flex max-w-full items-center gap-0.5 truncate rounded-full bg-[#f3f5f4] px-1.5 py-0.5 text-[10px] font-semibold text-[#5a675f] sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[11px]">
                         <MapPin className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
-                        <span className="truncate">{company.address}</span>
+                        <span className="truncate">
+                          {pickUsableAddress(company.address)}
+                        </span>
                       </span>
                     )}
                   </div>

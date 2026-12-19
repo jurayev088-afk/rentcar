@@ -29,7 +29,6 @@ type Registration = {
   phone: string;
   password: string;
   companyName?: string;
-  stir?: string;
 };
 
 const phoneRules = [
@@ -238,31 +237,22 @@ export default function Login({
               className="mt-5 rent-auth-form"
             >
               {isRegister && role === "COMPANY" && (
-                <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
-                  <Form.Item
-                    name="companyName"
-                    label="Kompaniya nomi"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Kompaniya nomini kiriting.",
-                      },
-                    ]}
-                  >
-                    <Input
-                      size="large"
-                      autoComplete="organization"
-                      placeholder="Kompaniya nomi"
-                    />
-                  </Form.Item>
-                  <Form.Item name="stir" label="STIR">
-                    <Input
-                      size="large"
-                      inputMode="numeric"
-                      placeholder="STIR raqami"
-                    />
-                  </Form.Item>
-                </div>
+                <Form.Item
+                  name="companyName"
+                  label="Kompaniya nomi"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Kompaniya nomini kiriting.",
+                    },
+                  ]}
+                >
+                  <Input
+                    size="large"
+                    autoComplete="organization"
+                    placeholder="Kompaniya nomi"
+                  />
+                </Form.Item>
               )}
 
               {isRegister && (

@@ -261,10 +261,10 @@ export default function CompanyDetailPage() {
                       </span>
                     </div>
 
-                    {company.address && (
+                    {pickUsableAddress(company.address) && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f5f4] px-3 py-1.5 text-xs font-semibold text-[#5a675f]">
                         <MapPin className="h-3.5 w-3.5 text-[#00863e]" />
-                        {company.address}
+                        {pickUsableAddress(company.address)}
                       </span>
                     )}
                   </div>

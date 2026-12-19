@@ -54,7 +54,7 @@ const faqs = [
     category: "company",
     question: "Kompaniya ma’lumotlarini qanday o‘zgartiraman?",
     answer:
-      "Shaxsiy kabinetdagi «Ma’lumotlar» bo‘limiga kiring. Kompaniya nomi, telefon raqami, elektron pochta va STIR ma’lumotlarini tahrirlashingiz mumkin. Ayrim yuridik ma’lumotlarni o‘zgartirish uchun qo‘shimcha tasdiqlash talab qilinishi mumkin.",
+      "Shaxsiy kabinetdagi «Ma’lumotlar» bo‘limiga kiring. Kompaniya nomi, telefon raqami va elektron pochtani tahrirlashingiz mumkin.",
   },
   {
     category: "company",

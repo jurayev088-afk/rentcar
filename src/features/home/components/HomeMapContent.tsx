@@ -12,6 +12,7 @@ import type { CarMarkerItem, CompanyMapMarker } from "@/src/types";
 import { brandLabel, companyLogo, formatPrice } from "@/src/lib/media";
 import { getCurrentPositionSafe } from "@/src/lib/geolocation";
 import { findNearestCompany, groupCarsByCompany } from "@/src/lib/map-companies";
+import { pickUsableAddress } from "@/src/lib/yandex-navigation";
 import type { YandexLngLat } from "@/src/lib/yandex-maps";
 import YandexMap, {
   type YandexMapHandle,
@@ -122,13 +123,15 @@ function CompanyMarkerContent({
               </div>
 
               <div className="px-3 py-2.5">
-                {company.address && (
+                {pickUsableAddress(company.address) && (
                   <p className="m-0 flex items-start gap-1.5 text-[11px] leading-snug text-[#6d7a73]">
                     <MapPin
                       size={12}
                       className="mt-0.5 shrink-0 text-[#00863e]"
                     />
-                    <span className="line-clamp-2">{company.address}</span>
+                    <span className="line-clamp-2">
+                      {pickUsableAddress(company.address)}
+                    </span>
                   </p>
                 )}
 

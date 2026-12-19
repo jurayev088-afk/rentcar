@@ -15,7 +15,6 @@ export type Account = {
   role: "RENTER" | "OWNER" | "ADMIN";
   companyName?: string;
   companyLogoUrl?: string | null;
-  stir?: string;
   avatarUrl?: string | null;
 };
 
@@ -47,7 +46,6 @@ function mapUser(user: ApiUser): Account {
     role: mapRole(user.role),
     companyName: user.company?.name,
     companyLogoUrl: user.company?.logoUrl ?? null,
-    stir: user.company?.stir ?? undefined,
     avatarUrl: user.avatarUrl,
   };
 }

@@ -1,5 +1,6 @@
 import type { HomeData } from "../types/api";
 import { toMoneyNumber } from "./format";
+import { pickUsableAddress } from "./yandex-navigation";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
@@ -37,6 +38,7 @@ function normalizeHome(data: HomeData | null | undefined): HomeData {
   const topCompanies = Array.isArray(data?.topCompanies)
     ? data.topCompanies.map((c) => ({
         ...c,
+        address: pickUsableAddress(c.address) ?? null,
         ratingAvg: toMoneyNumber(c.ratingAvg, 0),
       }))
     : [];

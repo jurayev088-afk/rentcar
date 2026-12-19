@@ -15,7 +15,6 @@ type RegisterPayload = {
   password: string;
   role: Extract<ApiRole, "USER" | "COMPANY">;
   companyName?: string;
-  stir?: string;
 };
 
 export function useRegister() {
@@ -29,7 +28,6 @@ export function useRegister() {
         password: payload.password,
         role: payload.role,
         companyName: payload.companyName?.trim(),
-        companyAddress: payload.stir ? `STIR: ${payload.stir}` : undefined,
       };
       const { data } = await api.post<AuthResponse>(
         "/auth/royxatdan-otish",

@@ -12,6 +12,7 @@ import MobileSnapRow, { SnapPage } from "@/src/components/MobileSnapRow";
 import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
 import type { HomeData } from "@/src/types/api";
+import { pickUsableAddress } from "@/src/lib/yandex-navigation";
 
 const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
@@ -109,10 +110,10 @@ function CompanyCard({
             <Car className="h-2.5 w-2.5" aria-hidden />
             {carsCount} ta
           </span>
-          {company.address && (
+          {pickUsableAddress(company.address) && (
             <span className="inline-flex max-w-full items-center gap-0.5 truncate rounded-full bg-[#f3f5f4] px-1.5 py-0.5 text-[10px] font-semibold text-[#5a675f]">
               <MapPin className="h-2.5 w-2.5 shrink-0" aria-hidden />
-              <span className="truncate">{company.address}</span>
+              <span className="truncate">{pickUsableAddress(company.address)}</span>
             </span>
           )}
         </div>

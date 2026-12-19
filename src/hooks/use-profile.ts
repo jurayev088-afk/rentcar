@@ -43,7 +43,6 @@ export function useUpdateMyCompany() {
       email?: string;
       address?: string;
       description?: string;
-      stir?: string;
       logoUrl?: string;
     }) => {
       const { data } = await api.patch<Company>("/kompaniyalar/mening", payload);
