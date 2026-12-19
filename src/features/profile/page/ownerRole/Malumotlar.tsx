@@ -39,31 +39,83 @@ function Sheet({
   children: ReactNode;
   footer: ReactNode;
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+
+    const html = document.documentElement;
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const prev = {
+      htmlOverflow: html.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+    };
+
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+
+    const shouldAllowScroll = (target: EventTarget | null) => {
+      const scroller = scrollerRef.current;
+      return Boolean(
+        scroller && target instanceof Node && scroller.contains(target),
+      );
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!shouldAllowScroll(e.target)) e.preventDefault();
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (!shouldAllowScroll(e.target)) e.preventDefault();
+    };
+
     window.addEventListener("keydown", onKey);
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    document.addEventListener("wheel", onWheel, { passive: false });
+
     return () => {
-      document.body.style.overflow = prev;
+      html.style.overflow = prev.htmlOverflow;
+      html.style.overscrollBehavior = prev.htmlOverscroll;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.position = prev.bodyPosition;
+      body.style.top = prev.bodyTop;
+      body.style.left = prev.bodyLeft;
+      body.style.right = prev.bodyRight;
+      body.style.width = prev.bodyWidth;
+      window.scrollTo(0, scrollY);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("touchmove", onTouchMove);
+      document.removeEventListener("wheel", onWheel);
     };
   }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100002] flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[100002] flex h-[100dvh] items-end justify-center overflow-hidden overscroll-none sm:items-center sm:p-4">
       <button
         type="button"
         aria-label="Yopish"
         className="absolute inset-0 bg-[#10251a]/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="relative flex max-h-[min(92dvh,720px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_-12px_40px_rgba(16,37,26,0.18)] sm:rounded-[28px] sm:shadow-[0_24px_60px_rgba(16,37,26,0.2)]">
+      <div className="relative flex max-h-[min(92dvh,720px)] w-full max-w-[480px] flex-col overflow-hidden overscroll-none rounded-t-[28px] bg-white shadow-[0_-12px_40px_rgba(16,37,26,0.18)] sm:rounded-[28px] sm:shadow-[0_24px_60px_rgba(16,37,26,0.2)]">
         <div className="flex justify-center pt-2 sm:hidden">
           <span className="h-1 w-10 rounded-full bg-[#d7e8dd]" />
         </div>
@@ -85,7 +137,10 @@ function Sheet({
             <X size={18} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 sm:px-6">
+        <div
+          ref={scrollerRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3 touch-pan-y sm:px-6 [-webkit-overflow-scrolling:touch]"
+        >
           {children}
         </div>
         <div className="border-t border-[#eef2f0] bg-white px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:px-6">
