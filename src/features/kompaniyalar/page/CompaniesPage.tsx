@@ -49,7 +49,7 @@ export default function CompaniesPage() {
   const companies = data?.items ?? [];
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_40%,#f4f6f5_100%)]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1240px] px-3 py-6 sm:px-5 sm:py-8 lg:px-8">
         <div className="mb-5 overflow-hidden rounded-[22px] border border-white/80 bg-white p-4 shadow-[0_16px_40px_rgba(16,37,26,0.07)] sm:mb-7 sm:rounded-[28px] sm:p-7">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b9dfc6] bg-[#eaf6ef] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#00863e]">

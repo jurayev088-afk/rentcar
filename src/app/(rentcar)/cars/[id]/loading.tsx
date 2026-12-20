@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="min-h-[70vh] bg-[#f4f6f5] px-3 py-6 sm:px-5">
+    <div className="min-h-[70vh] bg-[var(--h-bg)] px-3 py-6 sm:px-5">
       <div className="mx-auto max-w-[1100px]">
         <div className="mb-3 flex items-center gap-2">
           <div className="h-8 w-24 animate-pulse rounded-full bg-[#dde5e1]" />

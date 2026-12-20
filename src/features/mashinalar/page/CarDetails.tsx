@@ -230,7 +230,7 @@ export default function CarDetails() {
 
   if (showLoading) {
     return (
-      <div className="min-h-[70vh] bg-[#f4f6f5] px-3 py-6 sm:px-5">
+      <div className="min-h-[70vh] bg-[var(--h-bg)] px-3 py-6 sm:px-5">
         <div className="mx-auto max-w-[1100px]">
           <div className="mb-3 flex items-center gap-2">
             <div className="h-8 w-24 animate-pulse rounded-full bg-[#dde5e1]" />
@@ -339,7 +339,7 @@ export default function CarDetails() {
     "Manzil ko‘rsatilmagan";
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_40%,#f4f6f5_100%)]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto max-w-[1100px] px-3 pb-3 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:px-6 lg:pb-8">
         {/* Top bar (desktop) */}
         <div className="mb-3 hidden flex-wrap items-center justify-between gap-2 lg:flex">

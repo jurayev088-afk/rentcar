@@ -44,7 +44,7 @@ const navLinks = [
 export default function Navbar({ home = false }: { home?: boolean }) {
   const { message } = App.useApp();
   const { theme, toggle: toggleTheme } = useHomeTheme();
-  const dark = home && theme === "dark";
+  const dark = theme === "dark";
   const pathname = usePathname();
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -274,25 +274,23 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               </span>
             </Link>
 
-            {home ? (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
-                title={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11 ${
-                  dark
-                    ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a] hover:border-[#00863e]/40 hover:bg-[#163226]"
-                    : "border-[#e5e9e7] bg-white text-[#00863e] hover:border-[#b9dfc6] hover:bg-[#eaf6ef]"
-                }`}
-              >
-                {dark ? (
-                  <Sun className="h-[18px] w-[18px]" strokeWidth={2.1} />
-                ) : (
-                  <Moon className="h-[18px] w-[18px]" strokeWidth={2.1} />
-                )}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+              title={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11 ${
+                dark
+                  ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a] hover:border-[#00863e]/40 hover:bg-[#163226]"
+                  : "border-[#e5e9e7] bg-white text-[#00863e] hover:border-[#b9dfc6] hover:bg-[#eaf6ef]"
+              }`}
+            >
+              {dark ? (
+                <Sun className="h-[18px] w-[18px]" strokeWidth={2.1} />
+              ) : (
+                <Moon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+              )}
+            </button>
 
             <button
               type="button"
@@ -343,15 +341,21 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     onClick={closeMobile}
                     className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition ${
                       active
-                        ? "bg-[#eaf6ef] text-[#00863e]"
-                        : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                        ? dark
+                          ? "bg-[#163226] text-[#3dcf7a]"
+                          : "bg-[#eaf6ef] text-[#00863e]"
+                        : dark
+                          ? "text-[#d5e0da] hover:bg-[#163226] hover:text-[#3dcf7a]"
+                          : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                     }`}
                   >
                     <span
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${
                         active
                           ? "bg-[#00863e] text-white"
-                          : "bg-[#f0f3f1] text-[#4f5c55]"
+                          : dark
+                            ? "bg-[#163226] text-[#9aa89f]"
+                            : "bg-[#f0f3f1] text-[#4f5c55]"
                       }`}
                     >
                       <Icon className="text-[14px]" />
@@ -366,15 +370,21 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 onClick={closeMobile}
                 className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition ${
                   isActive("/sevimlilar")
-                    ? "bg-[#eaf6ef] text-[#00863e]"
-                    : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                    ? dark
+                      ? "bg-[#163226] text-[#3dcf7a]"
+                      : "bg-[#eaf6ef] text-[#00863e]"
+                    : dark
+                      ? "text-[#d5e0da] hover:bg-[#163226] hover:text-[#3dcf7a]"
+                      : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                 }`}
               >
                 <span
                   className={`relative inline-flex h-8 w-8 items-center justify-center rounded-lg ${
                     isActive("/sevimlilar")
                       ? "bg-[#00863e] text-white"
-                      : "bg-[#f0f3f1] text-[#4f5c55]"
+                      : dark
+                        ? "bg-[#163226] text-[#9aa89f]"
+                        : "bg-[#f0f3f1] text-[#4f5c55]"
                   }`}
                 >
                   <HeartIcon className={`h-3.5 w-3.5 `} />
@@ -393,8 +403,12 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition ${
                   isActive("/profile/renter/xabarlar") ||
                   isActive("/profile/owner/xabarlar")
-                    ? "bg-[#eaf6ef] text-[#00863e]"
-                    : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                    ? dark
+                      ? "bg-[#163226] text-[#3dcf7a]"
+                      : "bg-[#eaf6ef] text-[#00863e]"
+                    : dark
+                      ? "text-[#d5e0da] hover:bg-[#163226] hover:text-[#3dcf7a]"
+                      : "text-[#29362f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                 }`}
               >
                 <span
@@ -402,7 +416,9 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     isActive("/profile/renter/xabarlar") ||
                     isActive("/profile/owner/xabarlar")
                       ? "bg-[#00863e] text-white"
-                      : "bg-[#f0f3f1] text-[#4f5c55]"
+                      : dark
+                        ? "bg-[#163226] text-[#9aa89f]"
+                        : "bg-[#f0f3f1] text-[#4f5c55]"
                   }`}
                 >
                   <Bell className="h-3.5 w-3.5" />
@@ -429,7 +445,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               <Link
                 href="/cars"
                 onClick={closeMobile}
-                className="group flex items-center gap-2.5 rounded-xl border border-[#c6e5d1] bg-[#eff8f2] px-2.5 py-2 transition-all hover:border-[#00863e] hover:bg-[#e4f4e9]"
+                className={`group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-all ${
+                  dark
+                    ? "border-[#2a3a32] bg-[#151e19] hover:border-[#00863e]/50 hover:bg-[#163226]"
+                    : "border-[#c6e5d1] bg-[#eff8f2] hover:border-[#00863e] hover:bg-[#e4f4e9]"
+                }`}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#00863e] text-white">
                   <CarOutlined className="text-[14px]" />
@@ -472,7 +492,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     "/register?role=COMPANY&next=%2Fprofile%2Fowner%2Fmoshinalarim%2Fqoshish",
                   );
                 }}
-                className="group flex items-center gap-2.5 rounded-xl border border-[#c6e5d1] bg-white px-2.5 py-2 transition-all hover:border-[#00863e] hover:bg-[#e4f4e9]"
+                className={`group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-all ${
+                  dark
+                    ? "border-[#2a3a32] bg-[#151e19] hover:border-[#00863e]/50 hover:bg-[#163226]"
+                    : "border-[#c6e5d1] bg-white hover:border-[#00863e] hover:bg-[#e4f4e9]"
+                }`}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#10251a] text-white">
                   <PlusOutlined className="text-[14px]" />
@@ -502,7 +526,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                   : "/register?role=USER&next=%2Fprofile%2Frenter%2Fprofile"
               }
               onClick={closeMobile}
-              className="group flex items-center gap-2.5 rounded-xl border border-[#e5e9e7] bg-white px-2.5 py-2 transition-all hover:border-[#b9dfc6] hover:bg-[#f6faf7]"
+              className={`group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-all ${
+                dark
+                  ? "border-[#2a3a32] bg-[#151e19] hover:border-[#00863e]/40 hover:bg-[#163226]"
+                  : "border-[#e5e9e7] bg-white hover:border-[#b9dfc6] hover:bg-[#f6faf7]"
+              }`}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#10251a] text-[12px] font-bold text-white">
                 {initial ?? <UserOutlined />}

@@ -16,7 +16,7 @@ export default function WishlistCard() {
   const { wishlist, isLoading } = UseWishlist();
 
   return (
-    <div className="min-h-screen bg-[#f6faf7] py-2 sm:py-10">
+    <div className="min-h-screen bg-[var(--h-bg)] py-2 sm:py-10">
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
         <div className="mb-2 flex items-center gap-2 text-sm text-[#6d7a73]">
           <Link href={"/"}>Bosh sahifa</Link>

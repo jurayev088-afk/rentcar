@@ -1,9 +1,10 @@
 "use client";
 
 import { StyleProvider } from "@ant-design/cssinjs";
-import { App, ConfigProvider } from "antd";
+import { App, ConfigProvider, theme as antdTheme } from "antd";
 import { useEffect, type ReactNode } from "react";
 import uzUZ from "antd/locale/uz_UZ";
+import { useAppTheme } from "./ThemeProvider";
 
 const popupToBody = () => document.body;
 
@@ -56,6 +57,9 @@ function closeOpenSelects() {
 }
 
 export default function AntdProvider({ children }: { children: ReactNode }) {
+  const { theme } = useAppTheme();
+  const dark = theme === "dark";
+
   useEffect(() => {
     let ignoreCloseUntil = 0;
     const bumpIgnore = (ms = 700) => {
@@ -128,13 +132,24 @@ export default function AntdProvider({ children }: { children: ReactNode }) {
         locale={uzUZ}
         getPopupContainer={popupToBody}
         theme={{
+          algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {
             zIndexPopupBase: 3100,
             colorPrimary: "#00863e",
-            // Next Link / Tailwind ranglarini client navigatsiyadan keyin ezmasin
             colorLink: "inherit",
             colorLinkHover: "inherit",
             colorLinkActive: "inherit",
+            ...(dark
+              ? {
+                  colorBgContainer: "#151e19",
+                  colorBgElevated: "#1a2420",
+                  colorBgLayout: "#0c1210",
+                  colorText: "#e8eeea",
+                  colorTextSecondary: "#9aa89f",
+                  colorBorder: "#2a3a32",
+                  colorSplit: "#2a3a32",
+                }
+              : {}),
           },
         }}
       >

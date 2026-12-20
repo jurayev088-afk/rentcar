@@ -48,7 +48,7 @@ function Stars({ value }: { value: number }) {
 
 function CompanyDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_45%,#f4f6f5_100%)]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1240px] px-3 py-5 sm:px-5 sm:py-7 lg:px-8">
         <div className="mb-5 flex items-center gap-2">
           <div className="h-9 w-44 animate-pulse rounded-full bg-[#dde5e1]" />
@@ -188,7 +188,7 @@ export default function CompanyDetailPage() {
   const rating = toMoneyNumber(company.ratingAvg, 0);
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_45%,#f4f6f5_100%)]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1240px] px-3 py-3 sm:px-5 sm:py-6 lg:px-8">
         <Link
           href="/kompaniyalar"

@@ -10,8 +10,11 @@ import {
   ArrowRight,
   Building2,
   CarFront,
+  Moon,
   ShieldCheck,
+  Sun,
 } from "lucide-react";
+import { useAppTheme } from "@/src/provider/ThemeProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -76,6 +79,8 @@ export default function Login({
   initialRole?: AuthRole;
 }) {
   const router = useRouter();
+  const { theme, toggle } = useAppTheme();
+  const dark = theme === "dark";
   const { user, loading } = useUser();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
@@ -135,10 +140,10 @@ export default function Login({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#f4f6f5]">
+      <div className="flex min-h-screen w-full items-center justify-center bg-[var(--h-bg)]">
         <div className="flex flex-col items-center gap-3">
-          <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#d7e8dd] border-t-[#00863e]" />
-          <p className="text-sm font-medium text-[#6d7a73]">Yuklanmoqda...</p>
+          <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[var(--h-line)] border-t-[#00863e]" />
+          <p className="text-sm font-medium text-[var(--h-muted)]">Yuklanmoqda...</p>
         </div>
       </div>
     );
@@ -189,23 +194,35 @@ export default function Login({
         <div className="relative z-10 text-sm text-[#8d9892]">Rento · 2026</div>
       </div>
 
-      <div className="flex min-h-screen flex-1 items-center justify-center bg-[#f4f6f5] px-4 py-8 sm:px-8 sm:py-10">
+      <div className="relative flex min-h-screen flex-1 items-center justify-center bg-[var(--h-bg)] px-4 py-8 sm:px-8 sm:py-10">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+          className={`absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border sm:right-8 sm:top-8 ${
+            dark
+              ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a]"
+              : "border-[#e5e9e7] bg-white text-[#00863e]"
+          }`}
+        >
+          {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+        </button>
         <div className="w-full max-w-[440px]">
           <Link
             href="/"
-            className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#6d7a73] no-underline hover:text-[#00863e] lg:hidden"
+            className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--h-muted)] no-underline hover:text-[#00863e] lg:hidden"
           >
             <ArrowLeft size={16} /> Bosh sahifa
           </Link>
 
-          <div className="rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_rgba(16,37,26,0.08)] sm:p-8">
-            <h2 className="text-2xl font-bold text-[#1f2d25]">{text.welcome}</h2>
-            <p className="mt-2 text-sm text-[#6d7a73]">
+          <div className="rounded-[28px] border border-[var(--h-line)] bg-[var(--h-card)] p-6 shadow-[0_20px_50px_rgba(16,37,26,0.08)] sm:p-8">
+            <h2 className="text-2xl font-bold text-[var(--h-ink)]">{text.welcome}</h2>
+            <p className="mt-2 text-sm text-[var(--h-muted)]">
               {isRegister ? text.registerHint : text.welcomeSub}
             </p>
 
             <div
-              className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-[#f4f6f5] p-1.5"
+              className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--h-bg)] p-1.5"
               role="group"
               aria-label="Hisob turi"
             >
@@ -225,8 +242,8 @@ export default function Login({
                     onClick={() => setRole(value)}
                     className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                       active
-                        ? "bg-white text-[#00863e] shadow-sm"
-                        : "text-[#6d7a73] hover:text-[#1f2d25]"
+                        ? "bg-[var(--h-card)] text-[#00863e] shadow-sm"
+                        : "text-[var(--h-muted)] hover:text-[var(--h-ink)]"
                     }`}
                   >
                     <Icon size={16} aria-hidden />
@@ -351,7 +368,7 @@ export default function Login({
               </Button>
             </Form>
 
-            <p className="mt-5 text-center text-sm text-[#6d7a73]">
+            <p className="mt-5 text-center text-sm text-[var(--h-muted)]">
               {isRegister ? "Hisobingiz bormi?" : "Hisobingiz yo‘qmi?"}{" "}
               <button
                 type="button"
@@ -369,7 +386,7 @@ export default function Login({
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-[#8d9892]">
+          <p className="mt-6 text-center text-xs text-[var(--h-muted)]">
             Rento. Barcha huquqlar himoyalangan.
           </p>
         </div>

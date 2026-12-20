@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: {children:ReactNode}) {
   return (
-    <div>
+    <div className="min-h-screen bg-[var(--h-bg)]">
         <Navbar home/>
         <main className="">{children}</main>
         <Footer home/>

@@ -26,7 +26,7 @@ export default function BrandsPage() {
   const showLoading = isLoading && allBrands.length === 0;
 
   return (
-    <div className="min-h-screen bg-[#f3f5f4]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1100px] px-3 py-5 sm:px-5 sm:py-7 lg:px-6">
         <header className="mb-5 rounded-2xl border border-[#e5e9e7] bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

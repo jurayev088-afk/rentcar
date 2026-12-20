@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react'
 
 export default function layout({children}:{children:ReactNode}) {
   return (
-    <div>
+    <div className="min-h-screen bg-[var(--h-bg)]">
         <Navbar/>
         <main>{children}</main>
         <Footer/>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import QueryProvider from "@/src/provider/QueryProvider";
 import AntdProvider from "@/src/provider/AntdProvider";
+import ThemeProvider from "@/src/provider/ThemeProvider";
 import UseMeContext from "@/src/constants/UseMeContext";
 import UseWishlistContext from "@/src/constants/UseWishlist";
 
@@ -35,16 +36,25 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="uz">
+    <html lang="uz" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light");r.style.colorScheme=d?"dark":"light";}catch(e){}`,
+          }}
+        />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col !bg-[#F4F6F9] antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col bg-[var(--h-bg)] antialiased`}
       >
         <QueryProvider>
-          <AntdProvider>
-            <UseMeContext>
-              <UseWishlistContext>{children}</UseWishlistContext>
-            </UseMeContext>
-          </AntdProvider>
+          <ThemeProvider>
+            <AntdProvider>
+              <UseMeContext>
+                <UseWishlistContext>{children}</UseWishlistContext>
+              </UseMeContext>
+            </AntdProvider>
+          </ThemeProvider>
         </QueryProvider>
       </body>
     </html>

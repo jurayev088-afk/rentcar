@@ -14,7 +14,7 @@ export default function KompaniyalarLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#f4f6f5]">
+    <div className="min-h-screen bg-[var(--h-bg)]">
       <Navbar home />
       <main>{children}</main>
     </div>
