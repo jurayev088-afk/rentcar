@@ -412,7 +412,7 @@ export default function HomeMapContent({
         interactive={!compact}
         scrollZoom={!compact}
         showZoomControls={!compact}
-        showOpenMapsButton={!compact}
+        showOpenMapsButton={false}
         controlsClassName="right-4 top-1/2 -translate-y-1/2 sm:right-6"
         fitCoordinates={fitCoordinates}
         fitDisabled={Boolean(selectedPlace || userLngLat)}

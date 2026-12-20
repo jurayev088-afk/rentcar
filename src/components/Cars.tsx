@@ -190,7 +190,7 @@ export function CarCard({
           wishlistCtx.toggleWishlist(car);
         }}
         aria-label="Sevimlilarga qo‘shish"
-        className="absolute right-1.5 top-1.5 z-[1] flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
+        className="absolute right-1.5 top-1.5 z-[1] flex h-7 w-7 items-center justify-center rounded-full bg-[var(--h-card)] text-[var(--h-ink)] shadow-md ring-1 ring-[var(--h-line)] transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
       >
         {wishlistCtx.isToggling &&
         wishlistCtx.pendingCarId === String(car.id) ? (
@@ -201,7 +201,7 @@ export function CarCard({
             className={
               isFavorite && user
                 ? "fill-rose-500 text-rose-500"
-                : "text-slate-700"
+                : "text-[var(--h-ink)]"
             }
           />
         )}
@@ -412,7 +412,7 @@ export function CarCard({
                 wishlistCtx.toggleWishlist(car);
               }}
               aria-label="Sevimlilarga qo‘shish"
-              className="absolute right-2 top-2 z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
+              className="absolute right-2 top-2 z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-[var(--h-card)] text-[var(--h-ink)] shadow-md ring-1 ring-[var(--h-line)] transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
             >
               {wishlistCtx.isToggling &&
               wishlistCtx.pendingCarId === String(car.id) ? (
@@ -423,7 +423,7 @@ export function CarCard({
                   className={
                     isFavorite && user
                       ? "fill-rose-500 text-rose-500"
-                      : "text-slate-700"
+                      : "text-[var(--h-ink)]"
                   }
                 />
               )}

@@ -135,6 +135,9 @@ export default function CarDetails() {
   const [bookingPrompt, setBookingPrompt] = useState(false);
   const [ctaInView, setCtaInView] = useState(false);
   const ctaRef = useRef<HTMLDivElement | null>(null);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const lightboxStripRef = useRef<HTMLDivElement | null>(null);
+  const swipeLockRef = useRef(false);
   const [placement, setPlacement] = useState<"pending" | "mobile" | "desktop">(
     "pending",
   );
@@ -211,6 +214,15 @@ export default function CarDetails() {
     );
   };
 
+  const syncStripIndex = (el: HTMLDivElement | null) => {
+    if (!el) return;
+    const width = el.clientWidth;
+    if (width <= 0) return;
+    const index = Math.round(el.scrollLeft / width);
+    const next = Math.max(0, Math.min(images.length - 1, index));
+    setActiveImage((current) => (current === next ? current : next));
+  };
+
   useEffect(() => {
     if (!lightbox) return;
 
@@ -227,6 +239,16 @@ export default function CarDetails() {
       window.removeEventListener("keydown", handleKey);
     };
   }, [lightbox, images.length]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const el = lightboxStripRef.current;
+    if (!el) return;
+    const target = activeImage * el.clientWidth;
+    if (Math.abs(el.scrollLeft - target) > 24) {
+      el.scrollTo({ left: target });
+    }
+  }, [lightbox, activeImage]);
 
   if (showLoading) {
     return (
@@ -391,16 +413,46 @@ export default function CarDetails() {
             <section className="-mx-3 overflow-hidden bg-white shadow-[0_12px_28px_rgba(16,37,26,0.06)] sm:mx-0 sm:rounded-[22px] sm:border sm:border-white/80 sm:p-2">
               <div className="group relative h-[360px] overflow-hidden bg-[#0f1f16] sm:h-[280px] sm:rounded-xl lg:h-[320px]">
                 {images.length > 0 ? (
-                  <SafeImage
-                    src={images[activeImage]}
-                    alt={`${car.model} rasmi`}
-                    fill
-                    priority
-                    unoptimized
-                    sizes="(max-width: 768px) 100vw, 66vw"
-                    onClick={() => setLightbox(true)}
-                    className="cursor-zoom-in object-cover transition duration-700 group-hover:scale-[1.03]"
-                  />
+                  <div
+                    ref={galleryRef}
+                    className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    style={{ WebkitOverflowScrolling: "touch" }}
+                    onScroll={(event) =>
+                      syncStripIndex(event.currentTarget)
+                    }
+                    onPointerDown={() => {
+                      swipeLockRef.current = false;
+                    }}
+                    onPointerMove={(event) => {
+                      if (Math.abs(event.movementX) > 8) {
+                        swipeLockRef.current = true;
+                      }
+                    }}
+                  >
+                    {images.map((src, index) => (
+                      <button
+                        key={`${src}-${index}`}
+                        type="button"
+                        aria-label={`${car.model} rasmi ${index + 1}`}
+                        onClick={() => {
+                          if (swipeLockRef.current) return;
+                          setActiveImage(index);
+                          setLightbox(true);
+                        }}
+                        className="relative h-full w-full shrink-0 snap-center"
+                      >
+                        <SafeImage
+                          src={src}
+                          alt={`${car.model} rasmi ${index + 1}`}
+                          fill
+                          priority={index === 0}
+                          unoptimized
+                          sizes="(max-width: 768px) 100vw, 66vw"
+                          className="pointer-events-none object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-3 text-white/40">
                     <Camera size={52} />
@@ -430,28 +482,6 @@ export default function CarDetails() {
                       Kattalashtirish
                     </button>
 
-                    {/* <div className="absolute right-3 top-3 z-10 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur lg:bottom-3 lg:top-auto">
-                      {activeImage + 1} / {images.length}
-                    </div> */}
-
-                    {images.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={prevImage}
-                          className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#00863e] shadow-lg transition hover:bg-[#00863e] hover:text-white"
-                        >
-                          <ArrowLeft size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={nextImage}
-                          className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#00863e] shadow-lg transition hover:bg-[#00863e] hover:text-white"
-                        >
-                          <ArrowRight size={18} />
-                        </button>
-                      </>
-                    )}
                   </>
                 )}
 
@@ -657,43 +687,28 @@ export default function CarDetails() {
             <X size={22} />
           </button>
 
-          {images.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  prevImage();
-                }}
-                className="absolute left-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-              >
-                <ArrowLeft size={22} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  nextImage();
-                }}
-                className="absolute right-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-              >
-                <ArrowRight size={22} />
-              </button>
-            </>
-          )}
-
           <div
+            ref={lightboxStripRef}
             onClick={(e) => e.stopPropagation()}
-            className="relative h-[75vh] w-full max-w-[1100px]"
+            onScroll={(event) => syncStripIndex(event.currentTarget)}
+            className="relative flex h-[75vh] w-full max-w-[1100px] snap-x snap-mandatory overflow-x-auto overflow-y-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={{ WebkitOverflowScrolling: "touch" }}
           >
-            <SafeImage
-              src={images[activeImage]}
-              alt={car.model}
-              fill
-              unoptimized
-              sizes="100vw"
-              className="object-contain"
-            />
+            {images.map((src, index) => (
+              <div
+                key={`lb-${src}-${index}`}
+                className="relative h-full w-full shrink-0 snap-center"
+              >
+                <SafeImage
+                  src={src}
+                  alt={car.model}
+                  fill
+                  unoptimized
+                  sizes="100vw"
+                  className="object-contain"
+                />
+              </div>
+            ))}
           </div>
 
           <div className="absolute bottom-6 text-sm text-white">

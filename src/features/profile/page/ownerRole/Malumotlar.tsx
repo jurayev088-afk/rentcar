@@ -286,7 +286,7 @@ export default function Malumotlar() {
           <Button
             icon={<Pencil size={14} />}
             onClick={() => setEditing(true)}
-            className="!h-9 !w-full !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !text-[13px] !font-semibold !text-[#00863e]"
+            className="!h-9 !w-full !rounded-full !border-[var(--h-line)] !bg-[var(--h-green-soft)] !text-[13px] !font-semibold !text-[var(--h-green-text)]"
           >
             Tahrirlash
           </Button>
@@ -336,7 +336,7 @@ export default function Malumotlar() {
             <Button
               icon={<KeyRound size={14} />}
               onClick={() => setChangingPassword(true)}
-              className="!h-9 !w-full !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !text-[13px] !font-semibold !text-[#00863e]"
+              className="!h-9 !w-full !rounded-full !border-[var(--h-line)] !bg-[var(--h-green-soft)] !text-[13px] !font-semibold !text-[var(--h-green-text)]"
             >
               Parolni o&apos;zgartirish
             </Button>
@@ -447,7 +447,7 @@ export default function Malumotlar() {
         )}
       </div>
 
-      <p className="rounded-xl border border-[#c6e5d1] bg-[#eff8f2] px-3 py-2 text-[11px] leading-4 text-[#2f6b49]">
+      <p className="rounded-xl border border-[var(--h-line)] bg-[var(--h-green-soft)] px-3 py-2 text-[11px] leading-4 text-[var(--h-green-text)]">
         Parolingizni hech kimga bermang. Yangi parol kamida 8 belgi bo‘lsin.
       </p>
     </div>

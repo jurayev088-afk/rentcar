@@ -1047,9 +1047,14 @@ button:disabled,
   }
 }
 
-/* Yandex xaritasining ichki "В карты" (Yandex Maps’da ochish) tugmasini yashirish.
-   Faqat /xarita sahifasida ko‘rsatiladi (showOpenMapsButton). */
-.rentocar-ym-hide-open-button .ymaps3--controls {
+/* Yandex ichki "Открыть Яндекс Карты" / copyright overlay */
+.rentocar-ym-hide-open-button .ymaps3--controls,
+.rentocar-ym-hide-open-button [class*="ymaps3"][class*="control"],
+.rentocar-ym-hide-open-button [class*="open-in"],
+.rentocar-ym-hide-open-button [class*="copyright"],
+.rentocar-ym-hide-open-button a[href*="yandex.ru/maps"],
+.rentocar-ym-hide-open-button a[href*="yandex.com/maps"],
+.rentocar-ym-hide-open-button a[href*="maps.yandex"] {
   display: none !important;
 }
 
@@ -1073,6 +1078,10 @@ html.theme-dark,
 html.theme-dark body {
   background: #0c1210 !important;
   color: #e8eeea;
+}
+
+html.theme-dark a {
+  color: inherit;
 }
 
 html.theme-light,
@@ -1400,6 +1409,18 @@ html.theme-dark .ant-tag {
   border-color: #2a3a32;
 }
 
+html.theme-dark .ant-btn-default {
+  background: var(--h-green-soft) !important;
+  border-color: var(--h-line) !important;
+  color: var(--h-green-text) !important;
+}
+
+html.theme-dark .ant-btn-default:hover {
+  background: #163226 !important;
+  border-color: #00863e !important;
+  color: #3dcf7a !important;
+}
+
 html.theme-dark .rent-bron-shell,
 html.theme-dark .rent-bron-head,
 html.theme-dark .rent-bron-card,
@@ -1424,10 +1445,70 @@ html.theme-dark .rent-bron-sub {
 
 html.theme-dark .rent-bron-input.ant-input,
 html.theme-dark .rent-bron-input.ant-input-affix-wrapper,
-html.theme-dark .rent-bron-form .rent-picker.ant-picker {
+html.theme-dark .rent-bron-form .rent-picker.ant-picker,
+html.theme-dark .rent-bron-input.ant-input-affix-wrapper input {
   background: #0c1210 !important;
   border-color: #2a3a32 !important;
   color: #e8eeea !important;
+  box-shadow: none !important;
+}
+
+html.theme-dark .rent-bron-form .rent-time-section {
+  border-top-color: #2a3a32 !important;
+}
+
+html.theme-dark .rent-bron-form .rent-time-boxes,
+html.theme-dark .rent-nk__btn,
+html.theme-dark .rent-nk-menu {
+  background: #0c1210 !important;
+  border-color: #2a3a32 !important;
+  color: #e8eeea !important;
+}
+
+html.theme-dark .rent-nk-menu__item {
+  color: #e8eeea !important;
+}
+
+html.theme-dark .rent-nk-menu__item.is-active {
+  background: #163226 !important;
+  color: #3dcf7a !important;
+}
+
+html.theme-dark .rent-bron-upload .ant-upload.ant-upload-select,
+html.theme-dark .rent-bron-upload .ant-upload-list-item,
+html.theme-dark .rent-bron-upload .ant-upload-select {
+  background: #0c1210 !important;
+  border-color: #2a3a32 !important;
+}
+
+html.theme-dark .rent-bron-upload__hint {
+  color: #9aa89f !important;
+}
+
+html.theme-dark .bg-red-50,
+html.theme-dark .hover\:bg-red-50:hover,
+html.theme-dark .active\:bg-red-50:active {
+  background-color: #2a1518 !important;
+}
+
+html.theme-dark .border-red-100,
+html.theme-dark .ring-red-200 {
+  border-color: #5c2a32 !important;
+  --tw-ring-color: #5c2a32;
+}
+
+html.theme-dark .ant-input-affix-wrapper,
+html.theme-dark .ant-input-affix-wrapper .ant-input,
+html.theme-dark .ant-input-affix-wrapper input {
+  background: var(--h-card) !important;
+  border-color: var(--h-line) !important;
+  color: var(--h-ink) !important;
+  box-shadow: none !important;
+}
+
+html.theme-dark .\!border-\[\#d7e8dd\],
+html.theme-dark .border-\[\#d7e8dd\] {
+  border-color: #2a3a32 !important;
 }
 
 html.theme-dark .rent-bron-badge {

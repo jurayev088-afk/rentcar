@@ -15,7 +15,7 @@ export class YandexMapsError extends Error {
   }
 }
 
-const SCRIPT_ID = "rentocar-yandex-maps-v3";
+const SCRIPT_ID = "rentocar-yandex-maps-v3-uz";
 const LOAD_TIMEOUT_MS = 20_000;
 const LOADER_URL = "https://api-maps.yandex.ru/v3/";
 
@@ -144,7 +144,7 @@ export function loadYandexMaps(): Promise<YandexMapsApi> {
       script.id = SCRIPT_ID;
       script.async = true;
       script.dataset.failed = "false";
-      script.src = `${LOADER_URL}?apikey=${encodeURIComponent(apiKey)}&lang=ru_RU`;
+      script.src = `${LOADER_URL}?apikey=${encodeURIComponent(apiKey)}&lang=uz_UZ`;
       script.addEventListener("load", handleLoad);
       script.addEventListener("error", handleError);
       document.head.appendChild(script);

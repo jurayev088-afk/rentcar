@@ -449,7 +449,7 @@ export default function BronlarTable() {
             {confirmed}
           </p>
         </div>
-        <div className="min-w-0 rounded-xl border border-red-100 bg-red-50 px-1.5 py-2 text-center">
+        <div className="min-w-0 rounded-xl border border-[#5c2a32] bg-[#2a1518] px-1.5 py-2 text-center">
           <p className="text-[9px] leading-tight text-red-600">Bekor</p>
           <p className="mt-0.5 text-base font-bold text-red-600">{cancelled}</p>
         </div>
@@ -462,13 +462,13 @@ export default function BronlarTable() {
           placeholder="Qidirish..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="!h-10 !rounded-xl !border !border-[#d7e8dd] !bg-white !text-[13px] !shadow-[0_1px_2px_rgba(16,37,26,0.04)] hover:!border-[#00863e] focus-within:!border-[#00863e] focus-within:!shadow-[0_0_0_3px_rgba(0,134,62,0.12)]"
+          className="!h-10 !rounded-xl !border !border-[var(--h-line)] !bg-[var(--h-card)] !text-[13px] !text-[var(--h-ink)] !shadow-none hover:!border-[#00863e] focus-within:!border-[#00863e] focus-within:!shadow-[0_0_0_3px_rgba(0,134,62,0.12)]"
         />
         <div className="flex gap-2">
           <Select
             value={filterStatus}
             onChange={setFilterStatus}
-            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[#d7e8dd] [&_.ant-select-selector]:!bg-white [&_.ant-select-selector]:!shadow-[0_1px_2px_rgba(16,37,26,0.04)] [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
+            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[var(--h-line)] [&_.ant-select-selector]:!bg-[var(--h-card)] [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
             options={[
               { label: "Barchasi", value: "BARCHASI" },
               ...Object.values(CarRenterStatus).map((status) => ({

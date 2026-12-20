@@ -241,7 +241,7 @@ export default function NavbarSearch({
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+16px)] z-30 max-h-[min(42vh,280px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
+        <div className="absolute left-0 right-0 top-[calc(100%+2px)] z-30 max-h-[min(42vh,280px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
           {step !== "region" && regionName ? (
             <p className="truncate border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#00863e]">
               {regionName}

@@ -62,6 +62,169 @@ type GeocodeResponse = {
 
 const GEOCODER_URL = "https://geocode-maps.yandex.ru/v1/";
 
+const CYRILLIC_TO_UZ: Record<string, string> = {
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  ғ: "gʻ",
+  д: "d",
+  е: "e",
+  ё: "yo",
+  ж: "j",
+  з: "z",
+  и: "i",
+  й: "y",
+  к: "k",
+  қ: "q",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "o",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ў: "oʻ",
+  ф: "f",
+  х: "x",
+  ҳ: "h",
+  ц: "s",
+  ч: "ch",
+  ш: "sh",
+  щ: "sh",
+  ъ: "ʼ",
+  ы: "i",
+  ь: "",
+  э: "e",
+  ю: "yu",
+  я: "ya",
+};
+
+/** Ruscha/kirillcha toponimlarni o‘zbek lotiniga */
+const PLACE_UZ: [string, string][] = [
+  ["Ташкентская область", "Toshkent viloyati"],
+  ["Самаркандская область", "Samarqand viloyati"],
+  ["Бухарская область", "Buxoro viloyati"],
+  ["Андижанская область", "Andijon viloyati"],
+  ["Ферганская область", "Fargʻona viloyati"],
+  ["Наманганская область", "Namangan viloyati"],
+  ["Кашкадарьинская область", "Qashqadaryo viloyati"],
+  ["Сурхандарьинская область", "Surxondaryo viloyati"],
+  ["Сырдарьинская область", "Sirdaryo viloyati"],
+  ["Джизакская область", "Jizzax viloyati"],
+  ["Навоийская область", "Navoiy viloyati"],
+  ["Хорезмская область", "Xorazm viloyati"],
+  ["Республика Каракалпакстан", "Qoraqalpogʻiston Respublikasi"],
+  ["Каракалпакстан", "Qoraqalpogʻiston"],
+  ["город Ташкент", "Toshkent shahri"],
+  ["Узбекистан", "Oʻzbekiston"],
+  ["Алмалык", "Olmaliq"],
+  ["Олмалык", "Olmaliq"],
+  ["Almalyk", "Olmaliq"],
+  ["Tashkent Region", "Toshkent viloyati"],
+  ["Tashkent", "Toshkent"],
+  ["Ташкент", "Toshkent"],
+  ["Самарканд", "Samarqand"],
+  ["Бухара", "Buxoro"],
+  ["Андижан", "Andijon"],
+  ["Фергана", "Fargʻona"],
+  ["Наманган", "Namangan"],
+  ["Карши", "Qarshi"],
+  ["Кашкадарья", "Qashqadaryo"],
+  ["Сурхандарья", "Surxondaryo"],
+  ["Сырдарья", "Sirdaryo"],
+  ["Нукус", "Nukus"],
+  ["Термез", "Termiz"],
+  ["Джизак", "Jizzax"],
+  ["Жиззах", "Jizzax"],
+  ["Навои", "Navoiy"],
+  ["Гулистан", "Guliston"],
+  ["Чирчик", "Chirchiq"],
+  ["Ангрен", "Angren"],
+  ["Бекабад", "Bekobod"],
+  ["Ургенч", "Urganch"],
+  ["Хива", "Xiva"],
+  ["Коканд", "Qoʻqon"],
+  ["Маргилан", "Margʻilon"],
+  ["Янгиюль", "Yangiyoʻl"],
+  ["Ахангаран", "Ohangaron"],
+  ["Пскент", "Piskent"],
+  ["Кибрай", "Qibray"],
+  ["Зангиата", "Zangiota"],
+  ["Учкудук", "Uchquduq"],
+  ["Зарафшан", "Zarafshon"],
+  ["Шахрисабз", "Shahrisabz"],
+  ["Денау", "Denov"],
+  ["Газалкент", "Gʻazalkent"],
+  ["Келес", "Keles"],
+  ["Сергели", "Sergeli"],
+  ["Юнусабад", "Yunusobod"],
+  ["Мирабад", "Mirobod"],
+  ["Чиланзар", "Chilonzor"],
+  ["Яккасарай", "Yakkasaroy"],
+  ["Яшнабад", "Yashnobod"],
+  ["Алмазар", "Olmazor"],
+  ["Бектемир", "Bektemir"],
+  ["Учтепа", "Uchtepa"],
+  ["Шайхантахур", "Shayxontohur"],
+];
+
+const WORD_UZ: [RegExp, string][] = [
+  [/\bобласть\b/gi, "viloyati"],
+  [/\bобласти\b/gi, "viloyati"],
+  [/\bрайон\b/gi, "tumani"],
+  [/\bрайона\b/gi, "tumani"],
+  [/\bгород\b/gi, "shahri"],
+  [/\bгорода\b/gi, "shahri"],
+  [/\bпоселок\b/gi, "posyolka"],
+  [/\bпосёлок\b/gi, "posyolka"],
+  [/\bкишлак\b/gi, "qishloq"],
+  [/\bмахалля\b/gi, "mahalla"],
+  [/\bмахалла\b/gi, "mahalla"],
+  [/\bулица\b/gi, "ko‘chasi"],
+  [/\bпроспект\b/gi, "shohko‘chasi"],
+  [/\bпереулок\b/gi, "tor ko‘cha"],
+  [/\bквартал\b/gi, "kvartal"],
+  [/\bреспублика\b/gi, "respublikasi"],
+];
+
+function transliterateCyrillic(value: string) {
+  return value.replace(/[А-ЯЁЎҚҒҲа-яёўқғҳ]/g, (char) => {
+    const lower = char.toLowerCase();
+    const latin = CYRILLIC_TO_UZ[lower] ?? char;
+    if (char === lower) return latin;
+    return latin.charAt(0).toUpperCase() + latin.slice(1);
+  });
+}
+
+export function localizeUzbekAddress(value?: string | null): string {
+  if (!value) return "";
+  let out = value;
+  for (const [from, to] of PLACE_UZ) {
+    out = out.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), to);
+  }
+  for (const [from, to] of WORD_UZ) {
+    out = out.replace(from, to);
+  }
+  out = transliterateCyrillic(out);
+  return out.replace(/\s+,/g, ",").replace(/,\s*,/g, ",").replace(/\s{2,}/g, " ").trim();
+}
+
+function localizePlace(place: YandexPlace): YandexPlace {
+  return {
+    ...place,
+    title: localizeUzbekAddress(place.title),
+    displayName: localizeUzbekAddress(place.displayName),
+    region: place.region ? localizeUzbekAddress(place.region) : place.region,
+    district: place.district
+      ? localizeUzbekAddress(place.district)
+      : place.district,
+    city: place.city ? localizeUzbekAddress(place.city) : place.city,
+  };
+}
+
 export function placeTitle(place: YandexPlace): string {
   return (
     place.title ||
@@ -201,7 +364,7 @@ async function searchViaMapsJs(
       },
       places.length,
     );
-    if (place) places.push(place);
+    if (place) places.push(localizePlace(place));
   }
   return places;
 }
@@ -255,7 +418,7 @@ async function searchViaNominatim(
   url.searchParams.set("addressdetails", "1");
   url.searchParams.set("limit", String(limit));
   url.searchParams.set("countrycodes", "uz");
-  url.searchParams.set("accept-language", "uz,ru");
+  url.searchParams.set("accept-language", "uz");
 
   const response = await fetch(url.toString(), {
     signal,
@@ -267,7 +430,7 @@ async function searchViaNominatim(
   const places: YandexPlace[] = [];
   for (const hit of data) {
     const place = fromNominatim(hit, places.length);
-    if (place) places.push(place);
+    if (place) places.push(localizePlace(place));
   }
   return places;
 }
@@ -282,7 +445,7 @@ async function reverseViaNominatim(
   url.searchParams.set("lon", String(lng));
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");
-  url.searchParams.set("accept-language", "uz,ru");
+  url.searchParams.set("accept-language", "uz");
 
   const response = await fetch(url.toString(), {
     signal,
@@ -290,7 +453,8 @@ async function reverseViaNominatim(
   });
   if (!response.ok) return null;
   const hit = (await response.json()) as NominatimHit;
-  return fromNominatim(hit, 0);
+  const place = fromNominatim(hit, 0);
+  return place ? localizePlace(place) : null;
 }
 
 async function requestGeocode(params: {
@@ -315,7 +479,7 @@ async function requestGeocode(params: {
       apikey: apiKey,
       geocode: params.geocode,
       format: "json",
-      lang: "ru_RU",
+      lang: "uz_UZ",
       results: String(params.results),
     });
 
@@ -333,7 +497,7 @@ async function requestGeocode(params: {
             const geo = member?.GeoObject;
             if (!geo) continue;
             const place = parseGeoObject(geo, places.length);
-            if (place) places.push(place);
+            if (place) places.push(localizePlace(place));
           }
           if (places.length) return places;
         }

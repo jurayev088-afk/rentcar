@@ -18,10 +18,15 @@ export default function WishlistCard() {
   return (
     <div className="min-h-screen bg-[var(--h-bg)] py-2 sm:py-10">
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
-        <div className="mb-2 flex items-center gap-2 text-sm text-[#6d7a73]">
-          <Link href={"/"}>Bosh sahifa</Link>
+        <div className="mb-2 flex items-center gap-2 text-sm text-[var(--h-muted)]">
+          <Link
+            href="/"
+            className="text-[var(--h-muted)] no-underline hover:text-[var(--h-green-text)]"
+          >
+            Bosh sahifa
+          </Link>
           <span>/</span>
-          <span className="font-semibold text-[#1f2d25]">Sevimlilar</span>
+          <span className="font-semibold text-[var(--h-ink)]">Sevimlilar</span>
         </div>
 
         {isLoading ? (
