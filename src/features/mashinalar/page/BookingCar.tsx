@@ -1,6 +1,13 @@
 "use client";
 
-import { Button, Form, Input, Upload, type UploadFile } from "antd";
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  type UploadFile,
+  type UploadProps,
+} from "antd";
 import {
   CalendarOutlined,
   CloudUploadOutlined,
@@ -20,7 +27,10 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useCreateBooking } from "@/src/hooks/use-bookings";
 import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 import { useCar } from "@/src/hooks/use-cars";
-import { uploadImageFile } from "@/src/lib/upload-media";
+import {
+  isPersistedMediaUrl,
+  uploadImageFile,
+} from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { COMPANY_CONFIRM_WAIT_LABEL } from "@/src/lib/format";
 import { useUser } from "@/src/constants/UseMeContext";
@@ -53,7 +63,8 @@ type BookingFormValues = {
   pravaImg?: UploadFile[];
 };
 
-const IMAGE_MIME = /^image\/(jpeg|jpg|png|webp|avif)$/i;
+const IMAGE_MIME = /^image\/(jpeg|jpg|png|webp|avif|heic|heif)$/i;
+const IMAGE_EXT = /\.(jpe?g|png|webp|avif|heic|heif)$/i;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 function bookingDayCount(start: Dayjs, end: Dayjs) {
@@ -75,23 +86,11 @@ function overlapsBusy(start: Dayjs, end: Dayjs, ranges: BusyRange[]) {
   });
 }
 
-function firstFreeWindow(minDays: number, ranges: BusyRange[]) {
-  let start = dayjs()
-    .add(1, "day")
-    .hour(12)
-    .minute(0)
-    .second(0)
-    .millisecond(0);
-
-  for (let i = 0; i < 366; i += 1) {
-    const end = start.add(minDays, "day");
-    if (!overlapsBusy(start, end, ranges)) {
-      return { start, end };
-    }
-    start = start.add(1, "day");
-  }
-
-  return { start, end: start.add(minDays, "day") };
+/** Olish — bugun; qaytarish — bugun + minDays (1 kun → ertaga, 2 kun → +2) */
+function defaultRentalWindow(minDays: number) {
+  const days = Math.max(1, minDays);
+  const start = dayjs().hour(12).minute(0).second(0).millisecond(0);
+  return { start, end: start.add(days, "day") };
 }
 
 function dayTouchesBusy(date: Dayjs, ranges: BusyRange[]) {
@@ -103,12 +102,36 @@ function savedUpload(
   name: string,
   uid: string,
 ): UploadFile[] {
-  if (!url) return [];
-  return [{ uid, name, status: "done", url }];
+  if (!isPersistedMediaUrl(url)) return [];
+  return [{ uid, name, status: "done", url: url!.trim() }];
+}
+
+function fileFromUpload(item?: UploadFile): File | undefined {
+  const origin = item?.originFileObj;
+  if (origin instanceof File) return origin;
+  return undefined;
+}
+
+function persistedUrlFromUpload(item?: UploadFile): string | undefined {
+  if (!item) return undefined;
+  const response = item.response as { url?: string } | undefined;
+  const candidates = [response?.url, item.url];
+  return candidates.find((value) => isPersistedMediaUrl(value));
+}
+
+function withUploadUrl(list: UploadFile[]): UploadFile[] {
+  return list.slice(-1).map((item) => {
+    const url = persistedUrlFromUpload(item);
+    return url ? { ...item, url, status: "done" as const } : item;
+  });
 }
 
 function validateImageFile(file: File) {
-  if (!IMAGE_MIME.test(file.type)) {
+  const namedOk = IMAGE_EXT.test(file.name || "");
+  if (file.type && !IMAGE_MIME.test(file.type) && !namedOk) {
+    return "Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm";
+  }
+  if (!file.type && !namedOk) {
     return "Faqat JPEG, PNG, WebP yoki AVIF formatidagi rasm";
   }
   if (file.size > MAX_IMAGE_BYTES) {
@@ -295,6 +318,34 @@ export default function BookingCar() {
     }
   };
 
+  const docUploadProps: Pick<
+    UploadProps,
+    "customRequest" | "beforeUpload" | "accept"
+  > = {
+    accept: "image/jpeg,image/png,image/webp,image/avif,image/*",
+    beforeUpload: (file) => {
+      const invalid = validateImageFile(file);
+      if (invalid) {
+        showNotice("error", invalid);
+        return Upload.LIST_IGNORE;
+      }
+      return true;
+    },
+    customRequest: async (options) => {
+      const { file, onSuccess, onError } = options;
+      try {
+        const raw = file as File;
+        const url = await uploadImageFile(raw);
+        onSuccess?.({ url });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Rasm serverga yuklanmadi";
+        showNotice("error", message);
+        onError?.(err instanceof Error ? err : new Error(message));
+      }
+    },
+  };
+
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current) {
@@ -325,7 +376,7 @@ export default function BookingCar() {
 
     const saved = loadRenterBookingProfile(user.id);
 
-    const { start, end } = firstFreeWindow(minDays, []);
+    const { start, end } = defaultRentalWindow(minDays);
 
     const savedPassportFile = savedUpload(
       saved?.passportImg,
@@ -356,26 +407,15 @@ export default function BookingCar() {
 
     const start = form.getFieldValue("startAt") as Dayjs | undefined;
     const end = form.getFieldValue("endAt") as Dayjs | undefined;
+    const { start: todayStart, end: todayEnd } = defaultRentalWindow(minDays);
 
     if (!start) {
-      const next = firstFreeWindow(minDays, busyRanges);
-      form.setFieldsValue({ startAt: next.start, endAt: next.end });
-      return;
-    }
-
-    const nextEnd =
-      !end || bookingDayCount(start, end) < minDays
-        ? start.add(minDays, "day")
-        : end;
-
-    if (overlapsBusy(start, nextEnd, busyRanges)) {
-      const next = firstFreeWindow(minDays, busyRanges);
-      form.setFieldsValue({ startAt: next.start, endAt: next.end });
+      form.setFieldsValue({ startAt: todayStart, endAt: todayEnd });
       return;
     }
 
     if (!end || bookingDayCount(start, end) < minDays) {
-      form.setFieldValue("endAt", nextEnd);
+      form.setFieldValue("endAt", start.add(minDays, "day"));
     }
   }, [apiCar, form, minDays]);
 
@@ -520,23 +560,33 @@ export default function BookingCar() {
       emptyMessage: string,
       failMessage: string,
     ) => {
-      const raw = list[0]?.originFileObj as File | undefined;
-      const existingUrl =
-        typeof list[0]?.url === "string" ? list[0].url : undefined;
+      const item = list[0];
+      const existing = persistedUrlFromUpload(item);
+      if (existing) return existing;
 
-      if (!raw && !existingUrl) {
-        throw new Error(emptyMessage);
-      }
-
+      const raw = fileFromUpload(item);
       if (raw) {
         const invalid = validateImageFile(raw);
         if (invalid) throw new Error(invalid);
         const uploaded = await uploadImageFile(raw);
-        if (!uploaded) throw new Error(failMessage);
+        if (!isPersistedMediaUrl(uploaded)) throw new Error(failMessage);
         return uploaded;
       }
 
-      return existingUrl as string;
+      const preview = typeof item?.url === "string" ? item.url : "";
+      if (preview.startsWith("blob:") || preview.startsWith("data:")) {
+        const blob = await fetch(preview).then((res) => res.blob());
+        const file = new File(
+          [blob],
+          item?.name || "document.jpg",
+          { type: blob.type || "image/jpeg" },
+        );
+        const uploaded = await uploadImageFile(file);
+        if (!isPersistedMediaUrl(uploaded)) throw new Error(failMessage);
+        return uploaded;
+      }
+
+      throw new Error(emptyMessage);
     };
 
     if (passportList.length === 0) {
@@ -579,6 +629,8 @@ export default function BookingCar() {
         endAt: values.endAt.toDate().toISOString(),
         comment: values.comment?.trim() || undefined,
         licenseImageUrl,
+        passportFile: fileFromUpload(passportList[0]),
+        licenseFile: fileFromUpload(fileList[0]),
       });
 
       if (user?.id) {
@@ -688,6 +740,14 @@ export default function BookingCar() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
+          onValuesChange={(changed, all) => {
+            const start = all.startAt as Dayjs | undefined;
+            if (!changed.startAt || !start?.isValid()) return;
+            const end = all.endAt as Dayjs | undefined;
+            if (!end || bookingDayCount(start, end) < minDays) {
+              form.setFieldValue("endAt", start.add(minDays, "day"));
+            }
+          }}
           onFinishFailed={({ errorFields }) => {
             const firstError = errorFields[0];
             const msg =
@@ -823,20 +883,12 @@ export default function BookingCar() {
               >
                 <Upload
                   listType="picture-card"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
                   maxCount={1}
                   fileList={passportList}
                   className="rent-bron-upload"
-                  beforeUpload={(file) => {
-                    const invalid = validateImageFile(file);
-                    if (invalid) {
-                      showNotice("error", invalid);
-                      return Upload.LIST_IGNORE;
-                    }
-                    return false;
-                  }}
+                  {...docUploadProps}
                   onChange={({ fileList: next }) => {
-                    const one = next.slice(-1);
+                    const one = withUploadUrl(next);
                     setPassportList(one);
                     form.setFieldValue("passportImg", one);
                     form.validateFields(["passportImg"]).catch(() => {});
@@ -877,21 +929,12 @@ export default function BookingCar() {
               >
                 <Upload
                   listType="picture-card"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
                   maxCount={1}
                   fileList={fileList}
                   className="rent-bron-upload"
-                  beforeUpload={(file) => {
-                    const invalid = validateImageFile(file);
-                    if (invalid) {
-                      showNotice("error", invalid);
-                      return Upload.LIST_IGNORE;
-                    }
-                    return false;
-                  }}
+                  {...docUploadProps}
                   onChange={({ fileList: next }) => {
-                    const one = next.slice(-1);
-
+                    const one = withUploadUrl(next);
                     setFileList(one);
                     form.setFieldValue("pravaImg", one);
                     form.validateFields(["pravaImg"]).catch(() => {});

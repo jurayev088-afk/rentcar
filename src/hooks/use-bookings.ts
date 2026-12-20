@@ -103,8 +103,30 @@ export function useCreateBooking() {
       birthDate?: string;
       licenseImageUrl: string;
       comment?: string;
+      passportFile?: File;
+      licenseFile?: File;
     }) => {
-      const { data } = await api.post<ApiBooking>("/bronlar", payload);
+      const form = new FormData();
+      form.append("carId", payload.carId);
+      form.append("startAt", payload.startAt);
+      form.append("endAt", payload.endAt);
+      form.append("firstName", payload.firstName);
+      form.append("lastName", payload.lastName);
+      form.append("phone", payload.phone);
+      form.append("passportImageUrl", payload.passportImageUrl);
+      form.append("licenseImageUrl", payload.licenseImageUrl);
+      if (payload.birthDate) form.append("birthDate", payload.birthDate);
+      if (payload.comment) form.append("comment", payload.comment);
+      if (payload.passportNumber) {
+        form.append("passportNumber", payload.passportNumber);
+      }
+      if (payload.passportFile) {
+        form.append("passport", payload.passportFile, payload.passportFile.name);
+      }
+      if (payload.licenseFile) {
+        form.append("license", payload.licenseFile, payload.licenseFile.name);
+      }
+      const { data } = await api.post<ApiBooking>("/bronlar", form);
       return data;
     },
     onSuccess: () => {

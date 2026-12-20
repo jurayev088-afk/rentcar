@@ -40,14 +40,16 @@ api.interceptors.request.use(
     if (accessToken && !isPublicAuthUrl(config.url)) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
-    // FormData uchun default application/json ni olib tashlash (boundary kerak)
+    // FormData: browser/axios boundary qo‘ysin — application/json yozilmasin
     if (typeof FormData !== "undefined" && config.data instanceof FormData) {
-      if (typeof config.headers?.set === "function") {
-        config.headers.set("Content-Type", false as unknown as string);
-      } else if (config.headers) {
-        delete (config.headers as Record<string, unknown>)["Content-Type"];
-        delete (config.headers as Record<string, unknown>)["content-type"];
-      }
+      const headers = config.headers as {
+        delete?: (name: string) => void;
+        set?: (name: string, value: unknown) => void;
+      } & Record<string, unknown>;
+      headers.delete?.("Content-Type");
+      headers.delete?.("content-type");
+      delete headers["Content-Type"];
+      delete headers["content-type"];
     }
     return config;
   },
