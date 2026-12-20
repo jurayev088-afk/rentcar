@@ -83,7 +83,7 @@ export default function BrandMark({
 
   return (
     <span
-      className={`relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-white ${className}`}
+      className={`brand-logo-plate relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-white ${className}`}
       style={{ width: size, height: size }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

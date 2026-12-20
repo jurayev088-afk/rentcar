@@ -1041,3 +1041,146 @@ button:disabled,
 .rentocar-ym-hide-open-button .ymaps3--controls {
   display: none !important;
 }
+
+/* Home theme tokens — light default, .home-dark almashtiradi */
+.home-shell {
+  --h-bg: #eff0f2;
+  --h-nav: rgba(255, 255, 255, 0.94);
+  --h-card: #ffffff;
+  --h-ink: #1f2d25;
+  --h-muted: #6d7a73;
+  --h-line: #e5e9e7;
+  --h-green: #00863e;
+  --h-green-text: #00863e;
+  --h-green-soft: #eaf6ef;
+  --h-logo-plate: #f6faf7;
+  --h-footer: #242729;
+  background: var(--h-bg);
+  color: var(--h-ink);
+}
+
+.home-shell.home-dark {
+  color-scheme: dark;
+  --h-bg: #0c1210;
+  --h-nav: rgba(12, 18, 16, 0.94);
+  --h-card: #151e19;
+  --h-ink: #e8eeea;
+  --h-muted: #9aa89f;
+  --h-line: #2a3a32;
+  --h-green: #00863e;
+  --h-green-text: #3dcf7a;
+  --h-green-soft: #163226;
+  --h-logo-plate: #eef3ef;
+  --h-footer: #0a100e;
+  --background: #0c1210;
+  --foreground: #e8eeea;
+}
+
+.home-dark article.group {
+  background: #151e19 !important;
+  border-color: #2a3a32 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+.home-dark article.group:hover {
+  border-color: rgba(0, 134, 62, 0.5) !important;
+}
+
+.home-dark article.group h2,
+.home-dark article.group .text-\[\#1a1a1a\] {
+  color: #e8eeea !important;
+}
+
+.home-dark article.group .text-\[\#8a9690\] {
+  color: #9aa89f !important;
+}
+
+.home-dark article.group .bg-\[\#f3f5f4\] {
+  background-color: #1c2922 !important;
+}
+
+.home-dark article.group .bg-\[\#eaf6ef\] {
+  background-color: #163226 !important;
+}
+
+.home-dark article.group .ring-\[\#c6e5d1\] {
+  --tw-ring-color: #2a3a32;
+}
+
+.home-light nav[aria-label="Mobil navigatsiya"] {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: #e8ecea !important;
+}
+
+.home-dark nav[aria-label="Mobil navigatsiya"] {
+  background: rgba(12, 18, 16, 0.94) !important;
+  border-color: #24352c !important;
+}
+
+.home-dark nav[aria-label="Mobil navigatsiya"] .bg-\[\#eaf6ef\] {
+  background-color: #163226 !important;
+}
+
+.home-dark nav[aria-label="Mobil navigatsiya"] .ring-white {
+  --tw-ring-color: #0c1210;
+}
+
+.home-dark .border-\[\#e2e7e4\] {
+  border-color: #2a3a32 !important;
+}
+
+.home-dark .bg-white:not(.brand-logo-plate):not(.home-keep-white) {
+  background-color: var(--h-card) !important;
+}
+
+.home-dark .brand-logo-plate {
+  background: var(--h-logo-plate) !important;
+}
+
+.home-dark .company-logo-fallback {
+  background: var(--h-green-soft) !important;
+  color: var(--h-green-text) !important;
+}
+
+.home-dark .company-logo-img {
+  background: var(--h-green-soft) !important;
+}
+
+.home-dark #top-companies {
+  background: var(--h-bg);
+}
+
+.home-dark input {
+  color: #e8eeea !important;
+}
+
+.home-dark input::placeholder {
+  color: #8d9892 !important;
+}
+
+.home-dark .bg-\[\#f5f7f6\] {
+  background-color: #1c2922 !important;
+}
+
+.home-dark .text-\[\#1f2d25\],
+.home-dark .text-\[\#1c2a22\],
+.home-dark .text-\[\#29362f\],
+.home-dark .text-\[\#173c27\] {
+  color: #e8eeea !important;
+}
+
+.home-dark .bg-\[\#eaf6ef\],
+.home-dark .bg-\[\#f3f6f4\],
+.home-dark .bg-\[\#f0f3f1\],
+.home-dark .bg-\[\#eff8f2\] {
+  background-color: #163226 !important;
+}
+
+.home-dark .border-\[\#c6e5d1\],
+.home-dark .border-\[\#e9eeeb\] {
+  border-color: #2a3a32 !important;
+}
+
+.home-dark .bg-\[\#edf0ee\] {
+  background-color: #24352c !important;
+}

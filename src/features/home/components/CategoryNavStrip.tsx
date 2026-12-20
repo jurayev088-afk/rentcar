@@ -12,14 +12,7 @@ const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
 
 const cardThemes = [
-  "from-[#e8f5ed] via-[#f4faf6] to-[#ffffff]",
-  "from-[#eaf6ef] via-[#f6faf7] to-[#ffffff]",
-  "from-[#e6f3eb] via-[#f3f9f5] to-[#ffffff]",
-  "from-[#ebf6f0] via-[#f5faf7] to-[#ffffff]",
-  "from-[#e9f5ee] via-[#f4faf6] to-[#ffffff]",
-  "from-[#eaf6ef] via-[#f6fbf8] to-[#ffffff]",
-  "from-[#e7f4ec] via-[#f3f9f5] to-[#ffffff]",
-  "from-[#ecf7f1] via-[#f6faf7] to-[#ffffff]",
+  "from-[var(--h-green-soft)] via-[var(--h-card)] to-[var(--h-card)]",
 ];
 
 function categoryHint(label: string) {
@@ -48,25 +41,25 @@ function CategoryCard({
     nameUz: category.nameUz,
     slug: category.slug,
   })}?v=4`;
-  const theme = cardThemes[index % cardThemes.length];
+  const theme = cardThemes[0];
 
   return (
     <Link
       href={`/cars?categoryId=${encodeURIComponent(category.id)}`}
       prefetch
-      className={`relative flex h-[128px] w-full overflow-hidden rounded-[20px] bg-gradient-to-r ${theme} no-underline ring-1 ring-[#d7e8dd] active:opacity-95 sm:h-[148px] sm:rounded-[22px] sm:transition sm:hover:ring-[#b9dfc6]`}
+      className={`relative flex h-[128px] w-full overflow-hidden rounded-[20px] bg-gradient-to-r ${theme} no-underline ring-1 ring-[var(--h-line)] active:opacity-95 sm:h-[148px] sm:rounded-[22px] sm:transition sm:hover:ring-[#00863e]/50`}
     >
       <div className="relative z-[2] flex w-[38%] min-w-0 flex-col justify-between py-3.5 pl-3.5 pr-1 sm:w-[36%] sm:py-4 sm:pl-4">
         <div>
-          <h3 className="m-0 text-[14px] font-extrabold leading-tight tracking-tight text-[#1f2d25] sm:text-[16px]">
+          <h3 className="m-0 text-[14px] font-extrabold leading-tight tracking-tight text-[var(--h-ink)] sm:text-[16px]">
             {label}
           </h3>
-          <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[#6d7a73] sm:mt-1.5 sm:text-[11px]">
+          <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--h-muted)] sm:mt-1.5 sm:text-[11px]">
             {categoryHint(label)}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#00863e] sm:text-[12px]">
+        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--h-green-text)] sm:text-[12px]">
           Ko‘rish
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
         </span>

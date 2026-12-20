@@ -28,7 +28,7 @@ function Stars({ value }: { value: number }) {
             className={`h-3 w-3 ${
               filled
                 ? "fill-[#f5b301] text-[#f5b301]"
-                : "text-[#e2e6e3]"
+                : "text-[var(--h-line)]"
             }`}
           />
         );
@@ -60,10 +60,10 @@ function CompanyCard({
   return (
     <Link
       href={`/kompaniyalar/${company.id}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-white/70 bg-white no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] active:opacity-95 sm:transition sm:hover:border-[#b9dfc6]"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-[var(--h-line)] bg-[var(--h-card)] no-underline shadow-[0_8px_22px_rgba(16,37,26,0.08)] active:opacity-95 sm:transition sm:hover:border-[#00863e]/50"
     >
-      <div className="relative h-[118px] overflow-hidden bg-[#eaf6ef] sm:h-[132px]">
-        <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-white shadow-[0_6px_16px_rgba(16,37,26,0.1)] ring-1 ring-[#d7e8dd]">
+      <div className="relative h-[118px] overflow-hidden bg-[var(--h-green-soft)] sm:h-[132px]">
+        <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-[var(--h-card)] shadow-[0_6px_16px_rgba(16,37,26,0.12)] ring-1 ring-[var(--h-line)]">
           <CompanyLogoMark
             logoUrl={company.logoUrl}
             name={company.name}
@@ -71,7 +71,7 @@ function CompanyCard({
           />
         </div>
 
-        <span className="absolute left-2 top-2 z-[2] inline-flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#00863e] shadow-sm ring-1 ring-[#b9dfc6]">
+        <span className="absolute left-2 top-2 z-[2] inline-flex items-center gap-0.5 rounded-full bg-[var(--h-card)]/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--h-green-text)] shadow-sm ring-1 ring-[#00863e]/40">
           <BadgeCheck className="h-2.5 w-2.5" aria-hidden />
           Top
         </span>
@@ -85,14 +85,14 @@ function CompanyCard({
 
       <div className="relative flex flex-1 flex-col px-2.5 pb-2.5 pt-2.5 sm:px-3 sm:pb-3">
         <div className="mb-1.5 flex items-start justify-between gap-1.5">
-          <h3 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold tracking-tight text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-sm">
+          <h3 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold tracking-tight text-[var(--h-ink)] transition group-hover:text-[var(--h-green-text)] sm:text-sm">
             {company.name}
           </h3>
-          <div className="shrink-0 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef]">
-            <p className="m-0 text-[8px] font-bold uppercase tracking-wide text-[#8a9690]">
+          <div className="shrink-0 rounded-lg bg-[var(--h-green-soft)] px-1.5 py-1 text-center ring-1 ring-[var(--h-line)]">
+            <p className="m-0 text-[8px] font-bold uppercase tracking-wide text-[var(--h-muted)]">
               Reyting
             </p>
-            <p className="m-0 text-sm font-extrabold leading-none text-[#1f2d25]">
+            <p className="m-0 text-sm font-extrabold leading-none text-[var(--h-ink)]">
               {rating.toFixed(1)}
             </p>
           </div>
@@ -106,12 +106,12 @@ function CompanyCard({
         </div>
 
         <div className="mt-2 flex flex-wrap gap-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf6ef] px-1.5 py-0.5 text-[10px] font-bold text-[#00863e]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--h-green-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--h-green-text)]">
             <Car className="h-2.5 w-2.5" aria-hidden />
             {carsCount} ta
           </span>
           {pickUsableAddress(company.address) && (
-            <span className="inline-flex max-w-full items-center gap-0.5 truncate rounded-full bg-[#f3f5f4] px-1.5 py-0.5 text-[10px] font-semibold text-[#5a675f]">
+            <span className="inline-flex max-w-full items-center gap-0.5 truncate rounded-full bg-[var(--h-green-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--h-muted)]">
               <MapPin className="h-2.5 w-2.5 shrink-0" aria-hidden />
               <span className="truncate">{pickUsableAddress(company.address)}</span>
             </span>
@@ -143,21 +143,21 @@ export default function TopCompanies({
   return (
     <section
       id="top-companies"
-      className="relative scroll-mt-24 overflow-hidden py-[clamp(24px,3vw,44px)]"
+      className="relative scroll-mt-24 overflow-hidden bg-[var(--h-bg)] py-[clamp(24px,3vw,44px)]"
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,134,62,0.07),_transparent_55%),linear-gradient(180deg,#f4f7f5_0%,#eef2f0_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,134,62,0.14),_transparent_55%)]"
       />
 
       <div className={`relative ${shell}`}>
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
-          <h2 className="m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] sm:text-[25px]">
+          <h2 className="m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--h-ink)] sm:text-[25px]">
             Top kompaniyalar
           </h2>
           <Link
             href="/kompaniyalar"
-            className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[#00863e] no-underline hover:underline"
+            className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
           >
             Hammasi
             <ArrowRight className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export default function TopCompanies({
         </div>
 
         {companies.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-white/70 px-4 py-6 text-sm text-[#6d7a73]">
+          <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-6 text-sm text-[var(--h-muted)]">
             {loading ? "Yuklanmoqda..." : "Hozircha kompaniyalar yo‘q."}
           </p>
         ) : (

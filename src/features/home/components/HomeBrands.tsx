@@ -9,7 +9,7 @@ const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
 
 const eyebrow =
-  "m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] sm:text-[25px]";
+  "m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--h-ink)] sm:text-[25px]";
 
 function BrandCard({
   brand,
@@ -22,16 +22,16 @@ function BrandCard({
     <Link
       href={`/cars?brand=${encodeURIComponent(brand)}`}
       prefetch
-      className="group flex h-full cursor-pointer flex-col items-center gap-1.5 rounded-[16px] border border-[#e5e9e7] bg-white px-2.5 py-3 no-underline shadow-[0_6px_18px_rgba(16,37,26,0.04)] active:opacity-95 sm:px-3 sm:py-3.5 sm:transition sm:hover:border-[#b9dfc6]"
+      className="group flex h-full cursor-pointer flex-col items-center gap-1.5 rounded-[16px] border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-3 no-underline shadow-[0_6px_18px_rgba(16,37,26,0.06)] active:opacity-95 sm:px-3 sm:py-3.5 sm:transition sm:hover:border-[#00863e]/50"
     >
-      <div className="flex h-12 w-full items-center justify-center rounded-xl bg-[#f6faf7] ring-1 ring-[#eaf6ef] transition group-hover:bg-[#eaf6ef] sm:h-14">
+      <div className="flex h-12 w-full items-center justify-center rounded-xl bg-[var(--h-logo-plate)] ring-1 ring-[var(--h-line)] transition group-hover:bg-[var(--h-green-soft)] sm:h-14">
         <BrandMark brand={brand} logoUrl={imageUrl} size={36} />
       </div>
       <div className="w-full text-center">
-        <p className="m-0 truncate text-[12px] font-bold text-[#1f2d25] sm:text-sm">
+        <p className="m-0 truncate text-[12px] font-bold text-[var(--h-ink)] sm:text-sm">
           {brandLabel(brand)}
         </p>
-        <p className="m-0 mt-0.5 text-[10px] font-medium text-[#00863e]">
+        <p className="m-0 mt-0.5 text-[10px] font-medium text-[var(--h-green-text)]">
           Ko‘rish
         </p>
       </div>
@@ -74,7 +74,7 @@ export default function HomeBrands({ data }: { data: HomeData }) {
         <p className={eyebrow}>Top Brandlar</p>
         <Link
           href="/brands"
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#00863e] no-underline hover:underline"
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
         >
           Hammasi
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />

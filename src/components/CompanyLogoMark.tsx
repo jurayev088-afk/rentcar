@@ -25,7 +25,7 @@ export default function CompanyLogoMark({
   if (!src || failed) {
     return (
       <span
-        className={`flex h-full w-full items-center justify-center bg-[#eaf6ef] font-extrabold text-[#00863e] ${
+        className={`company-logo-fallback flex h-full w-full items-center justify-center bg-[#eaf6ef] font-extrabold text-[#00863e] ${
           isBanner ? "text-5xl" : "text-[15px]"
         }`}
       >
@@ -45,8 +45,8 @@ export default function CompanyLogoMark({
       loading={isBanner ? "eager" : "lazy"}
       className={
         isBanner
-          ? "h-full w-full bg-white object-contain p-2"
-          : "h-full w-full bg-white object-contain p-0.5"
+          ? "company-logo-img h-full w-full bg-white object-contain p-2"
+          : "company-logo-img h-full w-full bg-white object-contain p-0.5"
       }
       onLoad={() => setFailed(false)}
       onError={() => setFailed(true)}

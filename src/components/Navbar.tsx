@@ -24,7 +24,8 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 
-import { ArrowRight, Bell, Heart, HeartIcon } from "lucide-react";
+import { ArrowRight, Bell, Heart, HeartIcon, Moon, Sun } from "lucide-react";
+import { useHomeTheme } from "../features/home/HomeTheme";
 import { App } from "antd";
 
 import { useUser } from "../constants/UseMeContext";
@@ -42,6 +43,8 @@ const navLinks = [
 
 export default function Navbar({ home = false }: { home?: boolean }) {
   const { message } = App.useApp();
+  const { theme, toggle: toggleTheme } = useHomeTheme();
+  const dark = home && theme === "dark";
   const pathname = usePathname();
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -131,10 +134,16 @@ export default function Navbar({ home = false }: { home?: boolean }) {
         ref={menuRef}
         className={`sticky top-0 z-50 w-full transition-all duration-300 ${
           mobileOpen
-            ? "h-[100dvh] overflow-y-auto bg-white"
-            : scrolled || !home
-              ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
-              : "border-b border-transparent bg-white/70 backdrop-blur-md"
+            ? dark
+              ? "h-[100dvh] overflow-y-auto bg-[#0c1210]"
+              : "h-[100dvh] overflow-y-auto bg-white"
+            : dark
+              ? scrolled
+                ? "border-b border-[#24352c] bg-[#0c1210]/95 shadow-[0_8px_28px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+                : "border-b border-transparent bg-[#0c1210]/80 backdrop-blur-md"
+              : scrolled || !home
+                ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
+                : "border-b border-transparent bg-white/70 backdrop-blur-md"
         }`}
         aria-label="Asosiy navigatsiya"
       >
@@ -144,7 +153,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             onClick={closeMobile}
             className="flex shrink-0 items-center transition-opacity hover:opacity-90"
           >
-            <RentoLogo className="w-[112px] sm:w-[128px] lg:w-[148px]" />
+            <RentoLogo
+              background={dark ? "dark" : "light"}
+              className="w-[112px] sm:w-[128px] lg:w-[148px]"
+            />
           </Link>
 
           <div className="hidden items-center gap-1 xl:flex">
@@ -157,8 +169,12 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                   key={href}
                   className={`relative rounded-full px-4 py-2 text-[13px] font-semibold transition-all ${
                     active
-                      ? "bg-[#eaf6ef] text-[#00863e]"
-                      : "text-[#3a463f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                      ? dark
+                        ? "bg-[#163226] text-[#3dcf7a]"
+                        : "bg-[#eaf6ef] text-[#00863e]"
+                      : dark
+                        ? "text-[#c5d4cc] hover:bg-[#163226]/70 hover:text-[#3dcf7a]"
+                        : "text-[#3a463f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                   }`}
                 >
                   {label}
@@ -186,8 +202,12 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               title="Sevimlilar"
               className={`relative hidden h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 lg:inline-flex ${
                 isActive("/sevimlilar")
-                  ? "border-[#00863e]/20 bg-[#eaf6ef] text-[#00863e] shadow-[0_4px_12px_rgba(0,134,62,0.12)]"
-                  : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-[#00863e]/30 hover:bg-[#eaf6ef] hover:text-[#00863e]"
+                  ? dark
+                    ? "border-[#00863e]/40 bg-[#163226] text-[#3dcf7a] shadow-[0_4px_12px_rgba(0,134,62,0.2)]"
+                    : "border-[#00863e]/20 bg-[#eaf6ef] text-[#00863e] shadow-[0_4px_12px_rgba(0,134,62,0.12)]"
+                  : dark
+                    ? "border-[#2a3a32] bg-[#151e19] text-[#c5d4cc] hover:border-[#00863e]/40 hover:bg-[#163226] hover:text-[#3dcf7a]"
+                    : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-[#00863e]/30 hover:bg-[#eaf6ef] hover:text-[#00863e]"
               }`}
             >
               <HeartIcon className="h-5 w-5" />
@@ -210,8 +230,12 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               className={`relative hidden h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 lg:inline-flex ${
                 isActive("/profile/renter/xabarlar") ||
                 isActive("/profile/owner/xabarlar")
-                  ? "border-[#b9dfc6] bg-[#eaf6ef] text-[#00863e]"
-                  : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-[#b9dfc6] hover:bg-[#f6faf7] hover:text-[#00863e]"
+                  ? dark
+                    ? "border-[#00863e]/40 bg-[#163226] text-[#3dcf7a]"
+                    : "border-[#b9dfc6] bg-[#eaf6ef] text-[#00863e]"
+                  : dark
+                    ? "border-[#2a3a32] bg-[#151e19] text-[#c5d4cc] hover:border-[#00863e]/40 hover:bg-[#163226] hover:text-[#3dcf7a]"
+                    : "border-[#e5e9e7] bg-white text-[#4a5650] hover:border-[#b9dfc6] hover:bg-[#f6faf7] hover:text-[#00863e]"
               }`}
             >
               <Bell className="h-[18px] w-[18px]" />
@@ -229,13 +253,19 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               aria-label={
                 fullName ? `Shaxsiy kabinet: ${fullName}` : "Ro‘yxatdan o‘tish"
               }
-              className="group hidden h-11 max-w-[180px] items-center gap-2 rounded-full border border-[#e5e9e7] bg-white py-1 pl-1 pr-3.5 transition-all hover:border-[#b9dfc6] hover:bg-[#f6faf7] lg:flex"
+              className={`group hidden h-11 max-w-[180px] items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 transition-all lg:flex ${
+                dark
+                  ? "border-[#2a3a32] bg-[#151e19] hover:border-[#00863e]/40 hover:bg-[#163226]"
+                  : "border-[#e5e9e7] bg-white hover:border-[#b9dfc6] hover:bg-[#f6faf7]"
+              }`}
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00863e] text-[13px] font-bold text-white shadow-[0_3px_8px_rgba(0,134,62,0.25)]">
                 {initial ?? <UserOutlined />}
               </span>
               <span className="hidden min-w-0 sm:block">
-                <span className="block truncate text-[12px] font-bold leading-tight text-[#1f2d25]">
+                <span
+                  className={`block truncate text-[12px] font-bold leading-tight ${dark ? "text-[#e8eeea]" : "text-[#1f2d25]"}`}
+                >
                   {accountLabel}
                 </span>
                 <span className="block text-[10px] font-semibold leading-tight text-[#00863e]">
@@ -244,13 +274,37 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               </span>
             </Link>
 
+            {home ? (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+                title={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11 ${
+                  dark
+                    ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a] hover:border-[#00863e]/40 hover:bg-[#163226]"
+                    : "border-[#e5e9e7] bg-white text-[#00863e] hover:border-[#b9dfc6] hover:bg-[#eaf6ef]"
+                }`}
+              >
+                {dark ? (
+                  <Sun className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                )}
+              </button>
+            ) : null}
+
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
               className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-all xl:hidden ${
                 mobileOpen
-                  ? "bg-[#eaf6ef] text-[#00863e]"
-                  : "bg-transparent text-[#1a1a1a] hover:bg-[#f3f6f4]"
+                  ? dark
+                    ? "bg-[#163226] text-[#3dcf7a]"
+                    : "bg-[#eaf6ef] text-[#00863e]"
+                  : dark
+                    ? "bg-transparent text-[#e8eeea] hover:bg-[#163226]"
+                    : "bg-transparent text-[#1a1a1a] hover:bg-[#f3f6f4]"
               }`}
               aria-label={mobileOpen ? "Menyuni yopish" : "Menyuni ochish"}
               aria-expanded={mobileOpen}
@@ -268,7 +322,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
         {mobileOpen && (
           <div
             id="rent-mobile-menu"
-            className="absolute inset-x-0 top-[56px] z-50 min-h-[calc(100dvh-56px)] border-t border-[#e9eeeb] bg-white px-3 py-4 shadow-[0_14px_32px_rgba(16,37,26,0.12)] sm:top-[68px] sm:min-h-[calc(100dvh-68px)] sm:px-5 sm:py-4 xl:hidden"
+            className={`absolute inset-x-0 top-[56px] z-50 min-h-[calc(100dvh-56px)] border-t px-3 py-4 sm:top-[68px] sm:min-h-[calc(100dvh-68px)] sm:px-5 sm:py-4 xl:hidden ${
+              dark
+                ? "border-[#24352c] bg-[#0c1210] shadow-[0_14px_32px_rgba(0,0,0,0.4)]"
+                : "border-[#e9eeeb] bg-white shadow-[0_14px_32px_rgba(16,37,26,0.12)]"
+            }`}
           >
             <div className="mb-2 lg:hidden">
               <NavbarSearch className="!gap-2 !px-3 !py-1.5" />

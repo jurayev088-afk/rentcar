@@ -11,7 +11,7 @@ const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
 
 const eyebrow =
-  "m-0 text-[25px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] ";
+  "m-0 text-[25px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--h-ink)] ";
 
 export default function PopularCars({
   data,
@@ -39,7 +39,7 @@ export default function PopularCars({
       <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
         <p className={eyebrow}>Top Moshinalar</p>
         <Link
-          className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[#00863e] no-underline hover:underline"
+          className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
           href="/top-mashinalar"
         >
           Hammasi
@@ -48,7 +48,7 @@ export default function PopularCars({
       </div>
 
       {cars.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-[#f6faf7] px-4 py-6 text-sm text-[#6d7a73]">
+        <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-6 text-sm text-[var(--h-muted)]">
           {loading ? "Yuklanmoqda..." : "Hozircha mashinalar yo‘q."}
         </p>
       ) : (

@@ -16,7 +16,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
     <footer
       className={
         home
-          ? "bg-[#242729] py-4 text-[#dfe2e3] sm:py-5"
+          ? "border-t border-[var(--h-line)] bg-[var(--h-footer)] py-4 text-[#dfe2e3] sm:py-5"
           : "mt-6 bg-[#141718] py-4 text-[#dfe2e3] sm:mt-8 sm:py-5"
       }
     >

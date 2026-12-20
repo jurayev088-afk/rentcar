@@ -14,7 +14,7 @@ export default function Header2() {
         <div className="pointer-events-none absolute -left-14 top-1/2 h-[195px] w-[195px] -translate-y-1/2 rounded-full border border-white/[0.06] sm:-left-12 sm:h-[245px] sm:w-[245px] lg:-left-10 lg:h-[285px] lg:w-[285px]" />
 
         <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3 pl-1 sm:gap-4 sm:pl-2 lg:gap-5">
-          <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_rgba(0,0,0,0.12)] sm:h-[72px] sm:w-[72px] lg:h-[84px] lg:w-[84px]">
+          <div className="home-keep-white flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_rgba(0,0,0,0.12)] sm:h-[72px] sm:w-[72px] lg:h-[84px] lg:w-[84px]">
             <Image
               src={logo}
               alt="RentoCar"
