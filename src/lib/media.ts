@@ -140,7 +140,7 @@ export function brandImage(brand: string, apiLogo?: string | null) {
 export function apiOrigin() {
   const base =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-    "http://localhost:3000/api/v1";
+    "http://127.0.0.1:3001/api/v1";
   return base.replace(/\/api\/v1$/i, "") || base;
 }
 

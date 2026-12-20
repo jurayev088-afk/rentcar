@@ -6,12 +6,9 @@ import type { ColumnsType } from "antd/es/table";
 import {
   Search,
   CalendarDays,
-  CarFront,
-  Clock,
   XCircle,
   Star,
   MoreVertical,
-  Phone,
   Trash2,
 } from "lucide-react";
 
@@ -24,7 +21,9 @@ import {
   useRateBooking,
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
+import { useMarkHubSeen } from "@/src/hooks/use-mark-hub-seen";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { bookingFingerprint } from "@/src/lib/hub-unseen";
 import { formatMoney } from "@/src/lib/format";
 import { bookingPassportSrc, resolveMediaUrl } from "@/src/lib/media";
 import { CarRenterStatus } from "@/src/types";
@@ -114,6 +113,15 @@ export default function BronlarTable() {
     () => (data?.items ?? []).map(mapBooking),
     [data?.items],
   );
+  const seenItems = useMemo(
+    () =>
+      (data?.items ?? []).map((item) => ({
+        id: item.id,
+        fingerprint: bookingFingerprint(item.status),
+      })),
+    [data?.items],
+  );
+  useMarkHubSeen("my-bookings", seenItems, !isLoading && Boolean(data));
 
   const handleCancel = async (id: string) => {
     try {
@@ -131,8 +139,6 @@ export default function BronlarTable() {
     }
     modal.confirm({
       title: "Hammasini o‘chirmoqchimisiz?",
-      content:
-        "Barcha bronlar shu sahifadan yashiriladi. CRM va to‘lovlar o‘chmaydi.",
       okText: "Ha, hammasini o‘chirish",
       cancelText: "Yo‘q",
       okButtonProps: { danger: true },
@@ -239,7 +245,7 @@ export default function BronlarTable() {
         icon: <XCircle size={15} className="text-red-500" />,
         danger: true,
         onClick: () => {
-          Modal.confirm({
+          modal.confirm({
             title: "Bronni bekor qilmoqchimisiz?",
             content: "Ijara boshlanishidan oldin bekor qilishingiz mumkin.",
             okText: "Ha, bekor qilish",
@@ -284,9 +290,10 @@ export default function BronlarTable() {
       <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items }}>
         <Button
           type="text"
+          size="small"
           shape="circle"
-          icon={<MoreVertical size={20} />}
-          className="!flex !items-center !justify-center !text-[#536159]"
+          icon={<MoreVertical size={16} />}
+          className="!flex !h-8 !w-8 !items-center !justify-center !bg-[#f3f6f4] !text-[#536159]"
         />
       </Dropdown>
     );
@@ -414,294 +421,191 @@ export default function BronlarTable() {
   ];
 
   return (
-    <div className="w-full min-w-0 space-y-6">
-      {/* Sahifa sarlavhasi */}
-      <div className="hidden flex-col justify-between gap-4 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:flex md:flex-row md:items-center md:p-6">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
-            Ijarachi kabineti
-          </p>
+    <div className="w-full min-w-0 space-y-3">
+      <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
+        <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
+          Ijarachi kabineti
+        </p>
+        <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
+          Mening bronlarim
+        </h1>
+        <p className="mt-1 text-sm text-[#6d7a73]">
+          Avtomobil ijaralaringizni boshqaring.
+        </p>
+      </div>
 
-          <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
-            Mening bronlarim
-          </h1>
-
-          <p className="mt-1 text-sm text-[#6d7a73]">
-            Avtomobil ijaralaringizni boshqaring va kuzatib boring
+      <div className="grid grid-cols-4 gap-1.5">
+        <div className="min-w-0 rounded-xl border border-[#e5e9e7] bg-[#f6faf7] px-1.5 py-2 text-center">
+          <p className="text-[9px] leading-tight text-[#8d9892]">Jami</p>
+          <p className="mt-0.5 text-base font-bold text-[#1f2d25]">{total}</p>
+        </div>
+        <div className="min-w-0 rounded-xl border border-[#f0d4a8] bg-[#fff4e5] px-1.5 py-2 text-center">
+          <p className="text-[9px] leading-tight text-[#c47a10]">Kutilmoqda</p>
+          <p className="mt-0.5 text-base font-bold text-[#c47a10]">{pending}</p>
+        </div>
+        <div className="min-w-0 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-1.5 py-2 text-center">
+          <p className="text-[9px] leading-tight text-[#1d6fb8]">Tasdiqlangan</p>
+          <p className="mt-0.5 text-base font-bold text-[#1d6fb8]">
+            {confirmed}
           </p>
         </div>
-
-        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#d7e8dd] bg-[#f6faf7] px-4 py-3 md:self-auto">
-          <CalendarDays size={18} className="text-[#00863e]" />
-
-          <span className="text-sm font-semibold text-[#3f4b44]">
-            Jami {total} ta bron
-          </span>
+        <div className="min-w-0 rounded-xl border border-red-100 bg-red-50 px-1.5 py-2 text-center">
+          <p className="text-[9px] leading-tight text-red-600">Bekor</p>
+          <p className="mt-0.5 text-base font-bold text-red-600">{cancelled}</p>
         </div>
       </div>
 
-      {/* Statistika */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
-        {[
-          {
-            title: "Jami bronlar",
-            value: total,
-            icon: CarFront,
-            tone: "bg-[#eaf6ef] text-[#00863e]",
-          },
-          {
-            title: "Kutilmoqda",
-            value: pending,
-            icon: Clock,
-            tone: "bg-[#fff4e5] text-[#c47a10]",
-          },
-          {
-            title: "Tasdiqlangan",
-            value: confirmed,
-            icon: CalendarDays,
-            tone: "bg-[#e7f3ff] text-[#1d6fb8]",
-          },
-          {
-            title: "Bekor qilingan",
-            value: cancelled,
-            icon: XCircle,
-            tone: "bg-red-50 text-red-600",
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div
-              key={item.title}
-              className="min-w-0 rounded-3xl border border-[#e5e9e7] bg-white p-4 shadow-[0_8px_24px_rgba(16,37,26,0.03)] sm:p-5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-xs text-[#6d7a73] sm:text-sm">
-                    {item.title}
-                  </p>
-
-                  <h2 className="mt-2 text-2xl font-bold text-[#1f2d25] sm:text-3xl">
-                    {item.value}
-                  </h2>
-                </div>
-
-                <div
-                  className={`shrink-0 rounded-xl p-2.5 sm:p-3 ${item.tone}`}
-                >
-                  <Icon size={20} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      <div className="flex flex-col gap-2">
+        <Input
+          allowClear
+          prefix={<Search size={15} className="text-[#9aa59e]" />}
+          placeholder="Qidirish..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="!h-10 !rounded-xl !border !border-[#d7e8dd] !bg-white !text-[13px] !shadow-[0_1px_2px_rgba(16,37,26,0.04)] hover:!border-[#00863e] focus-within:!border-[#00863e] focus-within:!shadow-[0_0_0_3px_rgba(0,134,62,0.12)]"
+        />
+        <div className="flex gap-2">
+          <Select
+            value={filterStatus}
+            onChange={setFilterStatus}
+            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[#d7e8dd] [&_.ant-select-selector]:!bg-white [&_.ant-select-selector]:!shadow-[0_1px_2px_rgba(16,37,26,0.04)] [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
+            options={[
+              { label: "Barchasi", value: "BARCHASI" },
+              ...Object.values(CarRenterStatus).map((status) => ({
+                label: status,
+                value: status,
+              })),
+            ]}
+          />
+          <Button
+            danger
+            icon={<Trash2 size={14} />}
+            loading={hideBookings.isPending}
+            disabled={bronlar.length === 0}
+            onClick={confirmClearPage}
+            className="!h-10 shrink-0 !rounded-xl !border !border-red-200 !px-3.5 !text-[12px] !font-semibold"
+          >
+            Tozalash
+          </Button>
+        </div>
       </div>
 
-      {/* Bronlar */}
-      <div className="w-full min-w-0 overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-        {/* Qidiruv va filter */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#eef2f0] p-4 sm:p-5 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-lg font-bold text-[#1f2d25]">
-              Bronlar ro‘yxati
-            </h2>
-
-            <p className="mt-1 text-xs text-[#8d9892]">
-              Barcha avtomobil bronlaringiz
-            </p>
-          </div>
-
-          <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row md:w-auto">
-            <Input
-              allowClear
-              prefix={<Search size={17} className="text-[#8d9892]" />}
-              placeholder="Avtomobil yoki telefon..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="!h-10 !w-full !rounded-full sm:!w-[230px]"
-            />
-
-            <Select
-              value={filterStatus}
-              onChange={setFilterStatus}
-              className="!h-10 !w-full sm:!w-[180px]"
-              options={[
-                {
-                  label: "Barcha holatlar",
-                  value: "BARCHASI",
-                },
-                ...Object.values(CarRenterStatus).map((status) => ({
-                  label: status,
-                  value: status,
-                })),
-              ]}
-            />
-
-            <Button
-              danger
-              icon={<Trash2 size={15} />}
-              loading={hideBookings.isPending}
-              disabled={bronlar.length === 0}
-              onClick={confirmClearPage}
-              className="!h-10 !rounded-full"
-            >
-              Ro‘yxatni tozalash
-            </Button>
-          </div>
-        </div>
-
-        {/* MOBILE CARD */}
-        <div className="w-full min-w-0 space-y-3 p-3 md:hidden">
+      <div className="w-full min-w-0 space-y-2 md:hidden">
           {isLoading ? (
-            <div className="py-10 text-center text-sm text-[#8d9892]">
+            <div className="rounded-2xl border border-[#e5e9e7] bg-white py-8 text-center text-sm text-[#8d9892]">
               Bronlar yuklanmoqda...
             </div>
           ) : filteredBronlar.length === 0 ? (
-            <div className="py-10 text-center text-sm text-[#8d9892]">
+            <div className="rounded-2xl border border-[#e5e9e7] bg-white py-8 text-center text-sm text-[#8d9892]">
               Hozircha bronlar mavjud emas
             </div>
           ) : (
             filteredBronlar.map((record) => (
               <div
                 key={record.id}
-                className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white"
+                className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white p-3"
               >
-                {/* Avtomobil ma'lumoti */}
-                <div className="flex min-w-0 items-center gap-3 p-3">
-                  <div className="relative h-[76px] w-[100px] shrink-0 overflow-hidden rounded-xl bg-[#eef2f0]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="relative h-[42px] w-14 shrink-0 overflow-hidden rounded-xl bg-[#eef2f0]">
                     <SafeImage
                       className="object-cover"
                       fill
-                      sizes="100px"
+                      sizes="56px"
                       src={record.image}
                       alt={record.car}
                     />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm font-bold text-[#1f2d25]">
+                    <p className="truncate text-[13px] font-bold leading-tight text-[#1f2d25]">
                       {record.car}
                     </p>
-
-                    <p className="mt-1 break-words text-xs text-[#8d9892]">
-                      {record.companyName || record.id}
-                    </p>
-
-                    <span
-                      className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${
-                        statusStyles[record.status] ||
-                        "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
-                      }`}
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-                      {record.status}
-                    </span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <p className="truncate text-[10px] text-[#8d9892]">
+                        {record.companyName || "Kompaniya"}
+                      </p>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold ring-1 ring-inset ${
+                          statusStyles[record.status] ||
+                          "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
+                        }`}
+                      >
+                        {record.status}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="shrink-0">{renderActions(record)}</div>
                 </div>
 
-                {/* Boshqa ma'lumotlar */}
-                <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-t border-[#eef2f0] px-3 py-4">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-xs text-[#8d9892]">
-                      <CalendarDays size={13} />
-                      Boshlanish sanasi
-                    </p>
-
-                    <p className="mt-1 break-words text-sm font-semibold text-[#3f4b44]">
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Boshlanishi</p>
+                    <p className="text-[11px] font-bold text-[#00863e]">
                       {record.startDate}
                     </p>
                   </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-xs text-[#8d9892]">
-                      <CalendarDays size={13} />
-                      Tugash sanasi
-                    </p>
-
-                    <p className="mt-1 break-words text-sm font-semibold text-[#3f4b44]">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
+                    <p className="text-[9px] text-[#8d9892]">Tugashi</p>
+                    <p className="text-[11px] font-bold text-red-500">
                       {record.endDate}
                     </p>
                   </div>
+                </div>
 
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-xs text-[#8d9892]">
-                      <Phone size={13} />
-                      Telefon
-                    </p>
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#eef2f0] pt-2">
+                  <p className="min-w-0 truncate text-[11px] text-[#3f4b44]">
+                    {record.phone}
+                  </p>
+                  <p className="shrink-0 text-[13px] font-extrabold text-[#00863e]">
+                    {record.price}
+                  </p>
+                </div>
 
-                    <p className="mt-1 break-all text-sm font-semibold text-[#3f4b44]">
-                      {record.phone}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#8d9892]">Jami narxi</p>
-
-                    <p className="mt-1 break-words text-sm font-bold text-[#00863e]">
-                      {record.price}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#8d9892]">Pasport</p>
+                {(record.passportImageUrl || record.licenseImageUrl) && (
+                  <div className="mt-2 flex gap-2">
                     {record.passportImageUrl ? (
                       <DocImage
                         src={record.passportImageUrl}
                         alt="Pasport"
-                        width={72}
-                        height={52}
-                        className="mt-1 rounded-lg object-cover"
+                        width={56}
+                        height={40}
+                        className="rounded-lg object-cover"
                       />
-                    ) : (
-                      <p className="mt-1 text-sm text-[#8d9892]">
-                        Rasm yo‘q
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#8d9892]">Guvohnoma</p>
+                    ) : null}
                     {record.licenseImageUrl ? (
                       <DocImage
                         src={record.licenseImageUrl}
                         alt="Guvohnoma"
-                        width={72}
-                        height={52}
-                        className="mt-1 rounded-lg object-cover"
+                        width={56}
+                        height={40}
+                        className="rounded-lg object-cover"
                       />
-                    ) : (
-                      <p className="mt-1 text-sm font-semibold text-[#3f4b44]">
-                        Rasm yo‘q
-                      </p>
-                    )}
+                    ) : null}
                   </div>
-                </div>
+                )}
               </div>
             ))
           )}
-        </div>
+      </div>
 
-        {/* DESKTOP TABLE */}
-        <div className="hidden min-w-0 md:block">
-          <Table
-            columns={columns}
-            dataSource={filteredBronlar}
-            loading={isLoading}
-            rowKey="id"
-            pagination={{
-              pageSize: 5,
-              showSizeChanger: false,
-              showTotal: (count) => `Jami ${count} ta bron`,
-            }}
-            locale={{
-              emptyText: "Hozircha bronlar mavjud emas",
-            }}
-            className="[&_.ant-table-thead>tr>th]:!bg-[#f6faf7] [&_.ant-table-thead>tr>th]:!font-semibold [&_.ant-table-thead>tr>th]:!text-[#6d7a73] [&_.ant-pagination]:!px-4 [&_.ant-pagination]:!py-3"
-            rowClassName="hover:!bg-[#f8fbf9]"
-          />
-        </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white md:block">
+        <Table
+          columns={columns}
+          dataSource={filteredBronlar}
+          loading={isLoading}
+          rowKey="id"
+          pagination={{
+            pageSize: 8,
+            showSizeChanger: false,
+            showTotal: (count) => `Jami ${count} ta bron`,
+          }}
+          locale={{
+            emptyText: "Hozircha bronlar mavjud emas",
+          }}
+          className="[&_.ant-table-thead>tr>th]:!bg-[#f6faf7] [&_.ant-table-thead>tr>th]:!font-semibold [&_.ant-table-thead>tr>th]:!text-[#6d7a73] [&_.ant-pagination]:!px-4 [&_.ant-pagination]:!py-3"
+          rowClassName="hover:!bg-[#f8fbf9]"
+        />
       </div>
 
       {/* Baholash modal */}

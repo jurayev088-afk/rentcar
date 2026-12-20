@@ -3,9 +3,9 @@
  * Next Data Cache — force-cache + kunlik revalidate.
  */
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://localhost:3000/api/v1";
+import { serverApiBase } from "./api-base";
+
+const API_BASE = serverApiBase();
 
 /** 24 soat — brand/manzil deyarli o‘zgarmaydi */
 export const STATIC_CATALOG_STALE_MS = 24 * 60 * 60_000;

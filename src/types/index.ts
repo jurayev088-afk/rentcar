@@ -17,7 +17,7 @@ export const statusConfig = {
   },
   BRON_QILINGAN: {
     color: "processing",
-    label: "Bron qilingan",
+    label: "Tekshiruvda",
   },
   PENDING: {
     color: "warning",
@@ -54,7 +54,7 @@ export const carStatus = [
     color: "blue",
   },
   {
-    label: "Bron qilingan",
+    label: "Tekshiruvda",
     value: "BRON_QILINGAN",
     color: "orange",
   },
@@ -142,6 +142,8 @@ export interface Car {
   status: CarStatus;
   phone: string;
   bookingsCount?: number;
+  rentedFrom?: string | null;
+  rentedUntil?: string | null;
 }
 
 

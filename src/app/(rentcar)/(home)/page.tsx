@@ -1,11 +1,13 @@
+import { unstable_noStore as noStore } from "next/cache";
 import HomePage from "@/src/features/home/page/HomePage";
-import { fetchHomeData } from "@/src/lib/home-data";
+import { fetchHomeData, isHomeEmpty } from "@/src/lib/home-data";
 
-/** Next segment config — faqat literal bo‘lishi shart */
+/** Muvaffaqiyatli to‘liq javob 60s; bo‘sh xato keshlanmasin */
 export const revalidate = 60;
 
 export default async function page() {
   const data = await fetchHomeData();
+  if (isHomeEmpty(data)) noStore();
 
   return (
     <div>

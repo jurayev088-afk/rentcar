@@ -19,14 +19,16 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
   BankOutlined,
-  CustomerServiceOutlined,
   MessageOutlined,
   FileTextOutlined,
-  MailOutlined,
-  ClockCircleOutlined,
 } from "@ant-design/icons";
 import { useUser } from "@/src/constants/UseMeContext";
-import { useCreateMurojaat } from "@/src/hooks/use-murojaatlar";
+import { useMarkHubSeen } from "@/src/hooks/use-mark-hub-seen";
+import {
+  useCreateMurojaat,
+  useMyMurojaatlar,
+} from "@/src/hooks/use-murojaatlar";
+import { murojaatFingerprint } from "@/src/lib/hub-unseen";
 
 const { TextArea } = Input;
 
@@ -186,6 +188,20 @@ export default function YordamMarkazi() {
   const [form] = Form.useForm();
   const { user } = useUser();
   const createMurojaat = useCreateMurojaat();
+  const murojaatlar = useMyMurojaatlar();
+  const seenMurojaat = useMemo(
+    () =>
+      (murojaatlar.data?.items ?? []).map((item) => ({
+        id: item.id,
+        fingerprint: murojaatFingerprint(item),
+      })),
+    [murojaatlar.data?.items],
+  );
+  useMarkHubSeen(
+    "murojaatlar",
+    seenMurojaat,
+    !murojaatlar.isLoading && Boolean(murojaatlar.data),
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -249,39 +265,42 @@ export default function YordamMarkazi() {
   };
 
   return (
-    <div className="space-y-6"> 
-
-     <div className="grid gap-5 lg:grid-cols-2">
-
-        <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
+    <div className="space-y-3 sm:space-y-5">
+      <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_6px_16px_rgba(16,37,26,0.03)] sm:p-5">
+          <div className="mb-2.5 flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
               <MessageOutlined />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#1f2d25]">
+              <h3 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
                 Murojaat yuborish
               </h3>
-              <p className="text-sm text-[#6d7a73]">
+              <p className="text-[11px] text-[#6d7a73]">
                 CRM Murojaatlar bo‘limiga boradi
               </p>
             </div>
           </div>
 
-          <Form form={form} layout="vertical" onFinish={handleSubmit}>
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleSubmit}
+            requiredMark={false}
+            className="[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!text-[12px] [&_.ant-form-item-label>label]:!h-auto"
+          >
             <Form.Item
               label="Ismingiz"
               name="name"
               rules={[{ required: true, message: "Ismingizni kiriting" }]}
             >
-              <Input size="large" className="!rounded-xl" />
+              <Input className="!h-9 !rounded-lg !text-[13px]" />
             </Form.Item>
             <Form.Item
               label="Email yoki telefon"
               name="contact"
               rules={[{ required: true, message: "Aloqa ma'lumotini kiriting" }]}
             >
-              <Input size="large" className="!rounded-xl" />
+              <Input className="!h-9 !rounded-lg !text-[13px]" />
             </Form.Item>
             <Form.Item
               label="Mavzu"
@@ -289,7 +308,7 @@ export default function YordamMarkazi() {
               rules={[{ required: true, message: "Mavzuni tanlang" }]}
             >
               <Select
-                size="large"
+                className="!h-9"
                 options={SUBJECT_OPTIONS.map(({ label, value }) => ({
                   label,
                   value,
@@ -304,30 +323,28 @@ export default function YordamMarkazi() {
                 { min: 3, message: "Kamida 3 belgi" },
               ]}
             >
-              <TextArea rows={3} maxLength={1000} showCount className="!rounded-xl" />
+              <TextArea rows={2} maxLength={1000} className="!rounded-lg !text-[13px]" />
             </Form.Item>
             <Button
               type="primary"
               htmlType="submit"
-              size="large"
               loading={createMurojaat.isPending}
               icon={<MessageOutlined />}
-              className="!h-11 !rounded-full !border-0 !bg-[#00863e] !px-5 hover:!bg-[#006f35]"
+              className="!h-9 !w-full !rounded-full !border-0 !bg-[#00863e] !text-[13px] !font-bold hover:!bg-[#006f35] sm:!w-auto sm:!px-5"
             >
-              Murojaat yuborish
+              Yuborish
             </Button>
           </Form>
-        </div>
       </div>
 
-      <div className="hidden rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block sm:p-6">
+      <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
           Egasi kabineti
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-[#1f2d25] md:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
           Yordam markazi
         </h1>
-        <p className="mt-2 text-sm text-[#6d7a73] md:text-base">
+        <p className="mt-1 text-sm text-[#6d7a73]">
           Kompaniyangiz avtomobillarini boshqarish va ijara faoliyatingiz
           bo‘yicha savollaringizga javob toping.
         </p>
@@ -335,11 +352,11 @@ export default function YordamMarkazi() {
 
 
       <div>
-        <h2 className="mb-4 text-lg font-bold text-[#1f2d25]">
+        <h2 className="mb-2 text-[14px] font-bold text-[#1f2d25] sm:text-lg">
           Yordam mavzulari
         </h2>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:gap-2 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => {
             const active = activeCategory === category.key;
 
@@ -348,35 +365,39 @@ export default function YordamMarkazi() {
                 key={category.key}
                 type="button"
                 onClick={() => setActiveCategory(category.key)}
-                className={`flex min-h-[75px] cursor-pointer items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-left transition-all sm:min-h-0 sm:rounded-xl sm:px-3 sm:py-2 ${
                   active
-                    ? "border-[#00863e] bg-[#00863e] text-white shadow-[0_8px_18px_rgba(0,134,62,0.22)]"
-                    : "border-[#e5e9e7] bg-white text-[#1f2d25] hover:border-[#b9dfc6] hover:bg-[#f6faf7]"
+                    ? "border-[#00863e] bg-[#00863e] text-white"
+                    : "border-[#e5e9e7] bg-white text-[#1f2d25]"
                 }`}
               >
-                <span className="text-xl">{category.icon}</span>
-                <span className="text-sm font-semibold">{category.label}</span>
+                <span className="text-sm">{category.icon}</span>
+                <span className="whitespace-nowrap text-[12px] font-semibold sm:text-sm">
+                  {category.label}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] md:p-7">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-[#1f2d25]">
-              Ko‘p beriladigan savollar
-            </h2>
-            <p className="mt-1 text-sm text-[#8d9892]">
-              Kerakli savolni tanlab, batafsil javobni o‘qing.
-            </p>
-          </div>
-
-          <Tag className="!m-0 !rounded-full !border-0 !bg-[#eaf6ef] !px-3 !py-1 !text-[#00863e]">
-            {filteredFaqs.length} ta savol
+      <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_6px_16px_rgba(16,37,26,0.03)] sm:p-5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[14px] font-bold text-[#1f2d25] sm:text-lg">
+            Savollar
+          </h2>
+          <Tag className="!m-0 !rounded-full !border-0 !bg-[#eaf6ef] !px-2 !py-0.5 !text-[11px] !text-[#00863e]">
+            {filteredFaqs.length} ta
           </Tag>
         </div>
+        <Input
+          prefix={<SearchOutlined className="text-[#9aa59e]" />}
+          placeholder="Qidirish..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          allowClear
+          className="mb-2 !h-8 !rounded-lg !text-[13px]"
+        />
 
         {filteredFaqs.length > 0 ? (
           <Collapse
@@ -385,12 +406,14 @@ export default function YordamMarkazi() {
             items={filteredFaqs.map((item, index) => ({
               key: `${item.category}-${index}`,
               label: (
-                <span className="pr-3 text-sm font-semibold text-[#1f2d25] md:text-base">
+                <span className="pr-2 text-[13px] font-semibold text-[#1f2d25] sm:text-sm">
                   {item.question}
                 </span>
               ),
               children: (
-                <p className="text-sm leading-7 text-[#6d7a73]">{item.answer}</p>
+                <p className="text-[12px] leading-5 text-[#6d7a73] sm:text-sm sm:leading-6">
+                  {item.answer}
+                </p>
               ),
             }))}
           />
@@ -404,8 +427,8 @@ export default function YordamMarkazi() {
 
      
 
-      <div className="rounded-2xl border border-[#c6e5d1] bg-[#eff8f2] p-4">
-        <p className="text-sm leading-6 text-[#2f6b49]">
+      <div className="rounded-xl border border-[#c6e5d1] bg-[#eff8f2] p-2.5 sm:p-4">
+        <p className="text-[12px] leading-5 text-[#2f6b49] sm:text-sm sm:leading-6">
           <strong>Eslatma:</strong> Avtomobilni mijozga topshirishdan oldin uning
           hujjatlarini tekshiring, avtomobil holatini qayd eting va ijara
           shartlarini kelishib oling.

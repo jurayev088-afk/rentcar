@@ -22,6 +22,7 @@ import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 import { useCar } from "@/src/hooks/use-cars";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { COMPANY_CONFIRM_WAIT_LABEL } from "@/src/lib/format";
 import { useUser } from "@/src/constants/UseMeContext";
 import { brandLabel } from "@/src/lib/media";
 
@@ -238,9 +239,10 @@ export default function BookingCar() {
     isFetched: carFetched,
   } = useCar(carId || undefined);
 
-  const isRented = Boolean(
-    apiCar?.isRented || apiCar?.isBooked || apiCar?.isUnderReview,
+  const isUnderReview = Boolean(
+    apiCar?.isUnderReview || apiCar?.isBooked,
   );
+  const isRented = Boolean(apiCar?.isRented) || isUnderReview;
 
   const showCarSkeleton = carLoading && !carFetched && !carError;
   const isLoading = submitting || createBooking.isPending;
@@ -623,13 +625,29 @@ export default function BookingCar() {
   if (isRented) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f6f5] px-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#b7d7f0] bg-[#e7f3ff] p-6 text-center">
-          <h1 className="text-xl font-bold text-[#1d6fb8]">
-            Hozir ijarada
+        <div
+          className={`w-full max-w-md rounded-2xl border p-6 text-center ${
+            isUnderReview
+              ? "border-[#f0d9a0] bg-[#fff8e8]"
+              : "border-[#b7d7f0] bg-[#e7f3ff]"
+          }`}
+        >
+          <h1
+            className={`text-xl font-bold ${
+              isUnderReview ? "text-[#b8860b]" : "text-[#1d6fb8]"
+            }`}
+          >
+            {isUnderReview ? "Tekshiruvda" : "Hozir ijarada"}
           </h1>
 
-          <p className="mt-2 text-sm text-[#3d6f9a]">
-            Bu mashinani hozircha bron qilib bo'lmaydi.
+          <p
+            className={`mt-2 text-sm ${
+              isUnderReview ? "text-[#8a6a20]" : "text-[#3d6f9a]"
+            }`}
+          >
+            {isUnderReview
+              ? COMPANY_CONFIRM_WAIT_LABEL
+              : "Bu mashinani hozircha bron qilib bo'lmaydi."}
           </p>
 
           <Button

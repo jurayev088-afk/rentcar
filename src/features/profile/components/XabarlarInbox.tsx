@@ -1,9 +1,10 @@
 "use client";
 
 import { App, Button, Empty, Spin, Tag } from "antd";
-import { Bell, CheckCheck, MailOpen } from "lucide-react";
+import { Bell, CheckCheck, MailOpen, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  useClearNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
@@ -50,7 +51,7 @@ export default function XabarlarInbox({
 }: {
   roleLabel: string;
 }) {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   // localStorage token SSR’da yo‘q — mount bo‘lguncha bir xil skeleton
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -58,6 +59,7 @@ export default function XabarlarInbox({
   const { data, isLoading, isError, refetch } = useNotifications(mounted);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+  const clearAll = useClearNotifications();
 
   const items = data?.items ?? [];
   const unreadCount = data?.unreadCount ?? 0;
@@ -79,6 +81,28 @@ export default function XabarlarInbox({
     } catch {
       message.error("Xabarlarni yangilab bo‘lmadi");
     }
+  };
+
+  const confirmClearAll = () => {
+    if (items.length === 0) {
+      message.info("O‘chirish uchun xabar yo‘q");
+      return;
+    }
+    modal.confirm({
+      title: "Hammasini o‘chirmoqchimisiz?",
+      okText: "Ha, o‘chirish",
+      cancelText: "Yo‘q",
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await clearAll.mutateAsync();
+          message.success("Xabarlar tozalandi");
+        } catch {
+          message.error("Xabarlarni o‘chirib bo‘lmadi");
+          throw new Error("clear failed");
+        }
+      },
+    });
   };
 
   return (
@@ -108,11 +132,21 @@ export default function XabarlarInbox({
             >
               Hammasini o‘qish
             </Button>
+            <Button
+              danger
+              icon={<Trash2 size={16} />}
+              disabled={items.length === 0 || clearAll.isPending}
+              loading={clearAll.isPending}
+              onClick={confirmClearAll}
+              className="!h-10 !rounded-full"
+            >
+              Tozalash
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="flex justify-end lg:hidden">
+      <div className="flex justify-end gap-2 lg:hidden">
         <Button
           icon={<CheckCheck size={16} />}
           disabled={unreadCount === 0 || markAll.isPending}
@@ -120,6 +154,16 @@ export default function XabarlarInbox({
           className="!h-10 !rounded-full"
         >
           Hammasini o‘qish
+        </Button>
+        <Button
+          danger
+          icon={<Trash2 size={16} />}
+          disabled={items.length === 0 || clearAll.isPending}
+          loading={clearAll.isPending}
+          onClick={confirmClearAll}
+          className="!h-10 !rounded-full"
+        >
+          Tozalash
         </Button>
       </div>
 
@@ -136,7 +180,7 @@ export default function XabarlarInbox({
         ) : items.length === 0 ? (
           <Empty
             className="py-16"
-            description="Hozircha xabar yo‘q. CRM javob berganda shu yerda chiqadi."
+            description="Hozircha xabar yo‘q."
           />
         ) : (
           <ul className="divide-y divide-[#eef2f0]">

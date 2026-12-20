@@ -50,10 +50,10 @@ function withPassportPhoto(item: ApiBooking): ApiBooking {
   };
 }
 
-export function useMyBookings() {
+export function useMyBookings(opts?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["my-bookings"],
-    enabled: hasAccessToken(),
+    enabled: (opts?.enabled ?? true) && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>("/bronlar/mening", {
         params: { page: 1, limit: 50 },
@@ -68,10 +68,10 @@ export function useMyBookings() {
   });
 }
 
-export function useCompanyBookings() {
+export function useCompanyBookings(opts?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["company-bookings"],
-    enabled: hasAccessToken(),
+    enabled: (opts?.enabled ?? true) && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>(
         "/bronlar/kompaniya",
@@ -84,6 +84,7 @@ export function useCompanyBookings() {
       };
     },
     staleTime: 15_000,
+    refetchInterval: 20_000,
   });
 }
 

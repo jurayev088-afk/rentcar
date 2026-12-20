@@ -96,314 +96,280 @@ export default function Malumotlar() {
 
   const initial = user?.fullName?.charAt(0)?.toUpperCase() || "U";
 
+  const fieldClass =
+    "!h-9 !rounded-lg !text-[13px] !border-[#d7e8dd]";
+  const formClass =
+    "[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!text-[12px] [&_.ant-form-item-label>label]:!h-auto [&_.ant-form-item-explain]:!text-[11px] [&_.ant-form-item-extra]:!text-[11px] [&_.ant-form-item-extra]:!mt-0.5";
+
   return (
-    <div className="mx-auto max-w-[1100px] space-y-6">
-      <div className="hidden rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block sm:p-6">
+    <div className="mx-auto max-w-[1100px] space-y-3">
+      <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
           Ijarachi kabineti
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
           Shaxsiy ma&apos;lumotlar
         </h1>
-        <p className="mt-1 text-sm text-[#2f3a34]">
+        <p className="mt-1 text-sm text-[#6d7a73]">
           Profilingiz va hisob xavfsizligini boshqaring
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-        <div className="h-32 bg-[linear-gradient(145deg,#0f2a1c,#165a36_55%,#00863e)]" />
-
-        <div className="px-5 pb-6 sm:px-6">
-          <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end">
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-[#eaf6ef] text-3xl font-bold text-[#00863e] shadow-sm">
-              {initial}
-            </div>
-
-            <div className="pb-1">
-              <h2 className="text-xl font-bold text-[#1f2d25]">
-                {user?.fullName || "Foydalanuvchi"}
-              </h2>
-              <p className="mt-1 text-sm text-[#2f3a34]">{user?.email}</p>
-            </div>
-
-            <div className="sm:ml-auto sm:pb-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#eaf6ef] px-3 py-2 text-xs font-semibold text-[#00863e]">
-                <BadgeCheck size={15} />
-                Faol profil
-              </span>
-            </div>
+      <div className="overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white">
+        <div className="h-16 bg-[linear-gradient(145deg,#0f2a1c,#165a36_55%,#00863e)]" />
+        <div className="flex items-end gap-3 px-3 pb-3">
+          <div className="-mt-7 flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-4 border-white bg-[#eaf6ef] text-lg font-bold text-[#00863e] shadow-sm">
+            {initial}
           </div>
+          <div className="min-w-0 flex-1 pb-0.5">
+            <h2 className="truncate text-[15px] font-bold leading-tight text-[#1f2d25]">
+              {user?.fullName || "Foydalanuvchi"}
+            </h2>
+            <p className="truncate text-[11px] text-[#6d7a73]">{user?.email}</p>
+          </div>
+          <span className="mb-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eaf6ef] px-2 py-1 text-[10px] font-semibold text-[#00863e]">
+            <BadgeCheck size={12} />
+            Faol
+          </span>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] md:p-7">
-        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#eef2f0] pb-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-[#eaf6ef] p-3 text-[#00863e]">
-              <UserRound size={21} />
-            </div>
-            <div>
-              <h2 className="font-bold text-[#1f2d25]">Asosiy ma&apos;lumotlar</h2>
-              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
-                Shaxsiy ma&apos;lumotlaringiz
-              </p>
-            </div>
+      <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3">
+        <div className="mb-2.5 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
+            <UserRound size={16} />
           </div>
-
-          {!editing ? (
-            <Button
-              icon={<Pencil size={16} />}
-              onClick={() => setEditing(true)}
-              className="!h-10 !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !font-semibold !text-[#00863e]"
-            >
-              Tahrirlash
-            </Button>
-          ) : (
-            <div className="flex gap-2">
-              <Button
-                onClick={handleCancel}
-                icon={<X size={15} />}
-                className="!h-10 !rounded-full"
-              >
-                Bekor qilish
-              </Button>
-              <Button
-                type="primary"
-                onClick={handleSave}
-                loading={updateProfile.isPending}
-                icon={<Save size={15} />}
-                className="!h-10 !rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
-              >
-                Saqlash
-              </Button>
-            </div>
-          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
+              Asosiy ma&apos;lumotlar
+            </h2>
+            <p className="text-[11px] text-[#6d7a73]">
+              Shaxsiy ma&apos;lumotlaringiz
+            </p>
+          </div>
         </div>
 
-        <Form form={form} layout="vertical" disabled={!editing} requiredMark={false}>
-          <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-            <Form.Item
-              label="To'liq ism"
-              name="fullName"
-              rules={[{ required: true, message: "Ismingizni kiriting" }]}
-            >
-              <Input
-                prefix={<UserRound size={16} className="text-[#8d9892]" />}
-                placeholder="To'liq ismingiz"
-                size="large"
-                className="!rounded-xl"
-              />
-            </Form.Item>
-
-            <Form.Item
-              label="Telefon raqam"
-              name="phone"
-              extra="Telefon raqamni o‘zgartirish qo‘llab-quvvatlanmaydi"
-            >
-              <Input
-                prefix={<Phone size={16} className="text-[#8d9892]" />}
-                placeholder="+998 93 105 54 75"
-                size="large"
-                className="!rounded-xl"
-                disabled
-              />
-            </Form.Item>
-
-            <Form.Item
-              label="Elektron pochta"
-              name="email"
-              rules={[
-                { required: true, message: "Email kiriting" },
-                { type: "email", message: "Email noto'g'ri" },
-              ]}
-            >
-              <Input
-                prefix={<Mail size={16} className="text-[#8d9892]" />}
-                placeholder="example@gmail.com"
-                size="large"
-                className="!rounded-xl"
-              />
-            </Form.Item>
-
-            <Form.Item label="Foydalanuvchi roli">
-              <Input
-                prefix={<ShieldCheck size={16} className="text-[#8d9892]" />}
-                value={
-                  user?.role === "RENTER" ? "Ijaraga oluvchi" : user?.role
-                }
-                disabled
-                size="large"
-                className="!rounded-xl"
-              />
-            </Form.Item>
-          </div>
+        <Form
+          form={form}
+          layout="vertical"
+          disabled={!editing}
+          requiredMark={false}
+          className={formClass}
+        >
+          <Form.Item
+            label="To'liq ism"
+            name="fullName"
+            rules={[{ required: true, message: "Ismingizni kiriting" }]}
+          >
+            <Input
+              prefix={<UserRound size={14} className="text-[#8d9892]" />}
+              placeholder="To'liq ismingiz"
+              className={fieldClass}
+            />
+          </Form.Item>
+          <Form.Item
+            label="Telefon raqam"
+            name="phone"
+            extra="Telefon raqam o‘zgarmaydi"
+          >
+            <Input
+              prefix={<Phone size={14} className="text-[#8d9892]" />}
+              disabled
+              className={fieldClass}
+            />
+          </Form.Item>
+          <Form.Item
+            label="Elektron pochta"
+            name="email"
+            rules={[
+              { required: true, message: "Email kiriting" },
+              { type: "email", message: "Email noto'g'ri" },
+            ]}
+          >
+            <Input
+              prefix={<Mail size={14} className="text-[#8d9892]" />}
+              placeholder="example@gmail.com"
+              className={fieldClass}
+            />
+          </Form.Item>
+          <Form.Item label="Rol">
+            <Input
+              prefix={<ShieldCheck size={14} className="text-[#8d9892]" />}
+              value={user?.role === "RENTER" ? "Ijaraga oluvchi" : user?.role}
+              disabled
+              className={fieldClass}
+            />
+          </Form.Item>
         </Form>
+
+        {!editing ? (
+          <Button
+            icon={<Pencil size={14} />}
+            onClick={() => setEditing(true)}
+            className="!h-9 !w-full !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !text-[13px] !font-semibold !text-[#00863e]"
+          >
+            Tahrirlash
+          </Button>
+        ) : (
+          <div className="flex gap-2">
+            <Button
+              onClick={handleCancel}
+              icon={<X size={14} />}
+              className="!h-9 !flex-1 !rounded-full !text-[13px]"
+            >
+              Bekor
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleSave}
+              loading={updateProfile.isPending}
+              icon={<Save size={14} />}
+              className="!h-9 !flex-1 !rounded-full !border-0 !bg-[#00863e] !text-[13px] hover:!bg-[#006f35]"
+            >
+              Saqlash
+            </Button>
+          </div>
+        )}
       </div>
 
-      <div className="rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] md:p-7">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-[#fff4e5] p-3 text-[#c47a10]">
-              <LockKeyhole size={21} />
-            </div>
-            <div>
-              <h2 className="font-bold text-[#1f2d25]">Parol va xavfsizlik</h2>
-              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
-                Hisobingiz parolini boshqaring
-              </p>
-            </div>
+      <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3">
+        <div className="mb-2.5 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff4e5] text-[#c47a10]">
+            <LockKeyhole size={16} />
           </div>
-
-          {!changingPassword && (
-            <Button
-              icon={<KeyRound size={16} />}
-              onClick={() => setChangingPassword(true)}
-              className="!h-10 !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !font-semibold !text-[#00863e]"
-            >
-              Parolni o&apos;zgartirish
-            </Button>
-          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
+              Parol va xavfsizlik
+            </h2>
+            <p className="text-[11px] text-[#6d7a73]">Hisob parolini boshqaring</p>
+          </div>
         </div>
 
         {!changingPassword ? (
-          <div className="flex items-center justify-between rounded-2xl bg-[#f6faf7] p-4">
-            <div>
-              <p className="text-sm font-medium text-[#1f2d25]">Hisob paroli</p>
-              <p className="mt-1 text-xs font-medium text-[#2f3a34]">
-                Parolingiz maxfiy saqlanadi
-              </p>
+          <>
+            <div className="mb-2.5 flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2">
+              <p className="text-[12px] font-medium text-[#1f2d25]">Hisob paroli</p>
+              <span className="text-[12px] font-bold tracking-[4px] text-[#6d7a73]">
+                ••••••••
+              </span>
             </div>
-            <span className="font-bold tracking-[5px] text-[#2f3a34]">
-              ••••••••
-            </span>
-          </div>
+            <Button
+              icon={<KeyRound size={14} />}
+              onClick={() => setChangingPassword(true)}
+              className="!h-9 !w-full !rounded-full !border-[#d7e8dd] !bg-[#f6faf7] !text-[13px] !font-semibold !text-[#00863e]"
+            >
+              Parolni o&apos;zgartirish
+            </Button>
+          </>
         ) : (
           <Form
             form={passwordForm}
             layout="vertical"
             requiredMark={false}
             onFinish={handlePasswordChange}
+            className={formClass}
           >
-            <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-              <Form.Item
-                label="Eski parol"
-                name="oldPassword"
-                rules={[{ required: true, message: "Eski parolni kiriting" }]}
-              >
-                <Input
-                  type={showOldPassword ? "text" : "password"}
-                  prefix={<LockKeyhole size={16} />}
-                  suffix={
-                    <button
-                      type="button"
-                      onClick={() => setShowOldPassword(!showOldPassword)}
-                    >
-                      {showOldPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  }
-                  size="large"
-                  placeholder="Eski parol"
-                  className="!rounded-xl"
-                />
-              </Form.Item>
-
-              <Form.Item
-                label="Yangi parol"
-                name="newPassword"
-                rules={[
-                  { required: true, message: "Yangi parolni kiriting" },
-                  { min: 8, message: "Kamida 8 ta belgi kiriting" },
-                ]}
-              >
-                <Input
-                  type={showNewPassword ? "text" : "password"}
-                  prefix={<LockKeyhole size={16} />}
-                  suffix={
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                    >
-                      {showNewPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  }
-                  size="large"
-                  placeholder="Yangi parol"
-                  className="!rounded-xl"
-                />
-              </Form.Item>
-
-              <Form.Item
-                label="Yangi parolni tasdiqlang"
-                name="confirmPassword"
-                dependencies={["newPassword"]}
-                rules={[
-                  { required: true, message: "Parolni qayta kiriting" },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue("newPassword") === value) {
-                        return Promise.resolve();
-                      }
-                      return Promise.reject(new Error("Parollar bir xil emas"));
-                    },
-                  }),
-                ]}
-              >
-                <Input
-                  type={showConfirmPassword ? "text" : "password"}
-                  prefix={<ShieldCheck size={16} />}
-                  suffix={
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff size={17} />
-                      ) : (
-                        <Eye size={17} />
-                      )}
-                    </button>
-                  }
-                  size="large"
-                  placeholder="Yangi parolni takrorlang"
-                  className="!rounded-xl"
-                />
-              </Form.Item>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+            <Form.Item
+              label="Eski parol"
+              name="oldPassword"
+              rules={[{ required: true, message: "Eski parolni kiriting" }]}
+            >
+              <Input
+                type={showOldPassword ? "text" : "password"}
+                prefix={<LockKeyhole size={14} />}
+                suffix={
+                  <button
+                    type="button"
+                    onClick={() => setShowOldPassword(!showOldPassword)}
+                  >
+                    {showOldPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                }
+                placeholder="Eski parol"
+                className={fieldClass}
+              />
+            </Form.Item>
+            <Form.Item
+              label="Yangi parol"
+              name="newPassword"
+              rules={[
+                { required: true, message: "Yangi parolni kiriting" },
+                { min: 8, message: "Kamida 8 ta belgi" },
+              ]}
+            >
+              <Input
+                type={showNewPassword ? "text" : "password"}
+                prefix={<LockKeyhole size={14} />}
+                suffix={
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                  >
+                    {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                }
+                placeholder="Yangi parol"
+                className={fieldClass}
+              />
+            </Form.Item>
+            <Form.Item
+              label="Tasdiqlash"
+              name="confirmPassword"
+              dependencies={["newPassword"]}
+              rules={[
+                { required: true, message: "Parolni qayta kiriting" },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue("newPassword") === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(new Error("Parollar bir xil emas"));
+                  },
+                }),
+              ]}
+            >
+              <Input
+                type={showConfirmPassword ? "text" : "password"}
+                prefix={<ShieldCheck size={14} />}
+                suffix={
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                }
+                placeholder="Takrorlang"
+                className={fieldClass}
+              />
+            </Form.Item>
+            <div className="flex gap-2">
               <Button
                 onClick={() => {
                   passwordForm.resetFields();
                   setChangingPassword(false);
                 }}
-                className="!h-10 !rounded-full"
+                className="!h-9 !flex-1 !rounded-full !text-[13px]"
               >
-                Bekor qilish
+                Bekor
               </Button>
-
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={changePassword.isPending}
-                icon={<Save size={16} />}
-                className="!h-10 !rounded-full !border-0 !bg-[#00863e] hover:!bg-[#006f35]"
+                icon={<Save size={14} />}
+                className="!h-9 !flex-1 !rounded-full !border-0 !bg-[#00863e] !text-[13px] hover:!bg-[#006f35]"
               >
-                Yangi parolni saqlash
+                Saqlash
               </Button>
             </div>
           </Form>
         )}
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-[#c6e5d1] bg-[#eff8f2] p-4">
-        <ShieldCheck size={20} className="shrink-0 text-[#00863e]" />
-        <p className="text-xs leading-5 font-medium text-[#1f2d25]">
-          Hisobingiz xavfsizligi uchun parolingizni hech kimga bermang. Yangi
-          parol kamida 8 ta belgidan iborat bo&apos;lishi kerak.
-        </p>
-      </div>
+      <p className="rounded-xl border border-[#c6e5d1] bg-[#eff8f2] px-3 py-2 text-[11px] leading-4 text-[#2f6b49]">
+        Parolingizni hech kimga bermang. Yangi parol kamida 8 belgi bo‘lsin.
+      </p>
     </div>
   );
 }

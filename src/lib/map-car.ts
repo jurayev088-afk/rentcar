@@ -127,12 +127,14 @@ export function mapApiCarToUi(car: ApiCar): Car {
           ? "INACTIVE"
           : car.isRented
             ? "IJARADA"
-            : car.isUnderReview || car.status === "PENDING"
+            : car.isUnderReview ||
+                car.isBooked ||
+                car.status === "PENDING"
               ? "PENDING"
-              : car.isBooked
-                ? "BRON_QILINGAN"
-                : mapStatus(car.status),
+              : mapStatus(car.status),
     phone: car.phone || car.company?.phone || "",
     bookingsCount: car.bookingsCount,
+    rentedFrom: car.rentedFrom ?? null,
+    rentedUntil: car.rentedUntil ?? null,
   };
 }

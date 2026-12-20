@@ -87,6 +87,31 @@ export function formatDateRange(start?: string | null, end?: string | null) {
   return `${formatDateShort(start)} – ${formatDateShort(end)}`;
 }
 
+export function formatDateTimeShort(value?: string | null) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  const date = `${String(d.getDate()).padStart(2, "0")}.${String(
+    d.getMonth() + 1,
+  ).padStart(2, "0")}.${d.getFullYear()}`;
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(
+    d.getMinutes(),
+  ).padStart(2, "0")}`;
+  return `${date} ${time}`;
+}
+
+export function formatRentalPeriod(
+  start?: string | null,
+  end?: string | null,
+) {
+  if (!start || !end) return "";
+  return `${formatDateTimeShort(start)} – ${formatDateTimeShort(end)}`;
+}
+
+/** PENDING_COMPANY bron — ijaradagi muddat o‘rniga */
+export const COMPANY_CONFIRM_WAIT_LABEL =
+  "Bu mashinani bron qilgan kompaniya tasdiqlashni kutyapti.";
+
 export function bookingStatusLabel(status?: string) {
   switch (status) {
     case "PENDING_COMPANY":

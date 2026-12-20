@@ -23,7 +23,11 @@ import { WishlistContext } from "../constants/UseWishlist";
 import type { Car, CarStatus } from "../types";
 import { useUser } from "../constants/UseMeContext";
 import { brandLabel, resolveMediaUrl } from "../lib/media";
-import { formatMoneyAmount } from "../lib/format";
+import {
+  COMPANY_CONFIRM_WAIT_LABEL,
+  formatMoneyAmount,
+  formatRentalPeriod,
+} from "../lib/format";
 import CarsLoadingGrid from "./CarsLoadingGrid";
 
 const fallbackImage =
@@ -68,12 +72,6 @@ function occupancyBadge(status?: CarStatus) {
       className: "bg-[#fff8e8] text-[#b8860b]",
     };
   }
-  if (status === "BRON_QILINGAN") {
-    return {
-      label: "Band",
-      className: "bg-[#fff4e5] text-[#c47a10]",
-    };
-  }
   if (status === "IJARADA") {
     return {
       label: "Ijarada",
@@ -105,6 +103,14 @@ export function CarCard({
   const hasDiscount = Number(car.oldPrice) > Number(car.price);
   const occupancy = occupancyBadge(car.status);
   const available = !occupancy;
+  const occupancyNote =
+    occupancy?.label === "Ijarada"
+      ? formatRentalPeriod(car.rentedFrom, car.rentedUntil)
+      : occupancy?.label === "Tekshiruvda"
+        ? COMPANY_CONFIRM_WAIT_LABEL
+        : "";
+  const occupancyNoteClass =
+    occupancy?.label === "Ijarada" ? "text-[#1d6fb8]" : "text-[#b8860b]";
   const phone = (car.phone || "").trim();
   const deposit = Number(car.deposit || 0);
 
@@ -331,6 +337,13 @@ export function CarCard({
                 {deposit > 0 ? `${formatPrice(deposit)} so‘m` : "—"}
               </span>
             </div>
+            {occupancyNote ? (
+              <div className="pt-0.5">
+                <p className={`text-[11px] font-bold leading-4 ${occupancyNoteClass}`}>
+                  {occupancyNote}
+                </p>
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-auto flex items-center justify-end gap-1.5 pt-2.5">
@@ -501,6 +514,14 @@ export function CarCard({
               </p>
             </div>
           </div>
+
+          {occupancyNote ? (
+            <p
+              className={`mt-2 text-[12px] font-semibold leading-4 ${occupancyNoteClass}`}
+            >
+              {occupancyNote}
+            </p>
+          ) : null}
 
           <div className="mt-3 flex items-center gap-2">
             {phoneBtn}

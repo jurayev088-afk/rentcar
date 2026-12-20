@@ -2,9 +2,9 @@ import type { ApiCarMarker } from "../types/api";
 import type { CarMarkerItem } from "../types";
 import { mapApiCarMarkerToUi } from "./map-car";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://localhost:3000/api/v1";
+import { serverApiBase } from "./api-base";
+
+const API_BASE = serverApiBase();
 
 type MarkerPayload = {
   items?: ApiCarMarker[];

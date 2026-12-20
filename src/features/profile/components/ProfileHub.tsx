@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -19,8 +19,22 @@ import {
   UserRound,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
+import { useCompanyBookings, useMyBookings } from "@/src/hooks/use-bookings";
 import { useCompanyPending } from "@/src/hooks/use-company-pending";
+import { useMyMurojaatlar } from "@/src/hooks/use-murojaatlar";
 import { useNotifications } from "@/src/hooks/use-notifications";
+import { useMyShikoyatlar } from "@/src/hooks/use-shikoyatlar";
+import {
+  bookingFingerprint,
+  countHubUnseen,
+  murojaatFingerprint,
+  murojaatIsAttention,
+  ownerBookingIsAttention,
+  readHubSeen,
+  renterBookingIsAttention,
+  shikoyatFingerprint,
+  shikoyatIsAttention,
+} from "@/src/lib/hub-unseen";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 import CompanyPendingBanner from "./CompanyPendingBanner";
 
@@ -94,6 +108,70 @@ export default function ProfileHub({
   const { pending: companyPending, onLockedNav } = useCompanyPending();
   const { data: notifications } = useNotifications(Boolean(user));
   const unreadCount = notifications?.unreadCount ?? 0;
+  const [hubSeenReady, setHubSeenReady] = useState(false);
+  useEffect(() => setHubSeenReady(true), []);
+  const companyBookingsQuery = useCompanyBookings({
+    enabled: variant === "owner",
+  });
+  const myBookingsQuery = useMyBookings({ enabled: variant === "renter" });
+  const shikoyatlarQuery = useMyShikoyatlar();
+  const murojaatlarQuery = useMyMurojaatlar();
+
+  const bookingsBadge = useMemo(() => {
+    if (!hubSeenReady || !user?.id) return 0;
+    if (variant === "owner") {
+      const items = (companyBookingsQuery.data?.items ?? []).map((item) => ({
+        id: item.id,
+        fingerprint: bookingFingerprint(item.status),
+      }));
+      return countHubUnseen(
+        items,
+        readHubSeen(user.id, "company-bookings"),
+        ownerBookingIsAttention,
+      );
+    }
+    const items = (myBookingsQuery.data?.items ?? []).map((item) => ({
+      id: item.id,
+      fingerprint: bookingFingerprint(item.status),
+    }));
+    return countHubUnseen(
+      items,
+      readHubSeen(user.id, "my-bookings"),
+      renterBookingIsAttention,
+    );
+  }, [
+    variant,
+    user?.id,
+    hubSeenReady,
+    companyBookingsQuery.data?.items,
+    myBookingsQuery.data?.items,
+  ]);
+
+  const shikoyatBadge = useMemo(() => {
+    if (!hubSeenReady || !user?.id) return 0;
+    const items = (shikoyatlarQuery.data?.items ?? []).map((item) => ({
+      id: item.id,
+      fingerprint: shikoyatFingerprint(item),
+    }));
+    return countHubUnseen(
+      items,
+      readHubSeen(user.id, "shikoyatlar"),
+      shikoyatIsAttention,
+    );
+  }, [hubSeenReady, user?.id, shikoyatlarQuery.data?.items]);
+
+  const yordamBadge = useMemo(() => {
+    if (!hubSeenReady || !user?.id) return 0;
+    const items = (murojaatlarQuery.data?.items ?? []).map((item) => ({
+      id: item.id,
+      fingerprint: murojaatFingerprint(item),
+    }));
+    return countHubUnseen(
+      items,
+      readHubSeen(user.id, "murojaatlar"),
+      murojaatIsAttention,
+    );
+  }, [hubSeenReady, user?.id, murojaatlarQuery.data?.items]);
 
   const base = variant === "owner" ? "/profile/owner" : "/profile/renter";
   const fullName = user?.fullName?.trim() || "Foydalanuvchi";
@@ -162,11 +240,13 @@ export default function ProfileHub({
       href: `${base}/shikoyatlar`,
       title: "Shikoyatlar",
       icon: AlertTriangle,
+      badge: shikoyatBadge,
     },
     {
       href: `${base}/yordam-markazi`,
       title: "Yordam markazi",
       icon: Headset,
+      badge: yordamBadge,
     },
   ];
 
@@ -190,6 +270,7 @@ export default function ProfileHub({
             href: `${base}/bronlar`,
             title: "Bronlar",
             icon: CalendarCheck,
+            badge: bookingsBadge,
           },
         ]
       : [
@@ -197,6 +278,7 @@ export default function ProfileHub({
             href: `${base}/bronlarim`,
             title: "Mening bronlarim",
             icon: CalendarCheck,
+            badge: bookingsBadge,
           },
         ];
 

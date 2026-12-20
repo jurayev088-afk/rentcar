@@ -116,7 +116,9 @@ export type ApiCar = {
   status?: string;
   /** Hozir CONFIRMED/ACTIVE bron oralig‘ida */
   isRented?: boolean;
-  /** Tasdiqlangan kelajakdagi bron — “Band” */
+  rentedFrom?: string | null;
+  rentedUntil?: string | null;
+  /** PENDING_COMPANY bron */
   isBooked?: boolean;
   /** CarStatus.PENDING yoki PENDING_COMPANY bron — “Tekshiruvda” */
   isUnderReview?: boolean;

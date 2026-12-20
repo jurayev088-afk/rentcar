@@ -17,7 +17,11 @@ import { bookingPath } from "@/src/features/login/authDestination";
 import BookingAuthDialog from "../components/BookingAuthDialog";
 import { useCar } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
-import { formatMoney } from "@/src/lib/format";
+import {
+  COMPANY_CONFIRM_WAIT_LABEL,
+  formatMoney,
+  formatRentalPeriod,
+} from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
 import {
   ArrowLeft,
@@ -143,11 +147,13 @@ export default function CarDetails() {
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  const isRented =
-    Boolean(apiCar?.isRented || apiCar?.isBooked || apiCar?.isUnderReview) ||
-    car?.status === "IJARADA" ||
-    car?.status === "BRON_QILINGAN" ||
+  const isUnderReview =
+    Boolean(apiCar?.isUnderReview || apiCar?.isBooked) ||
     car?.status === "PENDING";
+  const isRented =
+    Boolean(apiCar?.isRented) ||
+    car?.status === "IJARADA" ||
+    isUnderReview;
 
   useEffect(() => {
     if (showLoading) return;
@@ -748,18 +754,28 @@ export default function CarDetails() {
 
         <div ref={ctaRef}>
           {isRented ? (
-            <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
-              <p className="text-sm font-extrabold text-[#1d6fb8]">
-                {apiCar?.isUnderReview || car?.status === "PENDING"
-                  ? "Bu mashina tekshiruvda"
-                  : apiCar?.isBooked && !apiCar?.isRented
-                    ? "Bu mashina band"
-                    : "Bu mashina hozir ijarada"}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
-                Ijara tugagach qayta urinib ko‘ring.
-              </p>
-            </div>
+            isUnderReview ? (
+              <div className="mt-0.5 rounded-xl border border-[#f0d9a0] bg-[#fff8e8] px-3 py-2.5 text-center">
+                <p className="text-sm font-extrabold text-[#b8860b]">
+                  Bu mashina tekshiruvda
+                </p>
+                <p className="mt-0.5 text-[11px] leading-4 text-[#8a6a20]">
+                  {COMPANY_CONFIRM_WAIT_LABEL}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
+                <p className="text-sm font-extrabold text-[#1d6fb8]">
+                  Bu mashina ijarada
+                </p>
+                <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
+                  {formatRentalPeriod(
+                    apiCar?.rentedFrom ?? car?.rentedFrom,
+                    apiCar?.rentedUntil ?? car?.rentedUntil,
+                  ) || "Ijara tugagach qayta urinib ko‘ring."}
+                </p>
+              </div>
+            )
           ) : (
             <>
               <button

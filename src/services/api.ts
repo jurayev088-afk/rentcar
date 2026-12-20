@@ -5,23 +5,9 @@ import {
   getRefreshToken,
   setTokens,
 } from "../lib/auth-storage";
+import { clientApiBase } from "../lib/api-base";
 
-function resolveApiBaseURL() {
-  const fromEnv = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
-  const fallback = "http://localhost:3001/api/v1";
-  if (typeof window === "undefined") return fromEnv || fallback;
-
-  const host = window.location.hostname;
-  const pageIsLocal = host === "localhost" || host === "127.0.0.1";
-  if (!pageIsLocal && /localhost|127\.0\.0\.1/i.test(fromEnv || fallback)) {
-    return (fromEnv || fallback)
-      .replace(/localhost/gi, host)
-      .replace(/127\.0\.0\.1/g, host);
-  }
-  return fromEnv || fallback;
-}
-
-const baseURL = resolveApiBaseURL();
+const baseURL = clientApiBase();
 
 const api = axios.create({
   baseURL,

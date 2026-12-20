@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Table,
   Button,
@@ -10,7 +10,6 @@ import {
   Empty,
   App,
   Dropdown,
-  Modal,
 } from "antd";
 import {
   PhoneOutlined,
@@ -21,20 +20,20 @@ import {
   FileImageOutlined,
   CheckOutlined,
   CloseOutlined,
-  CheckCircleOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import type { MenuProps } from "antd";
 import {
   useCompanyBookings,
-  useCompleteBooking,
   useConfirmBooking,
   useHideCompanyBookings,
   useRejectBooking,
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
+import { useMarkHubSeen } from "@/src/hooks/use-mark-hub-seen";
 import { getApiErrorMessage } from "@/src/lib/api-error";
+import { bookingFingerprint } from "@/src/lib/hub-unseen";
 import { formatMoney } from "@/src/lib/format";
 import { bookingPassportSrc, carPrimaryImage } from "@/src/lib/media";
 import { DocImage } from "@/src/components/DocImage";
@@ -62,10 +61,18 @@ export default function BronlarTable() {
   const { data, isLoading } = useCompanyBookings();
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
-  const completeBooking = useCompleteBooking();
   const hideBookings = useHideCompanyBookings();
 
   const items = data?.items ?? [];
+  const seenItems = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        fingerprint: bookingFingerprint(item.status),
+      })),
+    [items],
+  );
+  useMarkHubSeen("company-bookings", seenItems, !isLoading && Boolean(data));
 
 
   const [actionId, setActionId] = useState<string | null>(null);
@@ -120,15 +127,6 @@ export default function BronlarTable() {
     }
   };
 
-  const handleComplete = async (id: string) => {
-    try {
-      await completeBooking.mutateAsync(id);
-      message.success("Bron yakunlandi");
-    } catch (error: unknown) {
-      message.error(getApiErrorMessage(error, "Yakunlashda xatolik"));
-    }
-  };
-
   const confirmClearPage = () => {
     if (items.length === 0) {
       message.info("Tozalash uchun bron yo‘q");
@@ -136,8 +134,6 @@ export default function BronlarTable() {
     }
     modal.confirm({
       title: "Hammasini o‘chirmoqchimisiz?",
-      content:
-        "Barcha bronlar shu sahifadan yashiriladi. CRM va to‘lovlar o‘chmaydi.",
       okText: "Ha, hammasini o‘chirish",
       cancelText: "Yo‘q",
       okButtonProps: { danger: true },
@@ -174,7 +170,7 @@ export default function BronlarTable() {
           icon: <CloseOutlined />,
           danger: true,
           onClick: () => {
-            Modal.confirm({
+            modal.confirm({
               title: "Bronni rad etmoqchimisiz?",
               content: "Ushbu bron rad etiladi.",
               okText: "Rad etish",
@@ -185,23 +181,6 @@ export default function BronlarTable() {
           },
         },
       );
-    }
-
-    if (record.status === "CONFIRMED" || record.status === "ACTIVE") {
-      menuItems.push({
-        key: "complete",
-        label: "Ijarani yakunlash",
-        icon: <CheckCircleOutlined />,
-        onClick: () => {
-          Modal.confirm({
-            title: "Ijarani yakunlaysizmi?",
-            content: "Bron yakunlangan holatga o'tkaziladi.",
-            okText: "Yakunlash",
-            cancelText: "Bekor qilish",
-            onOk: () => handleComplete(record.id),
-          });
-        },
-      });
     }
 
     return menuItems;
@@ -414,18 +393,6 @@ export default function BronlarTable() {
                 </Button>
               </Tooltip>
             </>
-          )}
-
-          {(record.status === "CONFIRMED" || record.status === "ACTIVE") && (
-            <Button
-              type="primary"
-              size="small"
-              loading={completeBooking.isPending}
-              className="!rounded-full !border-0 !bg-[#00863e]"
-              onClick={() => handleComplete(record.id)}
-            >
-              Yakunlash
-            </Button>
           )}
 
           {record.status === "COMPLETED" && (

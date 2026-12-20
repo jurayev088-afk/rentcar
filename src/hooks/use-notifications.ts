@@ -66,3 +66,18 @@ export function useMarkAllNotificationsRead() {
     },
   });
 }
+
+export function useClearNotifications() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data } = await api.post<{ deleted?: number }>(
+        "/bildirishnomalar/tozalash",
+      );
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+}

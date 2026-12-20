@@ -11,6 +11,15 @@ export function getApiErrorMessage(
   if (Array.isArray(raw)) {
     return raw.filter(Boolean).join(", ") || fallback;
   }
-  if (typeof raw === "string" && raw.trim()) return raw;
+  if (typeof raw === "string" && raw.trim()) {
+    if (
+      /Transaction (API error|not found|already closed)|expired transaction|Prisma|Invalid `.*` invocation/i.test(
+        raw,
+      )
+    ) {
+      return fallback || "Hozircha amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.";
+    }
+    return raw;
+  }
   return fallback;
 }

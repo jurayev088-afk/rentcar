@@ -5,13 +5,14 @@ import api from "../services/api";
 import { hasAccessToken } from "../lib/auth-storage";
 import type { ApiCar, CarsQuery, Paginated } from "../types/api";
 
-export function useMyCars(params?: CarsQuery) {
+export function useMyCars(params?: CarsQuery & { enabled?: boolean }) {
+  const { enabled = true, ...query } = params ?? {};
   return useQuery({
-    queryKey: ["my-cars", params],
-    enabled: hasAccessToken(),
+    queryKey: ["my-cars", query],
+    enabled: enabled && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiCar>>("/mashinalar/mening", {
-        params,
+        params: query,
       });
       return {
         items: Array.isArray(data?.items) ? data.items : [],

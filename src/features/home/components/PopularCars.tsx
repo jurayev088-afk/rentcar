@@ -13,7 +13,13 @@ const shell =
 const eyebrow =
   "m-0 text-[25px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] ";
 
-export default function PopularCars({ data }: { data: HomeData }) {
+export default function PopularCars({
+  data,
+  loading = false,
+}: {
+  data: HomeData;
+  loading?: boolean;
+}) {
   const cars = useMemo(
     () =>
       (data.topCars ?? [])
@@ -43,7 +49,7 @@ export default function PopularCars({ data }: { data: HomeData }) {
 
       {cars.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-[#f6faf7] px-4 py-6 text-sm text-[#6d7a73]">
-          Hozircha mashinalar yo‘q.
+          {loading ? "Yuklanmoqda..." : "Hozircha mashinalar yo‘q."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">

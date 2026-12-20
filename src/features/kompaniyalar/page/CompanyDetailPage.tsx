@@ -189,17 +189,17 @@ export default function CompanyDetailPage() {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f5_0%,#eef2f0_45%,#f4f6f5_100%)]">
-      <div className="mx-auto w-full max-w-[1240px] px-3 py-5 sm:px-5 sm:py-7 lg:px-8">
+      <div className="mx-auto w-full max-w-[1240px] px-3 py-3 sm:px-5 sm:py-6 lg:px-8">
         <Link
           href="/kompaniyalar"
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#e5e9e7] bg-white px-3.5 py-2 text-sm font-semibold text-[#5a675f] no-underline shadow-sm transition hover:border-[#b9dfc6] hover:text-[#00863e]"
+          className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#e5e9e7] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#5a675f] no-underline shadow-sm transition hover:border-[#b9dfc6] hover:text-[#00863e] sm:mb-4 sm:px-3.5 sm:py-2 sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           Barcha kompaniyalar
         </Link>
 
-        <section className="mb-7 overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_20px_50px_rgba(16,37,26,0.1)]">
-          <div className="relative h-[140px] overflow-hidden bg-[#0f1f16] sm:h-[168px]">
+        <section className="mb-3 overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_8px_22px_rgba(16,37,26,0.07)] sm:mb-6 sm:rounded-[24px]">
+          <div className="relative h-[64px] overflow-hidden bg-[#0f1f16] sm:h-[120px]">
             {companyLogo(company.logoUrl) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -209,95 +209,66 @@ export default function CompanyDetailPage() {
               />
             ) : null}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f16] via-[#0f1f16]/55 to-[#00863e]/30" />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 85% 20%, rgba(255,255,255,0.28), transparent 42%)",
-              }}
-            />
-
-            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/25 sm:left-5 sm:top-5">
-              <BadgeCheck className="h-3.5 w-3.5 text-[#7ddea3]" />
-              Tasdiqlangan kompaniya
+            <span className="absolute left-2.5 top-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/25 sm:left-4 sm:top-3 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[11px]">
+              <BadgeCheck className="h-3 w-3 text-[#7ddea3] sm:h-3.5 sm:w-3.5" />
+              Tasdiqlangan
             </span>
           </div>
 
-          <div className="relative px-4 pb-5 pt-0 sm:px-6 sm:pb-6">
-            <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end">
-                <div className="relative h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[22px] bg-white p-1.5 shadow-[0_14px_32px_rgba(16,37,26,0.22)] ring-2 ring-white sm:h-[112px] sm:w-[112px]">
-                  <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-[#eef2f0]">
-                    <CompanyLogoMark
-                      logoUrl={company.logoUrl}
-                      name={company.name}
-                      sizes="112px"
-                    />
-                  </div>
-                </div>
-
-                <div className="min-w-0 flex-1 pb-1">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#00863e]">
-                    Kompaniya
-                  </p>
-                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1f2d25] sm:text-3xl">
-                    {company.name}
-                  </h1>
-                  {company.description && (
-                    <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#6d7a73]">
-                      {company.description}
-                    </p>
-                  )}
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[#f6faf7] px-3 py-1.5 ring-1 ring-[#eaf6ef]">
-                      <Stars value={rating} />
-                      <span className="text-sm font-extrabold text-[#1f2d25]">
-                        {rating.toFixed(1)}
-                      </span>
-                      <span className="text-xs text-[#8a9690]">
-                        ({company.ratingCount} baho)
-                      </span>
-                    </div>
-
-                    {pickUsableAddress(company.address) && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f5f4] px-3 py-1.5 text-xs font-semibold text-[#5a675f]">
-                        <MapPin className="h-3.5 w-3.5 text-[#00863e]" />
-                        {pickUsableAddress(company.address)}
-                      </span>
-                    )}
-                  </div>
+          <div className="relative px-3 pb-3 pt-0 sm:px-5 sm:pb-4">
+            <div className="-mt-7 flex items-end gap-2.5 sm:-mt-10 sm:gap-4">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow-[0_6px_16px_rgba(16,37,26,0.16)] ring-2 ring-white sm:h-[84px] sm:w-[84px] sm:rounded-2xl">
+                <div className="relative h-full w-full overflow-hidden rounded-lg bg-[#eef2f0] sm:rounded-xl">
+                  <CompanyLogoMark
+                    logoUrl={company.logoUrl}
+                    name={company.name}
+                    sizes="84px"
+                  />
                 </div>
               </div>
-
-              <div className="flex flex-wrap items-center gap-2 sm:pb-1">
-                <div className="rounded-2xl bg-[#eaf6ef] px-4 py-3 text-center ring-1 ring-[#b9dfc6]">
-                  <p className="m-0 text-[10px] font-bold uppercase tracking-wide text-[#00863e]">
-                    Park
-                  </p>
-                  <p className="m-0 inline-flex items-center gap-1.5 text-lg font-extrabold text-[#1f2d25]">
-                    <Car className="h-4 w-4 text-[#00863e]" />
-                    {totalCars} ta
-                  </p>
+              <div className="min-w-0 flex-1 pb-0.5">
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Stars value={rating} />
+                  <span className="text-[12px] font-extrabold text-[#1f2d25] sm:text-sm">
+                    {rating.toFixed(1)}
+                  </span>
+                  <span className="text-[10px] text-[#8a9690] sm:text-xs">
+                    ({company.ratingCount})
+                  </span>
                 </div>
-
-                {company.phone && (
-                  <a
-                    href={`tel:${company.phone}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#00863e] px-5 py-3.5 text-sm font-extrabold text-white no-underline shadow-[0_10px_24px_rgba(0,134,62,0.28)] transition hover:bg-[#006f35]"
-                  >
-                    <Phone className="h-4 w-4" />
-                    Qo‘ng‘iroq
-                  </a>
-                )}
               </div>
+            </div>
+
+            <h1 className="mt-2 text-[16px] font-extrabold leading-5 tracking-tight text-[#1f2d25] sm:mt-2.5 sm:text-2xl sm:leading-7">
+              {company.name}
+            </h1>
+
+            {company.description && (
+              <p className="mt-2 line-clamp-2 max-w-2xl text-[12px] leading-4 text-[#6d7a73] sm:mt-2.5 sm:text-sm sm:leading-relaxed">
+                {company.description}
+              </p>
+            )}
+
+            <div className="mt-2 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#eaf6ef] px-2.5 py-1.5 text-[11px] font-extrabold text-[#1f2d25] ring-1 ring-[#b9dfc6] sm:px-3 sm:py-2 sm:text-sm">
+                <Car className="h-3.5 w-3.5 text-[#00863e]" />
+                {totalCars} ta
+              </div>
+              {company.phone && (
+                <a
+                  href={`tel:${company.phone}`}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-[12px] font-extrabold text-white no-underline sm:flex-none sm:px-4 sm:py-2 sm:text-sm"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  Qo‘ng‘iroq
+                </a>
+              )}
             </div>
           </div>
         </section>
 
         {(routeTarget.lat !== null || routeTarget.address) && (
-          <div className="mb-6">
+          <div className="mb-3 sm:mb-5">
             <CarLocationCard
               lat={routeTarget.lat ?? Number.NaN}
               lng={routeTarget.lng ?? Number.NaN}
@@ -311,20 +282,12 @@ export default function CompanyDetailPage() {
           </div>
         )}
 
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#00863e]">
-              Avtopark
-            </p>
-            <h2 className="mt-1 text-xl font-extrabold text-[#1f2d25] sm:text-2xl">
-              Kompaniya mashinalari
-            </h2>
-            <p className="mt-1 text-sm text-[#6d7a73]">
-              Shu kompaniyaga tegishli barcha e’lon qilingan avtomobillar
-            </p>
-          </div>
-          <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#00863e] shadow-sm ring-1 ring-[#d7e8dd]">
-            {totalCars} ta e’lon
+        <div className="mb-2 flex items-center justify-between gap-2 sm:mb-4">
+          <h2 className="text-[15px] font-extrabold text-[#1f2d25] sm:text-xl">
+            Mashinalari
+          </h2>
+          <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#00863e] ring-1 ring-[#d7e8dd] sm:px-3.5 sm:py-1.5 sm:text-xs">
+            {totalCars} ta
           </span>
         </div>
 
