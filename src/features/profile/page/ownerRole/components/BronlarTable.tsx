@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Table,
   Button,
@@ -25,6 +25,7 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import type { MenuProps } from "antd";
 import {
+  useAttachBookingPassport,
   useCompanyBookings,
   useConfirmBooking,
   useHideCompanyBookings,
@@ -55,6 +56,71 @@ const statusLabels: Record<string, string> = {
   ACTIVE: "Faol",
   COMPLETED: "Yakunlangan",
 };
+
+function PassportSlot({
+  record,
+  wide,
+}: {
+  record: ApiBooking;
+  wide?: boolean;
+}) {
+  const { message } = App.useApp();
+  const attach = useAttachBookingPassport();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const raw = record.passportImageUrl || "";
+  const src = /localhost|127\.0\.0\.1/i.test(raw)
+    ? ""
+    : bookingPassportSrc(record);
+
+  const onPick = async (file?: File) => {
+    if (!file) return;
+    try {
+      await attach.mutateAsync({ id: record.id, file });
+      message.success("Pasport CDN ga saqlandi");
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Pasport yuklanmadi"));
+    }
+  };
+
+  if (src) {
+    return (
+      <DocImage
+        src={src}
+        alt="Pasport"
+        width={wide ? 140 : 48}
+        height={wide ? 72 : 42}
+        className={
+          wide ? "h-[72px] w-full rounded-lg object-cover" : undefined
+        }
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => inputRef.current?.click()}
+      disabled={attach.isPending}
+      className={
+        wide
+          ? "flex h-[72px] w-full flex-col items-center justify-center rounded-lg bg-[#eef2f0] text-[10px] font-medium text-[#00863e]"
+          : "text-xs font-medium text-[#00863e]"
+      }
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        className="hidden"
+        onChange={(e) => {
+          void onPick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      {attach.isPending ? "Yuklanmoqda..." : "Pasport yuklash"}
+    </button>
+  );
+}
 
 export default function BronlarTable() {
   const { message, modal } = App.useApp();
@@ -249,14 +315,9 @@ export default function BronlarTable() {
       title: "Pasport",
       key: "passportImageUrl",
       width: 120,
-      render: (_: unknown, record: ApiBooking) => {
-        const src = bookingPassportSrc(record);
-        return src ? (
-          <DocImage src={src} alt="Pasport" width={48} height={42} />
-        ) : (
-          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
-        );
-      },
+      render: (_: unknown, record: ApiBooking) => (
+        <PassportSlot record={record} />
+      ),
     },
     {
       title: "Tug‘ilgan sana",
@@ -531,9 +592,6 @@ export default function BronlarTable() {
               [record.firstName, record.lastName].filter(Boolean).join(" ") ||
               record.user?.fullName ||
               "Mijoz";
-            const passportSrc =
-              bookingPassportSrc(record) || record.passportImageUrl;
-
             return (
               <div
                 key={record.id}
@@ -629,19 +687,7 @@ export default function BronlarTable() {
                       <IdcardOutlined className="text-[#00863e]" />
                       Pasport
                     </p>
-                    {passportSrc ? (
-                      <DocImage
-                        src={passportSrc}
-                        alt="Pasport"
-                        width={140}
-                        height={72}
-                        className="h-[72px] w-full rounded-lg object-cover"
-                      />
-                    ) : (
-                      <p className="flex h-[72px] items-center justify-center rounded-lg bg-[#eef2f0] text-[10px] text-[#8d9892]">
-                        Rasm yo‘q
-                      </p>
-                    )}
+                    <PassportSlot record={record} wide />
                   </div>
                   <div className="min-w-0">
                     <p className="mb-1 flex items-center gap-1 text-[9px] font-medium text-[#8d9892]">

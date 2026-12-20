@@ -7,14 +7,26 @@ type MediaUploadResult = {
   data?: { url?: string };
 };
 
+function isLocalHostname(host: string) {
+  return /^(localhost|127\.0\.0\.1)$/i.test(host);
+}
+
+function pageIsLocal() {
+  if (typeof window === "undefined") return false;
+  return isLocalHostname(window.location.hostname);
+}
+
 function publicMediaUrl(url: string) {
   try {
     const apiOrigin = new URL(api.defaults.baseURL || "", "http://localhost")
       .origin;
     const parsed = new URL(url, apiOrigin);
+    const path = parsed.pathname.startsWith("/uploads/")
+      ? `${parsed.pathname}${parsed.search}`
+      : "";
     const localHost = /^(localhost|127\.0\.0\.1)$/i.test(parsed.hostname);
-    if (localHost && parsed.pathname.startsWith("/uploads/")) {
-      return `${apiOrigin}${parsed.pathname}`;
+    if (localHost && path && pageIsLocal()) {
+      return `${apiOrigin}${path}`;
     }
   } catch {
     // URL parse bo‘lmasa asl manzilni qaytaramiz
@@ -31,12 +43,20 @@ function urlFromUploadPayload(data: unknown): string {
   return typeof url === "string" ? url.trim() : "";
 }
 
-/** Serverga yozilgan rasm (blob/data emas) */
+/** Serverga yozilgan rasm (blob/data/localhost productionda emas) */
 export function isPersistedMediaUrl(value?: string | null): boolean {
   const v = value?.trim() ?? "";
   if (!v || v === "null" || v === "undefined") return false;
   if (v.startsWith("blob:") || v.startsWith("data:")) return false;
-  return v.startsWith("/uploads/") || /^https?:\/\//i.test(v);
+  if (v.startsWith("/uploads/")) return pageIsLocal();
+  try {
+    const parsed = new URL(v);
+    if (!/^https?:$/i.test(parsed.protocol)) return false;
+    if (isLocalHostname(parsed.hostname)) return false;
+    return parsed.pathname.startsWith("/uploads/") || /\.(webp|jpe?g|png|avif)$/i.test(parsed.pathname);
+  } catch {
+    return false;
+  }
 }
 
 /** Local UploadFile → media/yuklash → public URL (disk/R2) */
@@ -45,8 +65,8 @@ export async function uploadImageFile(file: File): Promise<string> {
   form.append("file", file, file.name || "image.jpg");
   const { data } = await api.post<MediaUploadResult>("/media/yuklash", form);
   const url = publicMediaUrl(urlFromUploadPayload(data));
-  if (!isPersistedMediaUrl(url)) {
-    throw new Error("Rasm serverga saqlanmadi");
+  if (!isPersistedMediaUrl(url) || /localhost|127\.0\.0\.1/i.test(url)) {
+    throw new Error("Rasm CDN ga saqlanmadi");
   }
   return url;
 }

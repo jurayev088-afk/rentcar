@@ -267,10 +267,12 @@ export function bookingPassportSrc(booking: {
   passportNumber?: string | null;
 }): string {
   for (const value of [booking.passportImageUrl, booking.passportNumber]) {
-    if (!isDocImageUrl(value)) continue;
-    const urls = mediaUrlCandidates(value);
+    const v = value?.trim() ?? "";
+    if (!v || v === "null" || v === "undefined") continue;
+    if (looksLikePassportNumber(v)) continue;
+    const urls = mediaUrlCandidates(v);
     if (urls[0]) return urls[0];
-    if (value?.trim()) return value.trim();
+    if (isDocImageUrl(v)) return resolveMediaUrl(v) || v;
   }
   return "";
 }

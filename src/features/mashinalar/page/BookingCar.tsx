@@ -561,9 +561,6 @@ export default function BookingCar() {
       failMessage: string,
     ) => {
       const item = list[0];
-      const existing = persistedUrlFromUpload(item);
-      if (existing) return existing;
-
       const raw = fileFromUpload(item);
       if (raw) {
         const invalid = validateImageFile(raw);
@@ -572,6 +569,9 @@ export default function BookingCar() {
         if (!isPersistedMediaUrl(uploaded)) throw new Error(failMessage);
         return uploaded;
       }
+
+      const existing = persistedUrlFromUpload(item);
+      if (existing) return existing;
 
       const preview = typeof item?.url === "string" ? item.url : "";
       if (preview.startsWith("blob:") || preview.startsWith("data:")) {
@@ -629,8 +629,6 @@ export default function BookingCar() {
         endAt: values.endAt.toDate().toISOString(),
         comment: values.comment?.trim() || undefined,
         licenseImageUrl,
-        passportFile: fileFromUpload(passportList[0]),
-        licenseFile: fileFromUpload(fileList[0]),
       });
 
       if (user?.id) {
