@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
-import { ArrowRight, MapPin, Phone, Star, X } from "lucide-react";
+import { ArrowRight, LocateFixed, MapPin, Phone, Star, X } from "lucide-react";
 
 import AddressAutocomplete, {
   placeTitle,
@@ -457,22 +457,23 @@ export default function HomeMapContent({
         disabled={locationLoading}
         className={
           compact
-            ? "absolute bottom-0.5 right-0.5 z-[1000] flex items-center gap-1 rounded-lg border border-gray-100 bg-white/95 p-0.5 px-1.5 text-[7px] font-semibold text-gray-800 shadow-md backdrop-blur-sm transition hover:bg-white disabled:opacity-60 sm:bottom-2.5 sm:right-2.5 sm:h-8 sm:px-3 sm:text-xs"
-            : "absolute bottom-5 right-4 z-[1000] flex h-12 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-gray-800 shadow-lg transition hover:bg-gray-50 disabled:opacity-60 sm:bottom-6 sm:right-6"
+            ? "home-keep-white absolute bottom-0.5 right-0.5 z-[1000] flex items-center gap-1 rounded-lg border border-[#e5e9e7] bg-white p-0.5 px-1.5 text-[7px] font-semibold text-[#1f2d25] shadow-md backdrop-blur-sm transition hover:bg-[#f6faf7] disabled:opacity-60 sm:bottom-2.5 sm:right-2.5 sm:h-8 sm:px-3 sm:text-xs"
+            : "home-keep-white absolute bottom-5 right-4 z-[1000] flex h-12 items-center gap-2 rounded-xl border border-[#e5e9e7] bg-white px-4 text-sm font-semibold text-[#1f2d25] shadow-lg transition hover:bg-[#f6faf7] disabled:opacity-60 sm:bottom-6 sm:right-6"
         }
       >
         {locationLoading ? (
           <span
             className={
               compact
-                ? "h-2.5 w-2.5 animate-spin rounded-full border border-gray-300 border-t-[#00863e]"
-                : "h-4 w-4 animate-spin rounded-full border-2 border-gray-200 border-t-[#00863e]"
+                ? "h-2.5 w-2.5 animate-spin rounded-full border border-[#cfe3d7] border-t-[#00863e]"
+                : "h-4 w-4 animate-spin rounded-full border-2 border-[#cfe3d7] border-t-[#00863e]"
             }
           />
         ) : (
-          <span className={compact ? "text-[10px] text-[#00863e]" : "text-lg"}>
-            ➤
-          </span>
+          <LocateFixed
+            className={compact ? "h-3 w-3 text-[#00863e]" : "h-5 w-5 text-[#00863e]"}
+            strokeWidth={2.2}
+          />
         )}
         {locationLoading ? "..." : "Menga yaqin"}
       </button>

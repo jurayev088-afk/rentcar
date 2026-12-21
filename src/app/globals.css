@@ -1090,6 +1090,51 @@ html.theme-light body {
   color: #1f2d25;
 }
 
+/* Home dark — biroz ochroq (faqat / sahifa) */
+html.theme-dark.on-home {
+  --h-bg: #1c2622;
+  --h-nav: rgba(28, 38, 34, 0.94);
+  --h-card: #28332e;
+  --h-ink: #eef3f0;
+  --h-muted: #b4c0b8;
+  --h-line: #3d4e46;
+  --h-green-soft: #234a35;
+  --h-footer: #19211e;
+  --background: #1c2622;
+  --foreground: #eef3f0;
+}
+
+html.theme-dark.on-home,
+html.theme-dark.on-home body {
+  background: #1c2622 !important;
+}
+
+html.theme-dark.on-home .home-shell {
+  --h-bg: #1c2622;
+  --h-nav: rgba(28, 38, 34, 0.94);
+  --h-card: #28332e;
+  --h-ink: #eef3f0;
+  --h-muted: #b4c0b8;
+  --h-line: #3d4e46;
+  --h-green-soft: #234a35;
+  --h-footer: #19211e;
+  background: #1c2622;
+}
+
+html.theme-dark.on-home article.group {
+  background: #28332e !important;
+  border-color: #3d4e46 !important;
+}
+
+html.theme-dark.on-home nav[aria-label="Mobil navigatsiya"] {
+  background: rgba(28, 38, 34, 0.94) !important;
+  border-color: #3d4e46 !important;
+}
+
+html.theme-dark.on-home .bg-white:not(.brand-logo-plate):not(.home-keep-white) {
+  background-color: #28332e !important;
+}
+
 /* Home theme tokens — light default, .home-dark almashtiradi */
 .home-shell {
   --h-bg: #eff0f2;

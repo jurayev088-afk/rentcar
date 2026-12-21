@@ -135,12 +135,12 @@ export default function Navbar({ home = false }: { home?: boolean }) {
         className={`sticky top-0 z-50 w-full transition-all duration-300 ${
           mobileOpen
             ? dark
-              ? "h-[100dvh] overflow-y-auto bg-[#0c1210]"
+              ? "h-[100dvh] overflow-y-auto bg-[var(--h-bg)]"
               : "h-[100dvh] overflow-y-auto bg-white"
             : dark
               ? scrolled
-                ? "border-b border-[#24352c] bg-[#0c1210]/95 shadow-[0_8px_28px_rgba(0,0,0,0.35)] backdrop-blur-xl"
-                : "border-b border-transparent bg-[#0c1210]/80 backdrop-blur-md"
+                ? "border-b border-[var(--h-line)] bg-[var(--h-bg)]/95 shadow-[0_8px_28px_rgba(0,0,0,0.28)] backdrop-blur-xl"
+                : "border-b border-transparent bg-[var(--h-bg)]/80 backdrop-blur-md"
               : scrolled || !home
                 ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
                 : "border-b border-transparent bg-white/70 backdrop-blur-md"
@@ -322,7 +322,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             id="rent-mobile-menu"
             className={`absolute inset-x-0 top-[56px] z-50 min-h-[calc(100dvh-56px)] border-t px-3 py-4 sm:top-[68px] sm:min-h-[calc(100dvh-68px)] sm:px-5 sm:py-4 xl:hidden ${
               dark
-                ? "border-[#24352c] bg-[#0c1210] shadow-[0_14px_32px_rgba(0,0,0,0.4)]"
+                ? "border-[var(--h-line)] bg-[var(--h-bg)] shadow-[0_14px_32px_rgba(0,0,0,0.4)]"
                 : "border-[#e9eeeb] bg-white shadow-[0_14px_32px_rgba(16,37,26,0.12)]"
             }`}
           >
