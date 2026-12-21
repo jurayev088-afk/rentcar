@@ -10,6 +10,9 @@ import {
   Star,
   MoreVertical,
   Trash2,
+  Building2,
+  IdCard,
+  FileImage,
 } from "lucide-react";
 
 import SafeImage from "@/src/components/SafeImage";
@@ -518,7 +521,7 @@ export default function BronlarTable() {
         </div>
       </div>
 
-      <div className="w-full min-w-0 space-y-2 md:hidden">
+      <div className="w-full min-w-0 space-y-2.5 md:hidden">
           {isLoading ? (
             <div className="rounded-2xl border border-[#e5e9e7] bg-white py-8 text-center text-sm text-[#8d9892]">
               {t("bookings.loading")}
@@ -531,29 +534,26 @@ export default function BronlarTable() {
             filteredBronlar.map((record) => (
               <div
                 key={record.id}
-                className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white p-3"
+                className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_4px_14px_rgba(16,37,26,0.04)]"
               >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="relative h-[42px] w-14 shrink-0 overflow-hidden rounded-xl bg-[#eef2f0]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative h-[64px] w-[88px] shrink-0 overflow-hidden rounded-xl bg-[#eef2f0]">
                     <SafeImage
                       className="object-cover"
                       fill
-                      sizes="56px"
+                      sizes="88px"
                       src={record.image}
                       alt={record.car}
                     />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold leading-tight text-[#1f2d25]">
+                    <p className="truncate text-[15px] font-bold leading-tight text-[#1f2d25]">
                       {record.car}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-[10px] text-[#8d9892]">
-                        {record.companyName || t("details.company")}
-                      </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold ring-1 ring-inset ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset ${
                           statusStyles[record.status] ||
                           "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
                         }`}
@@ -566,52 +566,91 @@ export default function BronlarTable() {
                   <div className="shrink-0">{renderActions(record)}</div>
                 </div>
 
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] px-2.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e]">
+                      <Building2 className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-medium text-[#8d9892]">
+                        {t("details.company")}
+                      </p>
+                      <p className="truncate text-[13px] font-bold text-[#1f2d25]">
+                        {record.companyName || t("details.company")}
+                      </p>
+                    </div>
+                  </div>
+                  {record.phone && record.phone !== "-" ? (
+                    <a
+                      href={`tel:${record.phone}`}
+                      className="shrink-0 text-[12px] font-semibold text-[#00863e]"
+                    >
+                      {record.phone}
+                    </a>
+                  ) : null}
+                </div>
+
                 <div className="mt-2 grid grid-cols-2 gap-1.5">
-                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-2">
                     <p className="text-[9px] text-[#8d9892]">{t("bk.start")}</p>
-                    <p className="text-[11px] font-bold text-[#00863e]">
+                    <p className="mt-0.5 text-[12px] font-bold text-[#00863e]">
                       {record.startDate}
                     </p>
                   </div>
-                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
-                    <p className="text-[9px] text-[#8d9892]">Tugashi</p>
-                    <p className="text-[11px] font-bold text-red-500">
+                  <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-2">
+                    <p className="text-[9px] text-[#8d9892]">{t("bk.end")}</p>
+                    <p className="mt-0.5 text-[12px] font-bold text-red-500">
                       {record.endDate}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#eef2f0] pt-2">
-                  <p className="min-w-0 truncate text-[11px] text-[#3f4b44]">
-                    {record.phone}
-                  </p>
-                  <p className="shrink-0 text-[13px] font-extrabold text-[#00863e]">
-                    {record.price}
-                  </p>
-                </div>
-
-                {(record.passportImageUrl || record.licenseImageUrl) && (
-                  <div className="mt-2 flex gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <div className="min-w-0">
+                    <p className="mb-1.5 flex items-center gap-1 text-[10px] font-medium text-[#8d9892]">
+                      <IdCard className="h-3.5 w-3.5 text-[#00863e]" />
+                      {t("bk.passport")}
+                    </p>
                     {record.passportImageUrl ? (
                       <DocImage
                         src={record.passportImageUrl}
-                        alt="Pasport"
-                        width={56}
-                        height={40}
-                        className="rounded-lg object-cover"
+                        alt={t("bk.passport")}
+                        width={200}
+                        height={128}
+                        className="h-[110px] w-full rounded-xl object-cover"
                       />
-                    ) : null}
+                    ) : (
+                      <p className="flex h-[110px] items-center justify-center rounded-xl bg-[#eef2f0] text-[11px] text-[#8d9892]">
+                        {t("rb.noPhoto")}
+                      </p>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="mb-1.5 flex items-center gap-1 text-[10px] font-medium text-[#8d9892]">
+                      <FileImage className="h-3.5 w-3.5 text-[#00863e]" />
+                      {t("bk.license")}
+                    </p>
                     {record.licenseImageUrl ? (
                       <DocImage
                         src={record.licenseImageUrl}
-                        alt="Guvohnoma"
-                        width={56}
-                        height={40}
-                        className="rounded-lg object-cover"
+                        alt={t("bk.license")}
+                        width={200}
+                        height={128}
+                        className="h-[110px] w-full rounded-xl object-cover"
                       />
-                    ) : null}
+                    ) : (
+                      <p className="flex h-[110px] items-center justify-center rounded-xl bg-[#eef2f0] text-[11px] text-[#8d9892]">
+                        {t("rb.noPhoto")}
+                      </p>
+                    )}
                   </div>
-                )}
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#eef2f0] pt-2.5">
+                  <p className="text-[15px] font-extrabold text-[#00863e]">
+                    {record.price}
+                  </p>
+                </div>
               </div>
             ))
           )}
