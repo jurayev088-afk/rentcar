@@ -13,6 +13,8 @@ import { brandLabel, companyLogo, formatPrice } from "@/src/lib/media";
 import { getCurrentPositionSafe } from "@/src/lib/geolocation";
 import { findNearestCompany, groupCarsByCompany } from "@/src/lib/map-companies";
 import { pickUsableAddress } from "@/src/lib/yandex-navigation";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { toNewUzbekLatin } from "@/src/i18n/toNewUzbekLatin";
 import type { YandexLngLat } from "@/src/lib/yandex-maps";
 import YandexMap, {
   type YandexMapHandle,
@@ -183,6 +185,9 @@ function CompanyMarkerContent({
 }
 
 function UserMarkerContent({ showLabel }: { showLabel: boolean }) {
+  const { locale } = useLocale();
+  const here =
+    locale === "uz" ? toNewUzbekLatin("Siz shu yerdasiz") : "Siz shu yerdasiz";
   return (
     <div
       className="absolute left-0 top-0"
@@ -194,8 +199,11 @@ function UserMarkerContent({ showLabel }: { showLabel: boolean }) {
           <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-[#1a73e8] shadow-[0_2px_8px_rgba(26,115,232,0.45)]" />
         </span>
         {showLabel && (
-          <span className="absolute top-full mt-1 w-max rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[#1f3b63] shadow">
-            Siz shu yerdasiz
+          <span
+            className="home-keep-white absolute top-full mt-1 w-max rounded-full border border-[#dfe5e1] bg-white px-2 py-0.5 text-[10px] font-extrabold shadow-md"
+            style={{ color: "#10251a", background: "#ffffff" }}
+          >
+            {here}
           </span>
         )}
       </div>
@@ -207,6 +215,8 @@ export default function HomeMapContent({
   compact = false,
   cars = [],
 }: HomeMapContentProps) {
+  const { locale } = useLocale();
+  const uz = (s: string) => (locale === "uz" ? toNewUzbekLatin(s) : s);
   const mapRef = useRef<YandexMapHandle | null>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
     null,
@@ -428,7 +438,7 @@ export default function HomeMapContent({
             onValueChange={setSearch}
             onSelect={handlePlaceSelect}
             onClear={handleClearSearch}
-            placeholder="Shahar, tuman yoki ko‘chani qidiring..."
+            placeholder={uz("Shahar, tuman yoki ko‘chani qidiring...")}
           />
         </div>
       )}
@@ -437,7 +447,7 @@ export default function HomeMapContent({
         <div className="absolute left-3 top-[68px] z-[1000] inline-flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#1f2d25] shadow-md backdrop-blur sm:left-5 sm:top-[84px]">
           <MapPin size={12} className="shrink-0 text-[#00863e]" />
           <span className="truncate">
-            Eng yaqin: {nearestInfo.name} · {nearestInfo.distanceKm.toFixed(1)}{" "}
+            {uz("Eng yaqin")}: {nearestInfo.name} · {nearestInfo.distanceKm.toFixed(1)}{" "}
             km
           </span>
           <button
@@ -457,9 +467,10 @@ export default function HomeMapContent({
         disabled={locationLoading}
         className={
           compact
-            ? "home-keep-white absolute bottom-0.5 right-0.5 z-[1000] flex items-center gap-1 rounded-lg border border-[#e5e9e7] bg-white p-0.5 px-1.5 text-[7px] font-semibold text-[#1f2d25] shadow-md backdrop-blur-sm transition hover:bg-[#f6faf7] disabled:opacity-60 sm:bottom-2.5 sm:right-2.5 sm:h-8 sm:px-3 sm:text-xs"
-            : "home-keep-white absolute bottom-5 right-4 z-[1000] flex h-12 items-center gap-2 rounded-xl border border-[#e5e9e7] bg-white px-4 text-sm font-semibold text-[#1f2d25] shadow-lg transition hover:bg-[#f6faf7] disabled:opacity-60 sm:bottom-6 sm:right-6"
+            ? "home-keep-white absolute bottom-0.5 right-0.5 z-[1000] flex items-center gap-1 rounded-lg border border-[#e5e9e7] bg-white p-0.5 px-1.5 text-[7px] font-bold text-[#10251a] shadow-md backdrop-blur-sm transition hover:bg-[#f3f6f4] hover:text-[#10251a] disabled:opacity-60 sm:bottom-2.5 sm:right-2.5 sm:h-8 sm:px-3 sm:text-xs"
+            : "home-keep-white absolute bottom-5 right-4 z-[1000] flex h-12 items-center gap-2 rounded-xl border border-[#e5e9e7] bg-white px-4 text-sm font-bold text-[#10251a] shadow-lg transition hover:bg-[#f3f6f4] hover:text-[#10251a] disabled:opacity-60 sm:bottom-6 sm:right-6"
         }
+        style={{ color: "#10251a", background: "#ffffff" }}
       >
         {locationLoading ? (
           <span
@@ -475,7 +486,7 @@ export default function HomeMapContent({
             strokeWidth={2.2}
           />
         )}
-        {locationLoading ? "..." : "Menga yaqin"}
+        {locationLoading ? "..." : uz("Menga yaqin")}
       </button>
 
       {error && (

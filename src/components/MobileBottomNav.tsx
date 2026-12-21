@@ -6,12 +6,15 @@ import { useEffect, type MouseEvent } from "react";
 import { Bell, CarFront, Heart, Home, UserRound } from "lucide-react";
 import { useUser } from "../constants/UseMeContext";
 import { useNotifications } from "../hooks/use-notifications";
+import { useLocale } from "../i18n/LocaleProvider";
+import type { MessageKey } from "../i18n/dictionaries";
 
 function scrollToPageTop(smooth = true) {
   window.scrollTo({ top: 0, left: 0, behavior: smooth ? "smooth" : "auto" });
 }
 
 export default function MobileBottomNav() {
+  const { t } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useUser();
@@ -33,17 +36,33 @@ export default function MobileBottomNav() {
       ? "/profile/owner/xabarlar"
       : "/profile/renter/xabarlar";
 
-  const items = [
-    { href: "/", label: "Asosiy", icon: Home, match: (p: string) => p === "/" },
+  const items: {
+    href: string;
+    id: "home" | "saved" | "cars" | "messages" | "profile";
+    labelKey: MessageKey;
+    icon: typeof Home;
+    match: (p: string) => boolean;
+    center?: boolean;
+    badge?: number;
+  }[] = [
+    {
+      href: "/",
+      id: "home",
+      labelKey: "tabs.home",
+      icon: Home,
+      match: (p: string) => p === "/",
+    },
     {
       href: "/sevimlilar",
-      label: "Saralangan",
+      id: "saved",
+      labelKey: "tabs.saved",
       icon: Heart,
       match: (p: string) => p.startsWith("/sevimlilar"),
     },
     {
       href: "/cars",
-      label: "Moshinalar",
+      id: "cars",
+      labelKey: "tabs.cars",
       icon: CarFront,
       match: (p: string) =>
         p.startsWith("/cars") || p.startsWith("/top-mashinalar"),
@@ -51,7 +70,8 @@ export default function MobileBottomNav() {
     },
     {
       href: user ? xabarlarPath : "/register?role=USER",
-      label: "Xabarlar",
+      id: "messages",
+      labelKey: "tabs.messages",
       icon: Bell,
       match: (p: string) => p.includes("/xabarlar"),
       badge: unreadCount,
@@ -60,7 +80,8 @@ export default function MobileBottomNav() {
       href: user
         ? profilePath
         : "/login?role=USER&next=%2Fprofile%2Frenter%2Fprofile",
-      label: "Profil",
+      id: "profile",
+      labelKey: "tabs.profile",
       icon: UserRound,
       match: (p: string) => p.startsWith("/profile") && !p.includes("/xabarlar"),
     },
@@ -83,16 +104,16 @@ export default function MobileBottomNav() {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-[100000] border-t border-[#e8ecea] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
-      aria-label="Mobil navigatsiya"
+      aria-label={t("tabs.mobileNav")}
     >
       <div className="mx-auto grid h-[64px] max-w-lg grid-cols-5 items-center px-1">
         {items.map((item) => {
           const active = item.match(pathname);
           const Icon = item.icon;
-          const isAsosiy = item.label === "Asosiy";
+          const isAsosiy = item.id === "home";
           return (
             <Link
-              key={item.label}
+              key={item.id}
               href={item.href}
               onClick={isAsosiy ? onAsosiyClick : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 no-underline transition ${
@@ -114,7 +135,7 @@ export default function MobileBottomNav() {
                   size={item.center ? 20 : 21}
                   strokeWidth={active ? 2.3 : 1.9}
                   className={
-                    !item.center && active && item.label === "Saralangan"
+                    !item.center && active && item.id === "saved"
                       ? "fill-current"
                       : ""
                   }
@@ -128,7 +149,7 @@ export default function MobileBottomNav() {
                   active ? "text-[#00863e]" : "text-[#8a9690]"
                 }`}
               >
-                {item.label}
+                {t(item.labelKey)}
               </span>
             </Link>
           );

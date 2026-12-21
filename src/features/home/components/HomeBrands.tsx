@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import MobileSnapRow, { SnapPage } from "@/src/components/MobileSnapRow";
 import { brandLabel, brandLogo } from "@/src/lib/media";
 import BrandMark from "@/src/components/BrandMark";
 import type { HomeData } from "@/src/types/api";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
@@ -18,6 +21,7 @@ function BrandCard({
   brand: string;
   imageUrl?: string;
 }) {
+  const { t } = useLocale();
   return (
     <Link
       href={`/cars?brand=${encodeURIComponent(brand)}`}
@@ -32,7 +36,7 @@ function BrandCard({
           {brandLabel(brand)}
         </p>
         <p className="m-0 mt-0.5 text-[10px] font-medium text-[var(--h-green-text)]">
-          Ko‘rish
+          {t("home.view")}
         </p>
       </div>
     </Link>
@@ -48,6 +52,7 @@ function chunkPairs<T>(items: T[]): T[][] {
 }
 
 export default function HomeBrands({ data }: { data: HomeData }) {
+  const { t } = useLocale();
   const fromApi = data.brandCards ?? [];
   const brandCards = (() => {
     if (fromApi.length >= 10) return fromApi.slice(0, 5);
@@ -71,12 +76,12 @@ export default function HomeBrands({ data }: { data: HomeData }) {
       className={`${shell} scroll-mt-24 py-[clamp(24px,3vw,44px)]`}
     >
       <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
-        <p className={eyebrow}>Top Brandlar</p>
+        <p className={eyebrow}>{t("home.topBrands")}</p>
         <Link
           href="/brands"
           className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
         >
-          Hammasi
+          {t("home.all")}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>

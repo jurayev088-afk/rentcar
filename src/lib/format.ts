@@ -192,15 +192,22 @@ export function monthBucketsFromBookings(
 }
 
 /** Kunlik km limiti. Bo‘sh/0 = limitsiz */
-export function formatDailyKmLimit(limit?: number | null) {
+export function formatDailyKmLimit(
+  limit?: number | null,
+  emptyLabel = "Limitsiz",
+) {
   const n = Number(limit);
-  if (!Number.isFinite(n) || n <= 0) return "Limitsiz";
+  if (!Number.isFinite(n) || n <= 0) return emptyLabel;
   return `${Math.round(n)} km`;
 }
 
 /** Garov. Bo‘sh/0 = garovsiz */
-export function formatDeposit(value?: number | string | null) {
+export function formatDeposit(
+  value?: number | string | null,
+  emptyLabel = "Garovsiz",
+  somLabel = "so‘m",
+) {
   const n = toMoneyNumber(value, 0);
-  if (!Number.isFinite(n) || n <= 0) return "Garovsiz";
-  return `${formatMoneyAmount(n)} so‘m`;
+  if (!Number.isFinite(n) || n <= 0) return emptyLabel;
+  return `${formatMoneyAmount(n)} ${somLabel}`;
 }

@@ -7,6 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import MobileSnapRow, { SnapSlide } from "@/src/components/MobileSnapRow";
 import { categoryImage } from "@/src/lib/media";
 import type { Category, HomeData } from "@/src/types/api";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { localizedName } from "@/src/i18n/locales";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
@@ -15,17 +18,23 @@ const cardThemes = [
   "from-[var(--h-green-soft)] via-[var(--h-card)] to-[var(--h-card)]",
 ];
 
-function categoryHint(label: string) {
+function categoryHintKey(label: string): MessageKey {
   const key = label.toLowerCase();
-  if (key.includes("elektro")) return "Zamonaviy elektromobillar";
-  if (key.includes("gibrid")) return "Tejamkor gibridlar";
-  if (key.includes("premium")) return "Premium klass avtomobillar";
-  if (key.includes("byudjet")) return "Arzon ijara variantlari";
-  if (key.includes("krossover")) return "Yo‘l va shahar uchun";
-  if (key.includes("miniven")) return "Oilaviy qulaylik";
-  if (key.includes("kupe")) return "Sport va uslub";
-  if (key.includes("sedan")) return "Klassik qulay sedanlar";
-  return "Shu kategoriya bo‘yicha filter";
+  if (key.includes("elektro") || key.includes("электро"))
+    return "home.hintElektro";
+  if (key.includes("gibrid") || key.includes("гибрид"))
+    return "home.hintGibrid";
+  if (key.includes("premium") || key.includes("премиум"))
+    return "home.hintPremium";
+  if (key.includes("byudjet") || key.includes("бюджет"))
+    return "home.hintByudjet";
+  if (key.includes("krossover") || key.includes("кросс"))
+    return "home.hintKrossover";
+  if (key.includes("miniven") || key.includes("минивен"))
+    return "home.hintMiniven";
+  if (key.includes("kupe") || key.includes("купе")) return "home.hintKupe";
+  if (key.includes("sedan") || key.includes("седан")) return "home.hintSedan";
+  return "home.hintDefault";
 }
 
 function CategoryCard({
@@ -35,7 +44,9 @@ function CategoryCard({
   category: Category;
   index: number;
 }) {
-  const label = category.nameUz || category.name;
+  const { t, locale } = useLocale();
+  const label = localizedName(category, locale);
+  const hintSource = `${category.nameUz || ""} ${category.name || ""}`;
   const img = `${categoryImage({
     name: category.name,
     nameUz: category.nameUz,
@@ -55,12 +66,12 @@ function CategoryCard({
             {label}
           </h3>
           <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--h-muted)] sm:mt-1.5 sm:text-[11px]">
-            {categoryHint(label)}
+            {t(categoryHintKey(hintSource))}
           </p>
         </div>
 
         <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[var(--h-green-text)] sm:text-[12px]">
-          Ko‘rish
+          {t("home.view")}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
         </span>
       </div>
@@ -85,6 +96,7 @@ function CategoryCard({
 }
 
 export default function CategoryNavStrip({ data }: { data: HomeData }) {
+  const { t } = useLocale();
   const categories = data.categories ?? [];
   const scrollerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<number | null>(null);
@@ -178,18 +190,18 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
   return (
     <section
       id="categories"
-      aria-label="Kategoriyalar"
+      aria-label={t("home.categories")}
       className={`${shell} scroll-mt-24 py-[clamp(10px,2.4vw,32px)]`}
     >
       <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4">
         <h2 className="m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f2d25] sm:text-[25px]">
-          Kategoriyalar
+          {t("home.categories")}
         </h2>
         <Link
           href="/cars"
           className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-[#00863e] no-underline hover:underline"
         >
-          Hammasi
+          {t("home.all")}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
@@ -248,7 +260,7 @@ export default function CategoryNavStrip({ data }: { data: HomeData }) {
         <div
           className="mt-4 hidden items-center justify-center gap-1.5 sm:flex"
           role="tablist"
-          aria-label="Kategoriya sahifalari"
+          aria-label={t("home.categoryPages")}
         >
           {Array.from({ length: pages }, (_, i) => (
             <button

@@ -1,17 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
 import RentoLogo from "./RentoLogo";
+import { useLocale } from "../i18n/LocaleProvider";
+import type { MessageKey } from "../i18n/dictionaries";
 
-const footerLinks = [
-  { href: "/", label: "Bosh sahifa" },
-  { href: "/cars", label: "Mashinalar" },
-  { href: "/brands", label: "Brendlar" },
-  { href: "/kompaniyalar", label: "Kompaniyalar" },
-  { href: "/about", label: "Biz haqimizda" },
-  { href: "/sevimlilar", label: "Sevimlilar" },
+const footerLinks: { href: string; labelKey: MessageKey }[] = [
+  { href: "/", labelKey: "nav.home" },
+  { href: "/cars", labelKey: "nav.cars" },
+  { href: "/brands", labelKey: "footer.brands" },
+  { href: "/kompaniyalar", labelKey: "footer.companies" },
+  { href: "/about", labelKey: "nav.about" },
+  { href: "/sevimlilar", labelKey: "nav.favorites" },
 ];
 
 export default function Footer({ home = false }: { home?: boolean }) {
+  const { t } = useLocale();
   return (
     <footer
       className={
@@ -27,8 +32,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
               <RentoLogo background="dark" className="w-[96px] sm:w-[120px]" />
             </Link>
             <p className="mt-1.5 max-w-[240px] text-[11px] leading-4 text-[#b8bec1] sm:text-xs sm:leading-5">
-              O‘zingizga mos avtomobilni toping va qulay shartlarda ijaraga
-              oling.
+              {t("footer.tagline")}
             </p>
           </div>
           <a
@@ -45,16 +49,16 @@ export default function Footer({ home = false }: { home?: boolean }) {
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:contents">
           <section>
             <h4 className="mb-1.5 text-[12px] font-bold text-white sm:text-[13px]">
-              Sahifalar
+              {t("footer.pages")}
             </h4>
             <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 sm:gap-1.5 lg:grid-cols-1">
-              {footerLinks.map(({ href, label }) => (
+              {footerLinks.map(({ href, labelKey }) => (
                 <li key={href}>
                   <Link
                     href={href}
                     className="cursor-pointer text-[11px] text-[#dfe2e3] sm:text-xs"
                   >
-                    {label}
+                    {t(labelKey)}
                   </Link>
                 </li>
               ))}
@@ -63,7 +67,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
 
           <section>
             <h4 className="mb-1.5 text-[12px] font-bold text-white sm:text-[13px]">
-              Aloqa
+              {t("footer.contact")}
             </h4>
             <div className="space-y-1.5 text-[11px] text-[#dfe2e3] sm:text-xs">
               <a
@@ -84,7 +88,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
               </a>
               <p className="flex items-center gap-1.5 text-[#b8bec1]">
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                Toshkent
+                {t("footer.tashkent")}
               </p>
             </div>
           </section>
@@ -93,7 +97,7 @@ export default function Footer({ home = false }: { home?: boolean }) {
 
       <div className="mx-auto mt-3 w-full max-w-[1440px] border-t border-white/10 px-4 pt-2.5 sm:mt-4 sm:px-6 sm:pt-3 lg:px-8">
         <p className="text-[10px] text-[#8a9296] sm:text-[11px]">
-          © {new Date().getFullYear()} RENTO. Barcha huquqlar himoyalangan.
+          © {new Date().getFullYear()} RENTO. {t("footer.rights")}
         </p>
       </div>
     </footer>

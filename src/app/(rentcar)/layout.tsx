@@ -4,6 +4,7 @@ import "../globals.css";
 import QueryProvider from "@/src/provider/QueryProvider";
 import AntdProvider from "@/src/provider/AntdProvider";
 import ThemeProvider from "@/src/provider/ThemeProvider";
+import LocaleProvider from "@/src/i18n/LocaleProvider";
 import UseMeContext from "@/src/constants/UseMeContext";
 import UseWishlistContext from "@/src/constants/UseWishlist";
 
@@ -40,7 +41,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light");r.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light");r.style.colorScheme=d?"dark":"light";var l=localStorage.getItem("rento.locale")||"uz";r.lang=l==="uz-cyrl"?"uz-Cyrl":l==="ru"?"ru":"uz";}catch(e){}`,
           }}
         />
       </head>
@@ -49,11 +50,13 @@ export default function RootLayout({
       >
         <QueryProvider>
           <ThemeProvider>
-            <AntdProvider>
-              <UseMeContext>
-                <UseWishlistContext>{children}</UseWishlistContext>
-              </UseMeContext>
-            </AntdProvider>
+            <LocaleProvider>
+              <AntdProvider>
+                <UseMeContext>
+                  <UseWishlistContext>{children}</UseWishlistContext>
+                </UseMeContext>
+              </AntdProvider>
+            </LocaleProvider>
           </ThemeProvider>
         </QueryProvider>
       </body>

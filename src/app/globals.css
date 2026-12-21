@@ -1417,14 +1417,28 @@ html.theme-dark .text-\[\#87938b\] {
   color: #9aa89f !important;
 }
 
-html.theme-dark .hover\:bg-\[\#f6faf7\]:hover,
-html.theme-dark .hover\:bg-\[\#f3f6f4\]:hover,
-html.theme-dark .hover\:bg-\[\#eaf6ef\]:hover,
-html.theme-dark .hover\:bg-\[\#e4f4e9\]:hover,
-html.theme-dark .hover\:bg-\[\#f7faf8\]:hover,
-html.theme-dark .hover\:bg-white:hover,
-html.theme-dark .active\:bg-\[\#f6faf7\]:active {
+html.theme-dark .hover\:bg-\[\#f6faf7\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-\[\#f3f6f4\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-\[\#eaf6ef\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-\[\#e4f4e9\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-\[\#f7faf8\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-white:hover:not(.home-keep-white),
+html.theme-dark .active\:bg-\[\#f6faf7\]:active:not(.home-keep-white) {
   background-color: #163226 !important;
+}
+
+html.theme-dark .home-keep-white,
+html.theme-dark .home-keep-white:hover,
+html.theme-dark.on-home .home-keep-white,
+html.theme-dark.on-home .home-keep-white:hover {
+  background-color: #ffffff !important;
+  color: #10251a !important;
+}
+
+html.theme-dark .home-keep-white:hover,
+html.theme-dark.on-home .home-keep-white:hover {
+  background-color: #f3f6f4 !important;
+  color: #10251a !important;
 }
 
 html.theme-dark .ant-input,

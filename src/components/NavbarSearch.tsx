@@ -7,6 +7,8 @@ import { useBrandModels, useBrands } from "../hooks/use-brands";
 import { useRegions } from "../hooks/use-regions";
 import { isLatinCatalogName } from "../lib/static-catalog";
 import { brandLabel } from "../lib/media";
+import { useLocale } from "../i18n/LocaleProvider";
+import { localizedName } from "../i18n/locales";
 
 type Step = "region" | "brand" | "model";
 
@@ -18,6 +20,7 @@ export default function NavbarSearch({
   className?: string;
 }) {
   const router = useRouter();
+  const { t, locale } = useLocale();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("region");
   const [query, setQuery] = useState("");
@@ -47,14 +50,14 @@ export default function NavbarSearch({
       regions
         .map((region) => ({
           value: region.id,
-          label: region.nameUz || region.name,
+          label: localizedName(region, locale),
         }))
         .filter(
           (item) =>
-            isLatinCatalogName(item.label) &&
+            (locale !== "uz" || isLatinCatalogName(item.label)) &&
             (!q || item.label.toLowerCase().includes(q)),
         ),
-    [regions, q],
+    [regions, q, locale],
   );
 
   const brandOptions = useMemo<Option[]>(
@@ -155,10 +158,10 @@ export default function NavbarSearch({
 
   const placeholder =
     step === "region"
-      ? "Viloyat tanlang"
+      ? t("search.pickRegion")
       : step === "brand"
-        ? "Brand tanlang"
-        : "Model tanlang";
+        ? t("search.pickBrand")
+        : t("search.pickModel");
 
   const loading =
     (step === "region" && regionsLoading) ||
@@ -189,7 +192,7 @@ export default function NavbarSearch({
       {open ? (
         <button
           type="button"
-          aria-label="Yopish"
+          aria-label={t("search.close")}
           className="fixed inset-0 z-0 bg-transparent"
           onClick={close}
         />
@@ -210,7 +213,7 @@ export default function NavbarSearch({
             }}
             className="relative z-30 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f5f7f6] text-[#1f2d25] ring-1 ring-[#e2e7e4]"
             aria-label={
-              step === "model" ? "Brandga qaytish" : "Viloyatga qaytish"
+              step === "model" ? t("search.backBrand") : t("search.backRegion")
             }
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={2.4} />
@@ -236,12 +239,12 @@ export default function NavbarSearch({
           }}
           className="relative z-30 inline-flex h-7 shrink-0 items-center rounded-full bg-[#00863e] px-2.5 text-[11px] font-bold text-white"
         >
-          Topish
+          {t("search.find")}
         </button>
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+2px)] z-30 max-h-[min(42vh,280px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
+        <div className="absolute left-0 right-0 top-[calc(100%+2px)] z-30 max-h-[min(62vh,440px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
           {step !== "region" && regionName ? (
             <p className="truncate border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#00863e]">
               {regionName}
@@ -249,7 +252,7 @@ export default function NavbarSearch({
             </p>
           ) : (
             <p className="border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#6d7a73]">
-              Viloyatlar
+              {t("search.regions")}
             </p>
           )}
           <div
@@ -257,15 +260,15 @@ export default function NavbarSearch({
             ref={(el) => {
               if (el) el.scrollTop = 0;
             }}
-            className="max-h-[min(42vh,240px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]"
+            className="max-h-[min(58vh,400px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]"
           >
             {loading ? (
               <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
-                Yuklanmoqda...
+                {t("search.loading")}
               </p>
             ) : options.length === 0 ? (
               <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
-                Topilmadi
+                {t("search.empty")}
               </p>
             ) : (
               options.map((item) => (

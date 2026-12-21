@@ -34,11 +34,14 @@ import { UseWishlist } from "../constants/UseWishlist";
 import { useNotifications } from "../hooks/use-notifications";
 import BookingAuthDialog from "../features/mashinalar/components/BookingAuthDialog";
 import MobileBottomNav from "./MobileBottomNav";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useLocale } from "../i18n/LocaleProvider";
+import type { MessageKey } from "../i18n/dictionaries";
 
-const navLinks = [
-  { href: "/", label: "Bosh sahifa", icon: HomeOutlined },
-  { href: "/cars", label: "Mashinalar", icon: CarOutlined },
-  { href: "/about", label: "Biz haqimizda", icon: InfoCircleOutlined },
+const navLinks: { href: string; labelKey: MessageKey; icon: typeof HomeOutlined }[] = [
+  { href: "/", labelKey: "nav.home", icon: HomeOutlined },
+  { href: "/cars", labelKey: "nav.cars", icon: CarOutlined },
+  { href: "/about", labelKey: "nav.about", icon: InfoCircleOutlined },
 ];
 
 export default function Navbar({ home = false }: { home?: boolean }) {
@@ -53,6 +56,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [bookingPrompt, setBookingPrompt] = useState(false);
 
+  const { t } = useLocale();
   const { user, loading } = useUser();
   const { pending: companyPending, warnPending } = useCompanyPending();
   const { data: notifications } = useNotifications(Boolean(user));
@@ -116,11 +120,15 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   const fullName = user?.fullName?.trim();
   const initial = fullName ? Array.from(fullName)[0].toLocaleUpperCase() : null;
   const accountLabel = loading
-    ? "Yuklanmoqda..."
+    ? t("nav.loading")
     : user
-      ? fullName || "Kabinet"
-      : "Ro‘yxat";
-  const accountSubLabel = loading ? "Kuting" : user ? "Kabinet" : "Hisob";
+      ? fullName || t("nav.cabinet")
+      : t("nav.register");
+  const accountSubLabel = loading
+    ? t("nav.wait")
+    : user
+      ? t("nav.cabinet")
+      : t("nav.account");
 
   const onBookingClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     if (user) return;
@@ -145,7 +153,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 ? "border-b border-[#e6ebe8] bg-white/95 shadow-[0_8px_28px_rgba(16,37,26,0.07)] backdrop-blur-xl"
                 : "border-b border-transparent bg-white/70 backdrop-blur-md"
         }`}
-        aria-label="Asosiy navigatsiya"
+        aria-label={t("nav.main")}
       >
         <div className="mx-auto flex min-h-[56px] w-full max-w-[1440px] items-center gap-3 px-4 sm:min-h-[68px] sm:px-5 lg:min-h-[80px] lg:gap-5 lg:px-8">
           <Link
@@ -160,7 +168,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
           </Link>
 
           <div className="hidden items-center gap-1 xl:flex">
-            {navLinks.map(({ href, label }) => {
+            {navLinks.map(({ href, labelKey }) => {
               const active = isActive(href);
 
               return (
@@ -177,7 +185,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                         : "text-[#3a463f] hover:bg-[#f3f6f4] hover:text-[#00863e]"
                   }`}
                 >
-                  {label}
+                  {t(labelKey)}
                   {active && (
                     <span className="absolute inset-x-4 -bottom-[1px] hidden h-0.5 rounded-full bg-[#00863e] xl:block" />
                   )}
@@ -196,10 +204,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               href="/sevimlilar"
               aria-label={
                 likesCount > 0
-                  ? `Sevimlilar: ${likesCount} ta mashina`
-                  : "Sevimlilar"
+                  ? t("nav.favoritesCount", { n: likesCount })
+                  : t("nav.favorites")
               }
-              title="Sevimlilar"
+              title={t("nav.favorites")}
               className={`relative hidden h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 lg:inline-flex ${
                 isActive("/sevimlilar")
                   ? dark
@@ -223,10 +231,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               href={user ? xabarlarPath : "/register?role=USER"}
               aria-label={
                 hasUnread
-                  ? `${unreadCount} ta o‘qilmagan bildirishnoma`
-                  : "Bildirishnomalar"
+                  ? t("nav.unread", { n: unreadCount })
+                  : t("nav.notifications")
               }
-              title="Bildirishnomalar"
+              title={t("nav.notifications")}
               className={`relative hidden h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 lg:inline-flex ${
                 isActive("/profile/renter/xabarlar") ||
                 isActive("/profile/owner/xabarlar")
@@ -251,7 +259,9 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                   : "/register?role=USER&next=%2Fprofile%2Frenter%2Fprofile"
               }
               aria-label={
-                fullName ? `Shaxsiy kabinet: ${fullName}` : "Ro‘yxatdan o‘tish"
+                fullName
+                  ? t("nav.cabinetNamed", { name: fullName })
+                  : t("nav.signUp")
               }
               className={`group hidden h-11 max-w-[180px] items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 transition-all lg:flex ${
                 dark
@@ -277,8 +287,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
-              title={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
+              aria-label={dark ? t("nav.themeLight") : t("nav.themeDark")}
+              title={dark ? t("nav.themeLight") : t("nav.themeDark")}
               className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11 ${
                 dark
                   ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a] hover:border-[#00863e]/40 hover:bg-[#163226]"
@@ -292,6 +302,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               )}
             </button>
 
+            {pathname === "/" ? <LanguageSwitcher dark={dark} /> : null}
+
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
@@ -304,7 +316,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     ? "bg-transparent text-[#e8eeea] hover:bg-[#163226]"
                     : "bg-transparent text-[#1a1a1a] hover:bg-[#f3f6f4]"
               }`}
-              aria-label={mobileOpen ? "Menyuni yopish" : "Menyuni ochish"}
+              aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={mobileOpen}
               aria-controls="rent-mobile-menu"
             >
@@ -331,7 +343,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             </div>
 
             <div className="grid gap-0.5">
-              {navLinks.map(({ href, label, icon: Icon }) => {
+              {navLinks.map(({ href, labelKey, icon: Icon }) => {
                 const active = isActive(href);
 
                 return (
@@ -360,7 +372,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     >
                       <Icon className="text-[14px]" />
                     </span>
-                    {label}
+                    {t(labelKey)}
                   </Link>
                 );
               })}
@@ -394,7 +406,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     </span>
                   )}
                 </span>
-                <span className="flex-1">Sevimlilar</span>
+                <span className="flex-1">{t("nav.favorites")}</span>
               </Link>
 
               <Link
@@ -426,7 +438,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                     <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full border border-white bg-[#e11d48]" />
                   )}
                 </span>
-                <span className="flex-1">Bildirishnomalar</span>
+                <span className="flex-1">{t("nav.notifications")}</span>
                 {hasUnread && (
                   <span className="text-[11px] font-bold text-[#e11d48]">
                     {unreadCount}
@@ -438,7 +450,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             <div className="my-2 h-px bg-[#edf0ee]" />
 
             <p className="mb-1 px-1 text-[9px] font-bold uppercase tracking-[1.2px] text-[#87938b]">
-              Avtomobil ijarasi
+              {t("nav.rental")}
             </p>
 
             <div className="flex flex-col gap-2">
@@ -456,10 +468,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-bold leading-tight text-[#173c27]">
-                    Ijaraga mashina topish
+                    {t("nav.findCar")}
                   </span>
                   <span className="mt-0.5 block text-[10px] leading-snug text-[#668071]">
-                    O‘zingizga mos avtomobilni ijaraga oling
+                    {t("nav.findCarHint")}
                   </span>
                 </span>
                 <RightOutlined className="text-[10px] text-[#00863e] transition-transform group-hover:translate-x-0.5" />
@@ -503,10 +515,10 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-bold leading-tight text-[#173c27]">
-                    Mashina joylash
+                    {t("nav.listCar")}
                   </span>
                   <span className="mt-0.5 block text-[10px] leading-snug text-[#668071]">
-                    Avtomobilingizni ijaraga joylashtiring
+                    {t("nav.listCarHint")}
                   </span>
                 </span>
                 <RightOutlined className="text-[10px] text-[#00863e] transition-transform group-hover:translate-x-0.5" />
@@ -516,7 +528,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             <div className="my-2 h-px bg-[#edf0ee]" />
 
             <p className="mb-1 px-1 text-[9px] font-bold uppercase tracking-[1.2px] text-[#87938b]">
-              Shaxsiy kabinet
+              {t("nav.personalCabinet")}
             </p>
 
             <Link
@@ -538,16 +550,14 @@ export default function Navbar({ home = false }: { home?: boolean }) {
 
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold leading-tight text-[#26352d]">
-                  {accountLabel === "Ro‘yxat"
-                    ? "Ro‘yxatdan o‘tish"
-                    : accountLabel}
+                  {user ? accountLabel : t("nav.signUp")}
                 </span>
                 <span className="mt-0.5 block text-[10px] text-[#00863e]">
                   {user?.role === "OWNER" || user?.role === "ADMIN"
-                    ? "Kompaniya kabineti"
+                    ? t("nav.companyCabinet")
                     : user
-                      ? "Shaxsiy kabinet"
-                      : "Tizimga kiring"}
+                      ? t("nav.personalCabinet")
+                      : t("nav.signIn")}
                 </span>
               </span>
 
@@ -560,7 +570,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
       {mobileOpen && (
         <button
           type="button"
-          aria-label="Menyuni yopish"
+          aria-label={t("nav.closeMenu")}
           className="fixed inset-0 z-40 bg-[#10251a]/25 backdrop-blur-[2px] xl:hidden"
           onClick={closeMobile}
         />

@@ -24,13 +24,13 @@ import type { Car, CarStatus } from "../types";
 import { useUser } from "../constants/UseMeContext";
 import { brandLabel, resolveMediaUrl } from "../lib/media";
 import {
-  COMPANY_CONFIRM_WAIT_LABEL,
   formatDailyKmLimit,
   formatDeposit,
   formatMoneyAmount,
   formatRentalPeriod,
 } from "../lib/format";
 import CarsLoadingGrid from "./CarsLoadingGrid";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80";
@@ -70,13 +70,13 @@ function carImageUrls(car: Car): string[] {
 function occupancyBadge(status?: CarStatus) {
   if (status === "PENDING") {
     return {
-      label: "Tekshiruvda",
+      kind: "inspection" as const,
       className: "bg-[#fff8e8] text-[#b8860b]",
     };
   }
   if (status === "IJARADA") {
     return {
-      label: "Ijarada",
+      kind: "rented" as const,
       className: "bg-[#e8f1fb] text-[#1d6fb8]",
     };
   }
@@ -95,6 +95,7 @@ export function CarCard({
   showWishlist = true,
 }: CarCardProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const wishlistCtx = useContext(WishlistContext);
   const { user } = useUser();
   const isFavorite =
@@ -106,13 +107,19 @@ export function CarCard({
   const occupancy = occupancyBadge(car.status);
   const available = !occupancy;
   const occupancyNote =
-    occupancy?.label === "Ijarada"
+    occupancy?.kind === "rented"
       ? formatRentalPeriod(car.rentedFrom, car.rentedUntil)
-      : occupancy?.label === "Tekshiruvda"
-        ? COMPANY_CONFIRM_WAIT_LABEL
+      : occupancy?.kind === "inspection"
+        ? t("car.waitConfirm")
         : "";
   const occupancyNoteClass =
-    occupancy?.label === "Ijarada" ? "text-[#1d6fb8]" : "text-[#b8860b]";
+    occupancy?.kind === "rented" ? "text-[#1d6fb8]" : "text-[#b8860b]";
+  const occupancyLabel =
+    occupancy?.kind === "rented"
+      ? t("car.rented")
+      : occupancy?.kind === "inspection"
+        ? t("car.inspection")
+        : "";
   const phone = (car.phone || "").trim();
   const deposit = Number(car.deposit || 0);
 
@@ -191,7 +198,7 @@ export function CarCard({
           e.stopPropagation();
           wishlistCtx.toggleWishlist(car);
         }}
-        aria-label="Sevimlilarga qo‘shish"
+        aria-label={t("car.wishlist")}
         className="absolute right-1.5 top-1.5 z-[1] flex h-7 w-7 items-center justify-center rounded-full bg-[var(--h-card)] text-[var(--h-ink)] shadow-md ring-1 ring-[var(--h-line)] transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
       >
         {wishlistCtx.isToggling &&
@@ -214,7 +221,7 @@ export function CarCard({
     <a
       href={`tel:${phone}`}
       onClick={(e) => e.stopPropagation()}
-      aria-label="Qo‘ng‘iroq qilish"
+      aria-label={t("car.call")}
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
     >
       <Phone size={16} />
@@ -226,7 +233,7 @@ export function CarCard({
         e.stopPropagation();
         openCar();
       }}
-      aria-label="Batafsil"
+      aria-label={t("car.details")}
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
     >
       <Phone size={16} />
@@ -235,8 +242,8 @@ export function CarCard({
 
   const specs = [
     { icon: Cog, value: transmissionLabel(car.transmission) },
-    { icon: Users, value: `${car.seats ?? 5} o‘rin` },
-    { icon: Wind, value: car.airCondition ? "Kondits." : "Yo‘q" },
+    { icon: Users, value: t("car.seats", { n: car.seats ?? 5 }) },
+    { icon: Wind, value: car.airCondition ? t("car.ac") : t("car.noAc") },
   ] as const;
 
   return (
@@ -281,7 +288,7 @@ export function CarCard({
               <span
                 className={`absolute left-1.5 top-1.5 z-[1] rounded-full px-1.5 py-0.5 text-[8px] font-bold ${occupancy.className}`}
               >
-                {occupancy.label}
+                {occupancyLabel}
               </span>
             )}
              {hasDiscount && available && (
@@ -304,11 +311,10 @@ export function CarCard({
               </div>
             )}
           </div>
-          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8a9690]">
-             {[car.region, car.district].filter(Boolean).join(", ") ||
-                "Manzil ko‘rsatilmagan"}
+          <p className="mt-0.5 text-[10px] leading-snug text-[#8a9690]">
+            {[car.region, car.district].filter(Boolean).join(", ") ||
+              "Manzil ko‘rsatilmagan"}
           </p>
-          
         </div>
 
         {/* O‘ng: info + actions */}
@@ -320,23 +326,25 @@ export function CarCard({
 
           <div className="mt-2 space-y-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">Km:</span>
+              <span className="text-[11px] text-[#8a9690]">{t("car.km")}</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">
-                {formatDailyKmLimit(car.dailyKmLimit)}
+                {formatDailyKmLimit(car.dailyKmLimit, t("car.unlimited"))}
               </span>
             </div>
             
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">Kuniga:</span>
+              <span className="text-[11px] text-[#8a9690]">{t("car.perDay")}</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">
-                {car?.price > 0 ? `${formatPrice(car?.price)} so‘m / kun` : "—"}
+                {car?.price > 0
+                  ? `${formatPrice(car?.price)} ${t("car.somDay")}`
+                  : "—"}
               </span>
             </div>
 
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">Garov:</span>
+              <span className="text-[11px] text-[#8a9690]">{t("car.deposit")}</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">
-                {formatDeposit(deposit)}
+                {formatDeposit(deposit, t("car.noDeposit"), t("car.som"))}
               </span>
             </div>
             {occupancyNote ? (
@@ -356,7 +364,7 @@ export function CarCard({
               disabled={!available}
               className="inline-flex h-9 items-center justify-center rounded-full bg-[#00863e] px-3.5 text-[12px] font-extrabold text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
             >
-              {occupancy ? occupancy.label : "Bron qilish"}
+              {occupancy ? occupancyLabel : t("car.book")}
             </button>
           </div>
         </div>
@@ -393,7 +401,7 @@ export function CarCard({
             <span
               className={`absolute left-2 top-2 z-[1] rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm ${occupancy.className}`}
             >
-              {occupancy.label}
+              {occupancyLabel}
             </span>
           )}
           {hasDiscount && available && (
@@ -413,7 +421,7 @@ export function CarCard({
                 e.stopPropagation();
                 wishlistCtx.toggleWishlist(car);
               }}
-              aria-label="Sevimlilarga qo‘shish"
+              aria-label={t("car.wishlist")}
               className="absolute right-2 top-2 z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-[var(--h-card)] text-[var(--h-ink)] shadow-md ring-1 ring-[var(--h-line)] transition hover:scale-105 disabled:cursor-wait disabled:opacity-70"
             >
               {wishlistCtx.isToggling &&
@@ -489,30 +497,30 @@ export function CarCard({
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <div className="min-w-0">
               <p className="m-0 text-[11px] font-medium text-[#8a9690]">
-                Kuniga:
+                {t("car.perDay")}
               </p>
               <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[#1a1a1a]">
                 {formatPrice(car.price)}{" "}
                 <span className="text-[11px] font-semibold text-[#5a675f]">
-                  so‘m
+                  {t("car.som")}
                 </span>
               </p>
             </div>
             <div className="min-w-0 text-right">
               <p className="m-0 text-[11px] font-medium text-[#8a9690]">
-                Garov:
+                {t("car.deposit")}
               </p>
               <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[#1a1a1a]">
                 {deposit > 0 ? (
                   <>
                     {formatPrice(deposit)}{" "}
                     <span className="text-[11px] font-semibold text-[#5a675f]">
-                      so‘m
+                      {t("car.som")}
                     </span>
                   </>
                 ) : (
                   <span className="text-[12px] font-bold text-[#1a1a1a]">
-                    Garovsiz
+                    {t("car.noDeposit")}
                   </span>
                 )}
               </p>
@@ -535,7 +543,7 @@ export function CarCard({
               disabled={!available}
               className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#00863e] px-2 text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
             >
-              {occupancy ? occupancy.label : "Bron qilish"}
+              {occupancy ? occupancyLabel : t("car.book")}
             </button>
           </div>
         </div>

@@ -13,6 +13,7 @@ import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
 import type { HomeData } from "@/src/types/api";
 import { pickUsableAddress } from "@/src/lib/yandex-navigation";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 const shell =
   "mx-auto w-[min(calc(100%-80px),944px)] max-[860px]:w-[min(calc(100%-40px),760px)] max-[365px]:w-[calc(100%-28px)] lg:w-[min(calc(100%-8vw),1440px)]";
@@ -54,6 +55,7 @@ function CompanyCard({
   company: NonNullable<HomeData["topCompanies"]>[number];
   rank: number;
 }) {
+  const { t } = useLocale();
   const rating = toMoneyNumber(company.ratingAvg, 0);
   const carsCount = company._count?.cars ?? 0;
 
@@ -90,7 +92,7 @@ function CompanyCard({
           </h3>
           <div className="shrink-0 rounded-lg bg-[var(--h-green-soft)] px-1.5 py-1 text-center ring-1 ring-[var(--h-line)]">
             <p className="m-0 text-[8px] font-bold uppercase tracking-wide text-[var(--h-muted)]">
-              Reyting
+              {t("home.rating")}
             </p>
             <p className="m-0 text-sm font-extrabold leading-none text-[var(--h-ink)]">
               {rating.toFixed(1)}
@@ -135,6 +137,7 @@ export default function TopCompanies({
 }: {
   data: HomeData;
 }) {
+  const { t } = useLocale();
   const companies = (data.topCompanies ?? []).slice(0, 5);
   const pages = chunkPairs(companies);
 
@@ -151,20 +154,20 @@ export default function TopCompanies({
       <div className={`relative ${shell}`}>
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
           <h2 className="m-0 text-[22px] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--h-ink)] sm:text-[25px]">
-            Top kompaniyalar
+            {t("home.topCompanies")}
           </h2>
           <Link
             href="/kompaniyalar"
             className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
           >
-            Hammasi
+            {t("home.all")}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         {companies.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-6 text-sm text-[var(--h-muted)]">
-            Hozircha kompaniyalar yo‘q.
+            {t("home.emptyCompanies")}
           </p>
         ) : (
           <>
