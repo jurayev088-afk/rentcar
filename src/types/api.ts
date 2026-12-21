@@ -183,6 +183,8 @@ export type CarsQuery = {
   companyId?: string;
   minPrice?: number;
   maxPrice?: number;
+  /** limit = km limiti bor, unlimited = limitsiz, yo‘q = ikkalasi */
+  km?: "limit" | "unlimited";
   /** Kompaniya sahifasida ijaradagilar ham; katalogda default false */
   includeRented?: boolean;
   sort?: string;

@@ -15,10 +15,8 @@ const eyebrow =
 
 export default function PopularCars({
   data,
-  loading = false,
 }: {
   data: HomeData;
-  loading?: boolean;
 }) {
   const cars = useMemo(
     () =>
@@ -49,7 +47,7 @@ export default function PopularCars({
 
       {cars.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-6 text-sm text-[var(--h-muted)]">
-          {loading ? "Yuklanmoqda..." : "Hozircha mashinalar yo‘q."}
+          Hozircha mashinalar yo‘q.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">

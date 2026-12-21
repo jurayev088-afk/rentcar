@@ -2,6 +2,7 @@ import type { ApiCar, ApiCarMarker } from "../types/api";
 import type { Car, CarMarkerItem, CarStatus } from "../types";
 import { toMoneyNumber } from "./format";
 import { carPrimaryImage, resolveMediaUrl } from "./media";
+import { pickUsableAddress } from "./yandex-navigation";
 
 function mapStatus(status?: string): CarStatus {
   switch (status) {
@@ -46,7 +47,7 @@ export function mapApiCarMarkerToUi(car: ApiCarMarker): CarMarkerItem | null {
   if (lat === null || lng === null) return null;
 
   const parts: string[] = [];
-  appendPlace(parts, car.address);
+  appendPlace(parts, pickUsableAddress(car.address));
   appendPlace(parts, car.district?.nameUz || car.district?.name);
   appendPlace(parts, car.region?.nameUz || car.region?.name);
   const address = parts.join(", ");
@@ -97,7 +98,7 @@ export function mapApiCarToUi(car: ApiCar): Car {
     id: car.id,
     companyId: car.company?.id,
     companyName: car.company?.name,
-    address: car.address || "",
+    address: pickUsableAddress(car.address) || "",
     agreement: true,
     airCondition: Boolean(car.airCondition ?? true),
     brand: car.brand,

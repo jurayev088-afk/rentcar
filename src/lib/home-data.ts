@@ -3,8 +3,8 @@ import { apiBaseCandidates } from "./api-base";
 import { toMoneyNumber } from "./format";
 import { pickUsableAddress } from "./yandex-navigation";
 
-/** Home ISR — muvaffaqiyatli javob uchun */
-export const HOME_REVALIDATE_SECONDS = 60;
+/** Home ISR — fon yangilanish */
+export const HOME_REVALIDATE_SECONDS = 40;
 
 function unwrap<T>(payload: unknown): T {
   if (
@@ -67,7 +67,7 @@ async function fetchOnce(base: string, timeoutMs: number) {
   try {
     const res = await fetch(`${base}/bosh-sahifa`, {
       signal: ctrl.signal,
-      cache: "no-store",
+      next: { revalidate: HOME_REVALIDATE_SECONDS },
     });
     if (!res.ok) return null;
     const json: unknown = await res.json();

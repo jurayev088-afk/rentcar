@@ -306,7 +306,7 @@ export default function MoshinaDetails() {
               ["Km", formatDailyKmLimit(car.dailyKmLimit)],
               ["Garov", formatDeposit(car.deposit)],
               ["Davlat raqami", car.number],
-              ["Manzil", car.address],
+              ["Manzil", car.address || "—"],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-3">
                 <span className="text-[#6d7a73]">{label}</span>

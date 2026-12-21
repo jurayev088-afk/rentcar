@@ -15,6 +15,7 @@ export default function CarsPage() {
   const filters = useMemo(() => {
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
+    const km = searchParams.get("km");
     return {
       search: searchParams.get('search') || undefined,
       regionId: searchParams.get("regionId") || undefined,
@@ -24,6 +25,7 @@ export default function CarsPage() {
       companyId: searchParams.get("companyId") || undefined,
       minPrice: minPrice ? Number(minPrice) : undefined,
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      km: km === "limit" || km === "unlimited" ? km : undefined,
       sort: searchParams.get("sort") || "newest",
     };
   }, [searchParams]);

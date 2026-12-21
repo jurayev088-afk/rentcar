@@ -35,7 +35,7 @@ export function pickUsableAddress(
     if (!value) continue;
     const text = value.replace(/\s+/g, " ").trim();
     if (!text) continue;
-    if (/^stir\b/i.test(text)) continue;
+    if (/\bstir\b/i.test(text)) continue;
     if (/^[\d\s:.,-]+$/.test(text)) continue;
     if (/^(manzil ko.?rsatilmagan|noma.?lum|n\/a)$/i.test(text)) continue;
     if (text.length < 3) continue;

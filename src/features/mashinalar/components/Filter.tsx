@@ -25,11 +25,14 @@ const PRICE_MIN = 100_000;
 const PRICE_MAX = 15_000_000;
 const PRICE_STEP = 50_000;
 
+export type KmFilter = "all" | "limit" | "unlimited";
+
 export type AppliedFilters = {
   categories: string[];
   brands: string[];
   minPrice: number;
   maxPrice: number;
+  km: KmFilter;
 };
 
 const EMPTY: AppliedFilters = {
@@ -37,6 +40,7 @@ const EMPTY: AppliedFilters = {
   brands: [],
   minPrice: PRICE_MIN,
   maxPrice: PRICE_MAX,
+  km: "all",
 };
 
 function sameList(a: string[], b: string[]) {
@@ -51,6 +55,7 @@ function activeCount(applied: AppliedFilters) {
   n += applied.categories.length;
   n += applied.brands.length;
   if (applied.minPrice !== PRICE_MIN || applied.maxPrice !== PRICE_MAX) n += 1;
+  if (applied.km !== "all") n += 1;
   return n;
 }
 
@@ -81,6 +86,8 @@ function buildCarsUrl(
 
   if (next.minPrice > PRICE_MIN) params.set("minPrice", String(next.minPrice));
   if (next.maxPrice < PRICE_MAX) params.set("maxPrice", String(next.maxPrice));
+  if (next.km === "limit") params.set("km", "limit");
+  if (next.km === "unlimited") params.set("km", "unlimited");
 
   const qs = params.toString();
   return qs ? `/cars?${qs}` : "/cars";
@@ -92,9 +99,11 @@ export default function Filter() {
   const urlBrand = searchParams.get("brand") || undefined;
   const urlMin = searchParams.get("minPrice");
   const urlMax = searchParams.get("maxPrice");
+  const urlKm = searchParams.get("km");
   const urlCategoryId = searchParams.get("categoryId") || undefined;
   const [open, setOpen] = useState(false);
   const filterDrivenRef = useRef(false);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
 
   const formatPrice = (value: number) => formatMoneyAmount(value);
 
@@ -138,8 +147,14 @@ export default function Filter() {
       brands: urlBrand ? [urlBrand] : [],
       minPrice: urlMin ? Number(urlMin) || PRICE_MIN : PRICE_MIN,
       maxPrice: urlMax ? Number(urlMax) || PRICE_MAX : PRICE_MAX,
+      km:
+        urlKm === "limit"
+          ? "limit"
+          : urlKm === "unlimited"
+            ? "unlimited"
+            : "all",
     };
-  }, [urlBrand, urlCategoryLabel, urlMax, urlMin]);
+  }, [urlBrand, urlCategoryLabel, urlKm, urlMax, urlMin]);
 
   const [draftCategories, setDraftCategories] = useState<string[]>(
     initialFromUrl.categories,
@@ -151,13 +166,15 @@ export default function Filter() {
     initialFromUrl.minPrice,
     initialFromUrl.maxPrice,
   ]);
+  const [draftKm, setDraftKm] = useState<KmFilter>(initialFromUrl.km);
   const [applied, setApplied] = useState<AppliedFilters>(initialFromUrl);
 
   const isDirty =
     !sameList(draftCategories, applied.categories) ||
     !sameList(draftBrands, applied.brands) ||
     draftPrice[0] !== applied.minPrice ||
-    draftPrice[1] !== applied.maxPrice;
+    draftPrice[1] !== applied.maxPrice ||
+    draftKm !== applied.km;
 
   const appliedCount = activeCount(applied);
 
@@ -167,12 +184,13 @@ export default function Filter() {
       brands: [...draftBrands],
       minPrice: draftPrice[0],
       maxPrice: draftPrice[1],
+      km: draftKm,
     };
     filterDrivenRef.current = true;
     setApplied(next);
     router.replace(buildCarsUrl(next, categoryRows));
     setOpen(false);
-  }, [categoryRows, draftBrands, draftCategories, draftPrice, router]);
+  }, [categoryRows, draftBrands, draftCategories, draftKm, draftPrice, router]);
 
   // Home / tashqi URL o‘zgarsa filtrni sync
   useEffect(() => {
@@ -183,6 +201,7 @@ export default function Filter() {
     setDraftCategories(initialFromUrl.categories);
     setDraftBrands(initialFromUrl.brands);
     setDraftPrice([initialFromUrl.minPrice, initialFromUrl.maxPrice]);
+    setDraftKm(initialFromUrl.km);
     setApplied(initialFromUrl);
   }, [initialFromUrl]);
 
@@ -190,13 +209,24 @@ export default function Filter() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const syncHeight = () => {
+      const el = sheetRef.current;
+      if (!el) return;
+      const h = window.visualViewport?.height ?? window.innerHeight;
+      el.style.height = `${Math.round(h)}px`;
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    syncHeight();
     window.addEventListener("keydown", onKey);
+    window.visualViewport?.addEventListener("resize", syncHeight);
+    window.visualViewport?.addEventListener("scroll", syncHeight);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      window.visualViewport?.removeEventListener("resize", syncHeight);
+      window.visualViewport?.removeEventListener("scroll", syncHeight);
     };
   }, [open]);
 
@@ -205,33 +235,36 @@ export default function Filter() {
     setDraftCategories([]);
     setDraftBrands([]);
     setDraftPrice([PRICE_MIN, PRICE_MAX]);
+    setDraftKm("all");
     setApplied(EMPTY);
     router.replace("/cars");
   };
 
-  const panel = (
-    <>
-      <div className="flex items-center justify-between border-b border-[#eef2f0] pb-2.5">
-        <h2 className="text-sm font-bold text-[#1f2d25]">Filtrlar</h2>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="cursor-pointer text-xs font-semibold text-[#00863e] transition hover:text-[#006f35]"
-          >
-            Tozalash
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#e5e9e7] bg-[#f6faf7] text-[#3f4b44] transition hover:border-[#b9dfc6] hover:text-[#00863e] lg:hidden"
-            aria-label="Filtrni yopish"
-          >
-            <X size={16} />
-          </button>
-        </div>
+  const header = (
+    <div className="flex items-center justify-between border-b border-[#eef2f0] pb-2.5">
+      <h2 className="text-sm font-bold text-[#1f2d25]">Filtrlar</h2>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="cursor-pointer text-xs font-semibold text-[#00863e] transition hover:text-[#006f35]"
+        >
+          Tozalash
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#e5e9e7] bg-[#f6faf7] text-[#3f4b44] transition hover:border-[#b9dfc6] hover:text-[#00863e] lg:hidden"
+          aria-label="Filtrni yopish"
+        >
+          <X size={16} />
+        </button>
       </div>
+    </div>
+  );
 
+  const body = (
+    <>
       <section className="border-b border-[#eef2f0] py-3">
         <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
           Mashina turi
@@ -257,6 +290,37 @@ export default function Filter() {
             value={draftBrands}
             onChange={(vals) => setDraftBrands(vals as string[])}
           />
+        </div>
+      </section>
+
+      <section className="border-b border-[#eef2f0] py-3">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
+          Kunlik km
+        </h3>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              ["all", "Barchasi"],
+              ["limit", "Limitli"],
+              ["unlimited", "Limitsiz"],
+            ] as const
+          ).map(([value, label]) => {
+            const active = draftKm === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setDraftKm(value)}
+                className={`h-9 rounded-lg border text-[12px] font-bold transition ${
+                  active
+                    ? "border-[#00863e] bg-[#00863e] text-white"
+                    : "border-[#e5e9e7] bg-white text-[#1f2d25]"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -333,23 +397,23 @@ export default function Filter() {
           <button
             type="button"
             onClick={applyAll}
-            className="mt-3 inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00863e] px-3 py-2 text-xs font-bold text-white shadow-[0_6px_14px_rgba(0,134,62,0.24)] transition hover:bg-[#006f35] lg:absolute lg:right-0 lg:top-7 lg:z-30 lg:mt-0 lg:w-auto lg:translate-x-[calc(100%+10px)] lg:px-3 lg:py-1.5"
+            className="mt-3 hidden w-full cursor-pointer items-center justify-center rounded-lg bg-[#00863e] px-3 py-2 text-xs font-bold text-white shadow-[0_6px_14px_rgba(0,134,62,0.24)] transition hover:bg-[#006f35] lg:inline-flex lg:absolute lg:right-0 lg:top-7 lg:z-30 lg:mt-0 lg:w-auto lg:translate-x-[calc(100%+10px)] lg:px-3 lg:py-1.5"
           >
             O‘tish
           </button>
         )}
       </section>
-
-      <div className="sticky bottom-0 -mx-4 mt-2 border-t border-[#eef2f0] bg-white px-4 pt-3 pb-1 lg:hidden">
-        <button
-          type="button"
-          onClick={applyAll}
-          className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-[#00863e] px-4 py-3 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(0,134,62,0.28)]"
-        >
-          Filtrlarni qo‘llash
-        </button>
-      </div>
     </>
+  );
+
+  const applyBar = (
+    <button
+      type="button"
+      onClick={applyAll}
+      className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-[#00863e] px-4 py-3 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(0,134,62,0.28)]"
+    >
+      Filtrlarni qo‘llash
+    </button>
   );
 
   return (
@@ -373,19 +437,26 @@ export default function Filter() {
       </div>
 
       <aside className="relative z-20 hidden w-[220px] shrink-0 overflow-visible rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_8px_24px_rgba(16,37,26,0.03)] lg:sticky lg:top-24 lg:block xl:w-[240px]">
-        {panel}
+        {header}
+        {body}
       </aside>
 
       {open && (
-        <div className="fixed inset-0 z-[80] lg:hidden">
-          <button
-            type="button"
-            aria-label="Yopish"
-            className="absolute inset-0 cursor-pointer bg-[#10251a]/35 backdrop-blur-[2px]"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-[24px] border border-[#e5e9e7] bg-white p-4 shadow-[0_-16px_40px_rgba(16,37,26,0.18)] sm:inset-y-0 sm:left-0 sm:right-auto sm:max-h-none sm:w-[min(100%,360px)] sm:rounded-none sm:rounded-r-[24px] sm:p-5">
-            {panel}
+        <div className="fixed inset-0 z-[100001] lg:hidden">
+          <div
+            ref={sheetRef}
+            className="flex h-[100dvh] max-h-[100dvh] w-full flex-col bg-white"
+            style={{ height: "100dvh" }}
+          >
+            <div className="shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+              {header}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
+              {body}
+            </div>
+            <div className="shrink-0 border-t border-[#eef2f0] bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              {applyBar}
+            </div>
           </div>
         </div>
       )}

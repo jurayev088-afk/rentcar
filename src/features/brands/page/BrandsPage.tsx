@@ -3,15 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
-import { useBrands } from "@/src/hooks/use-brands";
 import { brandLabel } from "@/src/lib/media";
 import BrandMark from "@/src/components/BrandMark";
+import type { StaticBrand } from "@/src/lib/static-catalog";
 
-export default function BrandsPage() {
+export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[] }) {
   const [q, setQ] = useState("");
-  const { data, isLoading, isError } = useBrands({ limit: 500 });
-
-  const allBrands = useMemo(() => data?.items ?? [], [data?.items]);
 
   const brands = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -22,8 +19,6 @@ export default function BrandsPage() {
       return name.includes(query) || country.includes(query);
     });
   }, [allBrands, q]);
-
-  const showLoading = isLoading && allBrands.length === 0;
 
   return (
     <div className="min-h-screen bg-[var(--h-bg)]">
@@ -36,7 +31,7 @@ export default function BrandsPage() {
               </h1>
               <p className="mt-0.5 text-sm text-[#6d7a73]">
                 Brand tanlang — mashinalar ochiladi
-                {!showLoading && allBrands.length > 0 ? (
+                {allBrands.length > 0 ? (
                   <span className="text-[#8a9690]"> · {allBrands.length} ta</span>
                 ) : null}
               </p>
@@ -53,24 +48,7 @@ export default function BrandsPage() {
           </div>
         </header>
 
-        {showLoading && (
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
-            {Array.from({ length: 18 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-[112px] animate-pulse rounded-2xl bg-[#e8ecea]"
-              />
-            ))}
-          </div>
-        )}
-
-        {isError && (
-          <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
-            Brandlarni yuklashda xatolik.
-          </p>
-        )}
-
-        {!showLoading && !isError && brands.length === 0 && (
+        {brands.length === 0 && (
           <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-white px-4 py-10 text-center text-sm text-[#6d7a73]">
             «{q}» bo‘yicha brand topilmadi.
           </p>

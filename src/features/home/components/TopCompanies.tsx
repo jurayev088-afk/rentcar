@@ -132,10 +132,8 @@ function chunkPairs<T>(items: T[]): T[][] {
 
 export default function TopCompanies({
   data,
-  loading = false,
 }: {
   data: HomeData;
-  loading?: boolean;
 }) {
   const companies = (data.topCompanies ?? []).slice(0, 5);
   const pages = chunkPairs(companies);
@@ -166,7 +164,7 @@ export default function TopCompanies({
 
         {companies.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-6 text-sm text-[var(--h-muted)]">
-            {loading ? "Yuklanmoqda..." : "Hozircha kompaniyalar yo‘q."}
+            Hozircha kompaniyalar yo‘q.
           </p>
         ) : (
           <>
