@@ -7,6 +7,7 @@ import {
   openYandexPlace,
   pickUsableAddress,
 } from "@/src/lib/yandex-navigation";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export function YandexMapsLogo({
   className = "h-4 w-4",
@@ -53,10 +54,11 @@ export default function YandexRouteButton({
   lng,
   address,
   companyAddress,
-  label = "Yandex Maps da ochish",
+  label,
   variant = "card",
   className = "",
 }: YandexRouteButtonProps) {
+  const { t } = useLocale();
   const destination = normalizePoint({ lat, lng });
   const usableAddress = pickUsableAddress(address, companyAddress);
   const canOpen = Boolean(destination || usableAddress);
@@ -70,7 +72,7 @@ export default function YandexRouteButton({
       destinationAddress: usableAddress,
     });
     if (!opened) {
-      setError("Manzilni ochib bo‘lmadi.");
+      setError(t("details.yandexFail"));
     }
   };
 
@@ -91,7 +93,7 @@ export default function YandexRouteButton({
         disabled={!canOpen}
         title={
           !canOpen
-            ? "Ochish uchun joylashuv koordinatalari yoki manzil mavjud emas"
+            ? t("details.locationUnknown")
             : undefined
         }
         className={baseClass}
@@ -103,7 +105,7 @@ export default function YandexRouteButton({
               : "h-[18px] w-[18px] shrink-0"
           }
         />
-        <span>{label}</span>
+        <span>{label ?? t("details.yandex")}</span>
       </button>
 
       {error && (

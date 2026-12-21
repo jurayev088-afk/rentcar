@@ -12,6 +12,7 @@ import YandexMap, {
   type YandexMapHandle,
   type YandexMapMarker,
 } from "@/src/components/yandex/YandexMap";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export type LocationValue = {
   lat: number;
@@ -119,6 +120,7 @@ export default function LocationPickerContent({
   className = "",
   heightClass = "h-[260px]",
 }: LocationPickerProps) {
+  const { t } = useLocale();
   const mapRef = useRef<YandexMapHandle | null>(null);
   const reverseSeqRef = useRef(0);
   const [search, setSearch] = useState(address ?? "");
@@ -172,7 +174,7 @@ export default function LocationPickerContent({
 
   const locateMe = () => {
     if (!navigator.geolocation) {
-      setLocateError("Brauzer joylashuvni qo‘llab-quvvatlamaydi");
+      setLocateError(t("add.geo.unsupported"));
       return;
     }
     setLocateError("");
@@ -188,10 +190,10 @@ export default function LocationPickerContent({
       (err) => {
         setLocating(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setLocateError("Joylashuvga ruxsat berilmadi");
+          setLocateError(t("add.geo.denied"));
           return;
         }
-        setLocateError("Joylashuvni aniqlab bo‘lmadi");
+        setLocateError(t("add.geo.fail"));
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 8000 },
     );
@@ -237,7 +239,7 @@ export default function LocationPickerContent({
         className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#b9dfc6] bg-[#eaf6ef] text-[14px] font-semibold text-[#00863e] transition enabled:active:scale-[0.99] disabled:opacity-60"
       >
         <LocateFixed className={`h-4 w-4 ${locating ? "animate-pulse" : ""}`} />
-        {locating ? "Joylashuv aniqlanmoqda..." : "Turgan joyimni belgilash"}
+        {locating ? t("add.geo.locating") : t("add.geo.mark")}
       </button>
       {locateError ? (
         <p className="m-0 text-[12px] font-medium text-red-600">{locateError}</p>
@@ -275,21 +277,24 @@ export default function LocationPickerContent({
                 setSearch("");
                 onAddressChange?.("");
               }}
-              placeholder="Manzilni qidiring yoki xaritadan nuqta tanlang..."
+              placeholder={t("add.geo.search")}
               inputClassName="!h-10 shadow-md"
             />
           </div>
 
           <span className="pointer-events-none absolute bottom-2 left-2 z-[900] rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold text-[#5b675f] shadow">
-            Barmoq bilan suring yoki bosib belgilang
+            {t("add.geo.drag")}
           </span>
         </div>
       </div>
 
       <p className="m-0 text-[11px] leading-snug text-[#7b867f]">
         {value
-          ? `Tanlandi: ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`
-          : "Mashina turgan joyni xaritada belgilang — xarita markeri shu nuqtada chiqadi."}
+          ? t("add.geo.picked", {
+              lat: value.lat.toFixed(5),
+              lng: value.lng.toFixed(5),
+            })
+          : t("add.geo.hint")}
       </p>
     </div>
   );

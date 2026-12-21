@@ -6,6 +6,7 @@ import { CarCard } from "@/src/components/Cars";
 import CarsLoadingGrid from "@/src/components/CarsLoadingGrid";
 import { UseWishlist } from "@/src/constants/UseWishlist";
 import Link from "next/link";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 /** Mobile: 1 ustun — /cars bilan bir xil */
 const carsGridClass =
@@ -13,6 +14,7 @@ const carsGridClass =
 
 export default function WishlistCard() {
   const router = useRouter();
+  const { t } = useLocale();
   const { wishlist, isLoading } = UseWishlist();
 
   return (
@@ -23,10 +25,12 @@ export default function WishlistCard() {
             href="/"
             className="text-[var(--h-muted)] no-underline hover:text-[var(--h-green-text)]"
           >
-            Bosh sahifa
+            {t("nav.home")}
           </Link>
           <span>/</span>
-          <span className="font-semibold text-[var(--h-ink)]">Sevimlilar</span>
+          <span className="font-semibold text-[var(--h-ink)]">
+            {t("nav.favorites")}
+          </span>
         </div>
 
         {isLoading ? (
@@ -44,12 +48,11 @@ export default function WishlistCard() {
             </div>
 
             <h2 className="text-xl font-bold text-[#1f2d25]">
-              Hozircha sevimlilar yo&apos;q
+              {t("wish.empty")}
             </h2>
 
             <p className="mx-auto mt-2 max-w-sm text-sm text-[#6d7a73]">
-              O&apos;zingizga yoqqan avtomobillarni yurakcha orqali sevimlilarga
-              qo&apos;shing.
+              {t("wish.hint")}
             </p>
 
             <button
@@ -57,7 +60,7 @@ export default function WishlistCard() {
               onClick={() => router.push("/cars")}
               className="mt-7 rounded-full bg-[#00863e] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#006f35]"
             >
-              Mashinalarni ko&apos;rish
+              {t("wish.seeCars")}
             </button>
           </div>
         )}

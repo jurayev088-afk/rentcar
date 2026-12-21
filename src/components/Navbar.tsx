@@ -73,6 +73,21 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   }, []);
 
   useEffect(() => {
+    const el = menuRef.current;
+    if (!el || mobileOpen) return;
+    const apply = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0 && h < 200) {
+        document.documentElement.style.setProperty("--rento-nav-h", `${h}px`);
+      }
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [mobileOpen, scrolled, dark]);
+
+  useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
@@ -140,7 +155,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
     <>
       <nav
         ref={menuRef}
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-[80] w-full transition-all duration-300 ${
           mobileOpen
             ? dark
               ? "h-[100dvh] overflow-y-auto bg-[var(--h-bg)]"
@@ -302,7 +317,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               )}
             </button>
 
-            {pathname === "/" ? <LanguageSwitcher dark={dark} /> : null}
+            <LanguageSwitcher dark={dark} />
 
             <button
               type="button"
@@ -340,6 +355,16 @@ export default function Navbar({ home = false }: { home?: boolean }) {
           >
             <div className="mb-2 lg:hidden">
               <NavbarSearch className="!gap-2 !px-3 !py-1.5" />
+            </div>
+            <div className="mb-3 flex items-center justify-between rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-2">
+              <span
+                className={`text-[13px] font-semibold ${
+                  dark ? "text-[#d5e0da]" : "text-[#29362f]"
+                }`}
+              >
+                {t("nav.language")}
+              </span>
+              <LanguageSwitcher dark={dark} />
             </div>
 
             <div className="grid gap-0.5">
@@ -495,9 +520,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                   event.preventDefault();
                   closeMobile();
                   if (user?.role === "RENTER") {
-                    message.warning(
-                      "Siz mijozsiz — mashina joylash uchun kompaniya nomidan kirishingiz kerak",
-                    );
+                    message.warning(t("nav.needCompany"));
                     return;
                   }
                   router.push(

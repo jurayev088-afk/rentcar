@@ -3,9 +3,12 @@
 import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCategories } from "@/src/hooks/use-categories";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { categoryLabel } from "@/src/i18n/category-label";
 
 /** Mobile kategoriya chip’lari — /cars */
 export default function MobileCategoryChips() {
+  const { t, locale } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: categoriesData = [] } = useCategories();
@@ -15,9 +18,9 @@ export default function MobileCategoryChips() {
     const rows = Array.isArray(categoriesData) ? categoriesData : [];
     return rows.map((c) => ({
       id: c.id,
-      label: c.nameUz || c.name,
+      label: categoryLabel(c, locale, t),
     }));
-  }, [categoriesData]);
+  }, [categoriesData, locale, t]);
 
   const setCategory = (id: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -41,7 +44,7 @@ export default function MobileCategoryChips() {
               : "border border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)]"
           }`}
         >
-          Hammasi
+          {t("home.all")}
         </button>
         {chips.map((chip) => {
           const active = activeId === chip.id;

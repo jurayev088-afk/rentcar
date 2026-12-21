@@ -10,6 +10,8 @@ import {
   useNotifications,
 } from "@/src/hooks/use-notifications";
 import { localizeStatusText } from "@/src/lib/uz-labels";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 function asText(value: unknown, fallback = "") {
   if (typeof value === "string") return value;
@@ -34,16 +36,20 @@ function formatDate(value: unknown) {
   }
 }
 
-function typeLabel(type: string, entityType?: string | null) {
+function typeLabel(
+  t: (key: MessageKey) => string,
+  type: string,
+  entityType?: string | null,
+) {
   if (entityType === "SupportTicket" || type === "YANGI_MUROJAAT") {
-    return "Murojaat";
+    return t("inbox.ticket");
   }
   if (entityType === "Complaint" || type === "YANGI_SHIKOYAT") {
-    return "Shikoyat";
+    return t("inbox.complaint");
   }
-  if (type.includes("BRON")) return "Bron";
-  if (type.includes("TOLOV")) return "To‘lov";
-  return "Xabar";
+  if (type.includes("BRON")) return t("inbox.bron");
+  if (type.includes("TOLOV")) return t("inbox.pay");
+  return t("sidebar.messages");
 }
 
 export default function XabarlarInbox({
@@ -52,6 +58,7 @@ export default function XabarlarInbox({
   roleLabel: string;
 }) {
   const { message, modal } = App.useApp();
+  const { t } = useLocale();
   // localStorage token SSR’da yo‘q — mount bo‘lguncha bir xil skeleton
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -70,35 +77,35 @@ export default function XabarlarInbox({
     try {
       await markRead.mutateAsync(id);
     } catch {
-      message.error("Xabarni o‘qilgan qilib bo‘lmadi");
+      message.error(t("inbox.readFail"));
     }
   };
 
   const onMarkAll = async () => {
     try {
       await markAll.mutateAsync();
-      message.success("Barcha xabarlar o‘qildi");
+      message.success(t("inbox.readAllOk"));
     } catch {
-      message.error("Xabarlarni yangilab bo‘lmadi");
+      message.error(t("inbox.refreshFail"));
     }
   };
 
   const confirmClearAll = () => {
     if (items.length === 0) {
-      message.info("O‘chirish uchun xabar yo‘q");
+      message.info(t("inbox.noneToDelete"));
       return;
     }
     modal.confirm({
-      title: "Hammasini o‘chirmoqchimisiz?",
-      okText: "Ha, o‘chirish",
-      cancelText: "Yo‘q",
+      title: t("inbox.deleteTitle"),
+      okText: t("inbox.deleteOk"),
+      cancelText: t("own.no"),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
           await clearAll.mutateAsync();
-          message.success("Xabarlar tozalandi");
+          message.success(t("inbox.cleared"));
         } catch {
-          message.error("Xabarlarni o‘chirib bo‘lmadi");
+          message.error(t("inbox.deleteFail"));
           throw new Error("clear failed");
         }
       },
@@ -113,15 +120,17 @@ export default function XabarlarInbox({
             <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
               {roleLabel}
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">Xabarlar</h1>
+            <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
+              {t("sidebar.messages")}
+            </h1>
             <p className="mt-1 text-sm text-[#6d7a73]">
-              CRM va tizimdan kelgan javoblar shu yerda ko‘rinadi.
+              {t("inbox.subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <Tag className="!m-0 !rounded-full !border-0 !bg-[#eaf6ef] !px-3 !py-1 !text-[#00863e]">
-                {unreadCount} ta o‘qilmagan
+                {t("inbox.unreadCount", { n: unreadCount })}
               </Tag>
             )}
             <Button
@@ -130,7 +139,7 @@ export default function XabarlarInbox({
               onClick={() => void onMarkAll()}
               className="!h-10 !rounded-full"
             >
-              Hammasini o‘qish
+              {t("inbox.readAll")}
             </Button>
             <Button
               danger
@@ -140,7 +149,7 @@ export default function XabarlarInbox({
               onClick={confirmClearAll}
               className="!h-10 !rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700"
             >
-              Tozalash
+              {t("common.clear")}
             </Button>
           </div>
         </div>
@@ -153,7 +162,7 @@ export default function XabarlarInbox({
           onClick={() => void onMarkAll()}
           className="!h-10 !rounded-full"
         >
-          Hammasini o‘qish
+          {t("inbox.readAll")}
         </Button>
         <Button
           danger
@@ -163,7 +172,7 @@ export default function XabarlarInbox({
           onClick={confirmClearAll}
           className="!h-10 !rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700"
         >
-          Tozalash
+          {t("common.clear")}
         </Button>
       </div>
 
@@ -174,13 +183,13 @@ export default function XabarlarInbox({
           </div>
         ) : isError ? (
           <div className="space-y-3 py-12 text-center">
-            <p className="text-sm text-[#6d7a73]">Xabarlarni yuklab bo‘lmadi</p>
-            <Button onClick={() => void refetch()}>Qayta urinish</Button>
+            <p className="text-sm text-[#6d7a73]">{t("inbox.loadFail")}</p>
+            <Button onClick={() => void refetch()}>{t("common.retry")}</Button>
           </div>
         ) : items.length === 0 ? (
           <Empty
             className="py-16"
-            description="Hozircha xabar yo‘q."
+            description={t("inbox.empty")}
           />
         ) : (
           <ul className="divide-y divide-[#eef2f0]">
@@ -208,7 +217,7 @@ export default function XabarlarInbox({
                         {localizeStatusText(asText(item.title, "Xabar"))}
                       </p>
                       <Tag className="!m-0 !rounded-full !border-0 !bg-[#eef2f0] !text-[#4d5a53]">
-                        {typeLabel(asText(item.type), asText(item.entityType) || null)}
+                        {typeLabel(t, asText(item.type), asText(item.entityType) || null)}
                       </Tag>
                       {!item.isRead && (
                         <span className="h-2 w-2 rounded-full bg-[#00863e]" />

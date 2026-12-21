@@ -8,6 +8,7 @@ import { getErrorMessage } from "../lib/get-error-message";
 import { normalizePhoneInput } from "../lib/media";
 import type { ApiRole, AuthResponse } from "../types/api";
 import { meQueryKey } from "./use-me";
+import { useLocale } from "../i18n/LocaleProvider";
 
 type RegisterPayload = {
   fullName: string;
@@ -20,6 +21,7 @@ type RegisterPayload = {
 export function useRegister() {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
+  const { t } = useLocale();
 
   return useMutation({
     mutationFn: async (payload: RegisterPayload) => {
@@ -39,12 +41,10 @@ export function useRegister() {
     onSuccess: async (data) => {
       setTokens(data.accessToken, data.refreshToken);
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
-      message.success("Hisob muvaffaqiyatli yaratildi");
+      message.success(t("login.created"));
     },
     onError: (error) => {
-      message.error(
-        getErrorMessage(error, "Ro‘yxatdan o‘tishda xatolik yuz berdi"),
-      );
+      message.error(getErrorMessage(error, t("login.regFail")));
     },
   });
 }

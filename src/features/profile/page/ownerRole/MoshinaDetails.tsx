@@ -23,8 +23,11 @@ import SafeImage from "@/src/components/SafeImage";
 import { useCar } from "@/src/hooks/use-cars";
 import { formatDailyKmLimit, formatDeposit, formatMoneyAmount } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { categoryLabel } from "@/src/i18n/category-label";
 
 export default function MoshinaDetails() {
+  const { t, locale } = useLocale();
   const { id } = useParams<{ id: string }>();
   const { data: apiCar, isLoading } = useCar(id);
   const car = apiCar ? mapApiCarToUi(apiCar) : undefined;
@@ -39,7 +42,7 @@ export default function MoshinaDetails() {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center rounded-3xl border border-[#e5e9e7] bg-white text-[#00863e]">
-        Ma&apos;lumotlar yuklanmoqda...
+        {t("details.loadingCar")}
       </div>
     );
   }
@@ -48,12 +51,12 @@ export default function MoshinaDetails() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 rounded-3xl border border-[#e5e9e7] bg-white">
         <CarFront size={55} className="text-[#c5cec9]" />
-        <h2 className="text-xl font-bold text-[#1f2d25]">Avtomobil topilmadi</h2>
+        <h2 className="text-xl font-bold text-[#1f2d25]">{t("details.notFound")}</h2>
         <Link
           href="/profile/owner/moshinalarim"
           className="font-semibold text-[#00863e] hover:underline"
         >
-          Orqaga qaytish
+          {t("details.goBack")}
         </Link>
       </div>
     );
@@ -62,63 +65,63 @@ export default function MoshinaDetails() {
   const formatPrice = (price: number | string) => formatMoneyAmount(price);
 
   const fuelLabels: Record<string, string> = {
-    hybrid: "Gibrid",
-    petrol: "Benzin",
-    diesel: "Dizel",
-    electric: "Elektro",
-    gas: "Gaz",
+    hybrid: t("add.fuel.gibrid"),
+    petrol: t("add.fuel.benzin"),
+    diesel: t("add.fuel.dizel"),
+    electric: t("add.fuel.elektro"),
+    gas: t("add.fuel.metan"),
   };
 
   const transmissionLabels: Record<string, string> = {
-    automatic: "Avtomat",
-    manual: "Mexanika",
+    automatic: t("add.auto"),
+    manual: t("add.manual"),
   };
 
   const conditionLabels: Record<string, string> = {
-    excellent: "A'lo holatda",
-    good: "Yaxshi holatda",
-    normal: "O'rtacha holatda",
+    excellent: t("md.cond.excellent"),
+    good: t("md.cond.good"),
+    normal: t("md.cond.avg"),
   };
 
   const features = [
     {
       icon: <CalendarDays />,
-      label: "Ishlab chiqarilgan yili",
+      label: t("md.yearMade"),
       value: car.year,
     },
     {
       icon: <Fuel />,
-      label: "Yoqilg'i turi",
+      label: t("md.fuelType"),
       value: fuelLabels[car.fuel] || car.fuel,
     },
     {
       icon: <Settings2 />,
-      label: "Uzatmalar qutisi",
+      label: t("add.gear"),
       value: transmissionLabels[car.transmission] || car.transmission,
     },
     {
       icon: <Gauge />,
-      label: "Dvigatel hajmi",
+      label: t("md.engine"),
       value: `${car.engine} L`,
     },
     {
       icon: <Users />,
-      label: "O'rindiqlar soni",
-      value: `${car.seats} ta`,
+      label: t("md.seats"),
+      value: t("details.seats", { n: car.seats }),
     },
     {
       icon: <Palette />,
-      label: "Rangi",
+      label: t("md.color"),
       value: car.color,
     },
     {
       icon: <Wind />,
-      label: "Konditsioner",
-      value: car.airCondition ? "Mavjud" : "Mavjud emas",
+      label: t("details.ac"),
+      value: car.airCondition ? t("details.available") : t("details.no"),
     },
     {
       icon: <ShieldCheck />,
-      label: "Avtomobil holati",
+      label: t("md.condition"),
       value: conditionLabels[car.condition] || car.condition,
     },
   ];
@@ -131,10 +134,10 @@ export default function MoshinaDetails() {
           className="inline-flex items-center gap-2 font-semibold text-[#00863e] hover:text-[#006f35]"
         >
           <ArrowLeft size={17} />
-          Orqaga
+          {t("details.back")}
         </Link>
         <span>/</span>
-        <span>Avtomobillar</span>
+        <span>{t("md.cars")}</span>
         <span>/</span>
         <span className="font-medium text-[#1f2d25]">{car.model}</span>
       </div>
@@ -157,7 +160,7 @@ export default function MoshinaDetails() {
             )}
 
             <span className="absolute left-4 top-4 rounded-full bg-[#00863e] px-3 py-2 text-xs font-semibold text-white shadow-[0_6px_14px_rgba(0,134,62,0.25)]">
-              {car?.category}
+              {categoryLabel({ name: car?.category }, locale, t)}
             </span>
           </div>
 
@@ -208,7 +211,7 @@ export default function MoshinaDetails() {
 
           <div className="my-6 border-t border-[#eef2f0]" />
 
-          <p className="text-sm text-[#6d7a73]">Bir kunlik ijara narxi</p>
+          <p className="text-sm text-[#6d7a73]">{t("details.dailyRent")}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h2 className="text-3xl font-bold text-[#00863e]">
               {formatPrice(car.price)} so&apos;m
@@ -226,22 +229,22 @@ export default function MoshinaDetails() {
             {[
               {
                 icon: CalendarDays,
-                label: "Yili",
+                label: t("details.year"),
                 value: car.year,
               },
               {
                 icon: Fuel,
-                label: "Yoqilg'i",
+                label: t("details.fuel"),
                 value: fuelLabels[car.fuel] || car.fuel,
               },
               {
                 icon: Users,
-                label: "O'rindiqlar",
-                value: `${car.seats} ta`,
+                label: t("add.seats"),
+                value: t("details.seats", { n: car.seats }),
               },
               {
                 icon: Settings2,
-                label: "Uzatma",
+                label: t("details.transmission"),
                 value: transmissionLabels[car.transmission] || car.transmission,
               },
             ].map(({ icon: Icon, label, value }) => (
@@ -256,7 +259,7 @@ export default function MoshinaDetails() {
           <div className="mt-auto pt-6">
             <div className="flex items-center justify-between rounded-2xl bg-[#eaf6ef] p-4">
               <div>
-                <p className="text-sm text-[#2f6b49]">Garov</p>
+                <p className="text-sm text-[#2f6b49]">{t("car.deposit").replace(":", "")}</p>
                 <p className="mt-1 font-bold text-[#00863e]">
                   {formatDeposit(car.deposit)}
                 </p>
@@ -268,7 +271,7 @@ export default function MoshinaDetails() {
       </div>
 
       <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-        <h2 className="text-xl font-bold text-[#1f2d25]">Texnik xususiyatlari</h2>
+        <h2 className="text-xl font-bold text-[#1f2d25]">{t("details.specsTitle")}</h2>
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((item, index) => (
             <div
@@ -288,9 +291,9 @@ export default function MoshinaDetails() {
       </div>
 
       <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
-        <h2 className="text-xl font-bold text-[#1f2d25]">Avtomobil haqida</h2>
+        <h2 className="text-xl font-bold text-[#1f2d25]">{t("details.aboutTitle")}</h2>
         <p className="mt-4 leading-7 text-[#6d7a73]">
-          {car.description || "Tavsif mavjud emas"}
+          {car.description || t("md.noDesc")}
         </p>
       </div>
 
@@ -298,15 +301,15 @@ export default function MoshinaDetails() {
         <div className="rounded-3xl border border-[#e5e9e7] bg-white p-6 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
           <div className="flex items-center gap-2">
             <Clock className="text-[#00863e]" />
-            <h2 className="text-lg font-bold text-[#1f2d25]">Ijara shartlari</h2>
+            <h2 className="text-lg font-bold text-[#1f2d25]">{t("md.terms")}</h2>
           </div>
           <div className="mt-5 space-y-4">
             {[
-              ["Minimal ijara muddati", `${car.minDays} kun`],
+              [t("details.minDays"), t("details.days", { n: car.minDays })],
               ["Km", formatDailyKmLimit(car.dailyKmLimit)],
-              ["Garov", formatDeposit(car.deposit)],
-              ["Davlat raqami", car.number],
-              ["Manzil", car.address || "—"],
+              [t("car.deposit").replace(":", ""), formatDeposit(car.deposit)],
+              [t("details.plate"), car.number],
+              [t("details.address"), car.address || "—"],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-3">
                 <span className="text-[#6d7a73]">{label}</span>
@@ -320,15 +323,18 @@ export default function MoshinaDetails() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="text-[#00863e]" />
             <h2 className="text-lg font-bold text-[#1f2d25]">
-              Avtomobil qoidalari
+              {t("md.rules")}
             </h2>
           </div>
           <p className="mt-5 leading-7 text-[#6d7a73]">
-            {car.rules || "Maxsus qoidalar kiritilmagan"}
+            {car.rules || t("details.noRules")}
           </p>
           <div className="mt-5 flex items-center gap-2 text-sm text-[#00863e]">
             <CheckCircle2 size={18} />
-            <span>Shartnoma: {car.agreement ? "Mavjud" : "Mavjud emas"}</span>
+            <span>
+              {t("md.agreement")}:{" "}
+              {car.agreement ? t("details.available") : t("details.no")}
+            </span>
           </div>
         </div>
       </div>

@@ -56,6 +56,10 @@ import {
 } from "@/src/lib/input-masks";
 import { useUser } from "@/src/constants/UseMeContext";
 import LocationPicker, { type ResolvedLocation } from "./LocationPicker";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { localizedName } from "@/src/i18n/locales";
+import { categoryLabel } from "@/src/i18n/category-label";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 const FUEL_MAP: Record<string, string> = {
   Benzin: "BENZIN",
@@ -92,19 +96,39 @@ function validCoord(value: number | undefined, limit: number): number | undefine
 }
 
 /** Mashina ranglari — qo‘lda yozish o‘rniga tayyor tanlov */
-const CAR_COLORS: { label: string; hex: string }[] = [
-  { label: "Oq", hex: "#ffffff" },
-  { label: "Qora", hex: "#111827" },
-  { label: "Kulrang", hex: "#9ca3af" },
-  { label: "Kumush", hex: "#cbd5e1" },
-  { label: "Ko‘k", hex: "#2563eb" },
-  { label: "To‘q ko‘k", hex: "#1e3a8a" },
-  { label: "Qizil", hex: "#dc2626" },
-  { label: "Bordo", hex: "#7f1d1d" },
-  { label: "Yashil", hex: "#16a34a" },
-  { label: "Sariq", hex: "#facc15" },
-  { label: "Jigarrang", hex: "#92400e" },
-  { label: "Bej", hex: "#e7d8c9" },
+const CAR_COLORS: { value: string; hex: string; key: MessageKey }[] = [
+  { value: "Oq", hex: "#ffffff", key: "add.color.white" },
+  { value: "Qora", hex: "#111827", key: "add.color.black" },
+  { value: "Kulrang", hex: "#9ca3af", key: "add.color.gray" },
+  { value: "Kumush", hex: "#cbd5e1", key: "add.color.silver" },
+  { value: "Ko‘k", hex: "#2563eb", key: "add.color.blue" },
+  { value: "To‘q ko‘k", hex: "#1e3a8a", key: "add.color.navy" },
+  { value: "Qizil", hex: "#dc2626", key: "add.color.red" },
+  { value: "Bordo", hex: "#7f1d1d", key: "add.color.burgundy" },
+  { value: "Yashil", hex: "#16a34a", key: "add.color.green" },
+  { value: "Sariq", hex: "#facc15", key: "add.color.yellow" },
+  { value: "Jigarrang", hex: "#92400e", key: "add.color.brown" },
+  { value: "Bej", hex: "#e7d8c9", key: "add.color.beige" },
+];
+
+const FUEL_OPTIONS: { value: string; key: MessageKey }[] = [
+  { value: "Benzin", key: "add.fuel.benzin" },
+  { value: "Metan", key: "add.fuel.metan" },
+  { value: "Propan", key: "add.fuel.propan" },
+  { value: "Dizel", key: "add.fuel.dizel" },
+  { value: "Gibrid", key: "add.fuel.gibrid" },
+  { value: "Elektro", key: "add.fuel.elektro" },
+];
+
+const GEAR_OPTIONS: { value: string; key: MessageKey }[] = [
+  { value: "Avtomat", key: "add.auto" },
+  { value: "Mexanika", key: "add.manual" },
+];
+
+const COND_OPTIONS: { value: string; key: MessageKey }[] = [
+  { value: "A'lo", key: "add.cond.excellent" },
+  { value: "Yaxshi", key: "add.cond.good" },
+  { value: "O'rtacha", key: "add.cond.avg" },
 ];
 
 /** "Toshkent viloyati" / "Toshkent shahri" kabi nomlarni solishtirish uchun soddalashtirish */
@@ -309,57 +333,17 @@ type StepId =
   | "phone"
   | "extra";
 
-const STEPS: { id: StepId; title: string; question: string }[] = [
-  {
-    id: "brand",
-    title: "Brand",
-    question: "Qaysi brand va kategoriya?",
-  },
-  {
-    id: "model",
-    title: "Model",
-    question: "Qaysi model?",
-  },
-  {
-    id: "year",
-    title: "Yil",
-    question: "Nechanchi yil?",
-  },
-  {
-    id: "look",
-    title: "Ko‘rinish",
-    question: "Rangi va davlat raqami?",
-  },
-  {
-    id: "tech",
-    title: "Texnika",
-    question: "Uzatma, yoqilg‘i va holati?",
-  },
-  {
-    id: "place",
-    title: "Manzil",
-    question: "Mashina qayerda turadi?",
-  },
-  {
-    id: "price",
-    title: "Narx",
-    question: "Kunlik narxi qancha?",
-  },
-  {
-    id: "photos",
-    title: "Rasmlar",
-    question: "Mashina rasmlarini yuklang",
-  },
-  {
-    id: "phone",
-    title: "Telefon",
-    question: "Mijoz qaysi raqamga qo‘ng‘iroq qilsin?",
-  },
-  {
-    id: "extra",
-    title: "Tayyor",
-    question: "Qo‘shimcha yozasizmi? (ixtiyoriy)",
-  },
+const STEPS: { id: StepId; q: MessageKey }[] = [
+  { id: "brand", q: "add.q.brand" },
+  { id: "model", q: "add.q.model" },
+  { id: "year", q: "add.q.year" },
+  { id: "look", q: "add.q.look" },
+  { id: "tech", q: "add.q.tech" },
+  { id: "place", q: "add.q.place" },
+  { id: "price", q: "add.q.price" },
+  { id: "photos", q: "add.q.photos" },
+  { id: "phone", q: "add.q.phone" },
+  { id: "extra", q: "add.q.extra" },
 ];
 
 const TAP_MOVE_PX = 12;
@@ -405,6 +389,7 @@ function PickList({
   disabled?: boolean;
   emptyText?: string;
 }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -500,10 +485,10 @@ function PickList({
           }}
         >
           {loading ? (
-            <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">Yuklanmoqda...</p>
+            <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">{t("nav.loading")}</p>
           ) : filtered.length === 0 ? (
             <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">
-              {emptyText || "Topilmadi"}
+              {emptyText || t("search.empty")}
             </p>
           ) : (
             filtered.slice(0, 100).map((item) => {
@@ -593,6 +578,7 @@ function UserBubble({
   text: string;
   onEdit: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-[#dff3ff] px-3.5 py-2.5 text-[15px] font-semibold text-[#12323f]">
@@ -603,7 +589,7 @@ function UserBubble({
         onClick={onEdit}
         className="inline-flex items-center gap-1 text-xs font-semibold text-[#5b6b64] hover:text-[#00863e]"
       >
-        O‘zgartirish
+        {t("pd.edit")}
         <Link2 className="h-3 w-3" />
       </button>
     </div>
@@ -611,6 +597,7 @@ function UserBubble({
 }
 
 export default function AddCar() {
+  const { t, locale } = useLocale();
   const { message } = App.useApp();
   const { user, apiUser } = useUser();
   const companyPhoneRaw =
@@ -739,7 +726,7 @@ export default function AddCar() {
     if (editLoading || brandsLoading) return;
 
     if (editFetched && (editError || !apiEditingCar)) {
-      message.error("Mashina topilmadi");
+      message.error(t("add.notFound"));
       router.replace("/profile/owner/moshinalarim");
       return;
     }
@@ -905,8 +892,8 @@ export default function AddCar() {
     (step.id === "brand" || step.id === "model" || step.id === "place");
 
   const colorOptions = useMemo(() => {
-    if (draft.color && !CAR_COLORS.some((c) => c.label === draft.color)) {
-      return [...CAR_COLORS, { label: draft.color, hex: "#d7ddd9" }];
+    if (draft.color && !CAR_COLORS.some((c) => c.value === draft.color)) {
+      return [...CAR_COLORS, { value: draft.color, hex: "#d7ddd9", key: "add.color.gray" as MessageKey }];
     }
     return CAR_COLORS;
   }, [draft.color]);
@@ -919,7 +906,7 @@ export default function AddCar() {
       case "brand": {
         if (!draft.brand) return null;
         const cat = categoriesData.find((c) => c.id === draft.categoryId);
-        const catName = cat?.nameUz || cat?.name;
+        const catName = cat ? categoryLabel(cat, locale, t) : "";
         return catName
           ? `${brandLabel(draft.brand)} · ${catName}`
           : brandLabel(draft.brand);
@@ -929,16 +916,21 @@ export default function AddCar() {
       case "year":
         return draft.year ? String(draft.year) : null;
       case "look": {
-        const parts = [draft.color, draft.number].filter(Boolean);
+        const colorMeta = CAR_COLORS.find((c) => c.value === draft.color);
+        const colorName = colorMeta ? t(colorMeta.key) : draft.color;
+        const parts = [colorName, draft.number].filter(Boolean);
         return parts.length ? parts.join(" · ") : null;
       }
-      case "tech":
-        return `${draft.transmission} · ${draft.fuel} · ${draft.seats} o‘rindiq · Konditsioner: ${draft.airCondition ? "Bor" : "Yo‘q"}`;
+      case "tech": {
+        const gear = GEAR_OPTIONS.find((x) => x.value === draft.transmission);
+        const fuel = FUEL_OPTIONS.find((x) => x.value === draft.fuel);
+        return `${gear ? t(gear.key) : draft.transmission} · ${fuel ? t(fuel.key) : draft.fuel} · ${t("add.seatsTech", { n: draft.seats ?? 5 })} · ${t("add.ac")}: ${draft.airCondition ? t("add.yes") : t("add.no")}`;
+      }
       case "place": {
         if (!draft.regionId) return null;
         return [
-          regionName?.nameUz || regionName?.name,
-          districtName?.name,
+          regionName ? localizedName(regionName, locale) : "",
+          districtName ? localizedName(districtName, locale) : "",
           draft.address,
         ]
           .filter(Boolean)
@@ -946,22 +938,22 @@ export default function AddCar() {
       }
       case "price":
         return draft.price != null
-          ? `${formatMoneyAmount(draft.price)} so‘m / kun${
+          ? `${formatMoneyAmount(draft.price)} ${t("add.somDay")}${
               kmLimitEnabled && draft.dailyKmLimit
-                ? ` · ${draft.dailyKmLimit} km/kun`
+                ? ` · ${t("add.kmPerDay", { n: draft.dailyKmLimit })}`
                 : ""
             }${
               depositEnabled && draft.deposit
-                ? ` · garov ${formatMoneyAmount(draft.deposit)}`
+                ? ` · ${t("add.depositAmt", { n: formatMoneyAmount(draft.deposit) })}`
                 : ""
             }`
           : null;
       case "photos":
-        return fileList.length ? `${fileList.length} ta rasm` : null;
+        return fileList.length ? t("add.photosN", { n: fileList.length }) : null;
       case "phone":
         return draft.phone ? `+998 ${draft.phone}` : null;
       case "extra":
-        return draft.description || draft.rules ? "Qo‘shildi" : "O‘tkazib yuborildi";
+        return draft.description || draft.rules ? t("add.added") : t("add.skipped");
       default:
         return null;
     }
@@ -996,7 +988,7 @@ export default function AddCar() {
 
   const goNext = () => {
     if (!canContinue()) {
-      message.warning("Iltimos, kerakli maydonni to‘ldiring");
+      message.warning(t("add.needField"));
       return;
     }
     if (stepIndex < STEPS.length - 1) setStepIndex((i) => i + 1);
@@ -1013,7 +1005,7 @@ export default function AddCar() {
     const active = document.activeElement;
     if (active instanceof HTMLElement) active.blur();
     if (!canContinue()) {
-      message.warning("Iltimos, kerakli maydonni to‘ldiring");
+      message.warning(t("add.needField"));
       return;
     }
     advancingRef.current = true;
@@ -1057,9 +1049,9 @@ export default function AddCar() {
       const raw = file.originFileObj as File | undefined;
       if (raw) {
         const okType = /^image\/(jpeg|jpg|png|webp|avif)$/i.test(raw.type);
-        if (!okType) throw new Error("Faqat JPEG, PNG, WebP yoki AVIF rasm yuklang");
+        if (!okType) throw new Error(t("add.badImage"));
         if (raw.size <= 0 || raw.size > 8 * 1024 * 1024) {
-          throw new Error("Rasm hajmi 8 MB dan oshmasligi kerak");
+          throw new Error(t("add.imageSize"));
         }
         imageUrls.push(await uploadImageFile(raw));
       }
@@ -1105,7 +1097,7 @@ export default function AddCar() {
 
   const onSubmit = async () => {
     if (!canContinue()) {
-      message.warning("Telefon raqamini to‘g‘ri kiriting");
+      message.warning(t("add.phoneBad"));
       return;
     }
     // oxirgi qadamdan oldin asosiy maydonlar
@@ -1118,16 +1110,16 @@ export default function AddCar() {
       }
     }
     if (!draft.brand || !draft.model || !draft.year || !draft.color) {
-      message.error("Asosiy ma'lumotlar to‘liq emas");
+      message.error(t("add.incomplete"));
       setStepIndex(0);
       return;
     }
     if (!draft.regionId || !draft.districtId || draft.price == null) {
-      message.error("Manzil yoki narx yetishmayapti");
+      message.error(t("add.needPlacePrice"));
       return;
     }
     if (!draft.phone || !uzPhoneComplete(draft.phone)) {
-      message.error("Telefon raqamini to‘liq kiriting");
+      message.error(t("add.phoneFull"));
       setStepIndex(STEPS.findIndex((s) => s.id === "phone"));
       return;
     }
@@ -1149,9 +1141,7 @@ export default function AddCar() {
         delete fallback.lat;
         delete fallback.lng;
         await save(fallback);
-        message.warning(
-          "Mashina saqlandi, ammo koordinata server eski versiyasida saqlanmadi",
-        );
+        message.warning(t("add.coordWarn"));
       }
 
       if (draft.regionId) {
@@ -1164,14 +1154,10 @@ export default function AddCar() {
         });
       }
 
-      message.success(
-        isEdit
-          ? "Mashina muvaffaqiyatli yangilandi"
-          : "Mashina muvaffaqiyatli qo‘shildi",
-      );
+      message.success(isEdit ? t("add.updated") : t("add.created"));
       router.push("/profile/owner/moshinalarim");
     } catch (error: unknown) {
-      message.error(getApiErrorMessage(error, "Saqlashda xatolik yuz berdi"));
+      message.error(getApiErrorMessage(error, t("add.saveFail")));
     } finally {
       setSaving(false);
     }
@@ -1180,17 +1166,17 @@ export default function AddCar() {
   if (isEdit && editLoading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <p className="text-lg font-semibold text-[#00863e]">Yuklanmoqda...</p>
+        <p className="text-lg font-semibold text-[#00863e]">{t("nav.loading")}</p>
       </div>
     );
   }
 
   return (
     <div
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-0 max-sm:z-[60] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[var(--h-bg)] max-sm:fixed max-sm:inset-x-0 max-sm:top-[var(--rento-nav-h,56px)] max-sm:bottom-0 max-sm:z-40 max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[var(--h-line)] sm:bg-[var(--h-card)] sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-1.5 sm:rounded-t-2xl">
+      <header className="shrink-0 border-b border-[var(--h-line)] bg-[var(--h-card)] px-3 py-1.5 sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -1199,13 +1185,13 @@ export default function AddCar() {
               e.stopPropagation();
               goBack();
             }}
-            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
-            aria-label="Orqaga"
+            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[var(--h-ink)] hover:bg-[var(--h-green-soft)]"
+            aria-label={t("book.back")}
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h1 className="text-center text-[13px] font-bold leading-tight text-[#1f2d25]">
-            {isEdit ? "Tahrirlash" : "Mashina joylash"}
+          <h1 className="text-center text-[13px] font-bold leading-tight text-[var(--h-ink)]">
+            {isEdit ? t("pd.edit") : t("add.post")}
             <span className="ml-1.5 font-medium text-[#7a8780]">
               {stepIndex + 1}/{STEPS.length}
             </span>
@@ -1217,8 +1203,8 @@ export default function AddCar() {
               e.stopPropagation();
               router.push("/profile/owner/moshinalarim");
             }}
-            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
-            aria-label="Yopish"
+            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[var(--h-ink)] hover:bg-[var(--h-green-soft)]"
+            aria-label={t("search.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -1260,7 +1246,7 @@ export default function AddCar() {
       >
         {user?.companyName && !hideThreadForKeyboard ? (
           <p className="text-center text-[11px] font-medium text-[#6d7a73]">
-            {user.companyName} · sodda joylash
+            {user.companyName} · {t("add.simple")}
           </p>
         ) : null}
 
@@ -1270,7 +1256,7 @@ export default function AddCar() {
               if (!text) return null;
               return (
                 <div key={s.id} className="space-y-2">
-                  <BotBubble>{s.question}</BotBubble>
+                  <BotBubble>{t(s.q)}</BotBubble>
                   <UserBubble text={text} onEdit={() => jumpTo(i)} />
                 </div>
               );
@@ -1282,19 +1268,17 @@ export default function AddCar() {
           onMouseDown={keepKeyboard}
           onPointerDown={keepKeyboard}
         >
-          <BotBubble>{step.question}</BotBubble>
+          <BotBubble>{t(step.q)}</BotBubble>
 
           {/* Step body */}
           {step.id === "brand" && (
             <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <PickList
                 loading={brandsLoading}
-                placeholder="Brandni tanlang"
+                placeholder={t("add.pickBrand")}
                 value={draft.brand}
                 emptyText={
-                  brandsError
-                    ? "Brandlarni yuklab bo‘lmadi"
-                    : "Brand topilmadi"
+                  brandsError ? t("add.brandsFail") : t("add.brandEmpty")
                 }
                 items={brands.map((b) => ({
                   label: brandLabel(b.name),
@@ -1312,7 +1296,7 @@ export default function AddCar() {
               />
               <div className="mt-3">
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Kategoriya
+                  {t("add.category")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {categoriesData.map((c) => (
@@ -1323,7 +1307,7 @@ export default function AddCar() {
                         setDraft((d) => ({ ...d, categoryId: c.id }))
                       }
                     >
-                      {c.nameUz || c.name}
+                      {categoryLabel(c, locale, t)}
                     </Chip>
                   ))}
                 </div>
@@ -1337,9 +1321,9 @@ export default function AddCar() {
                 loading={modelsLoading}
                 disabled={!selectedBrandId}
                 placeholder={
-                  selectedBrandId ? "Modelni tanlang" : "Avval brand tanlang"
+                  selectedBrandId ? t("add.pickModel") : t("add.pickBrandFirst")
                 }
-                emptyText="Model topilmadi"
+                emptyText={t("add.modelEmpty")}
                 value={draft.model}
                 items={models.map((m) => ({
                   label: m.name,
@@ -1370,17 +1354,18 @@ export default function AddCar() {
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Rang
+                  {t("add.color")}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {colorOptions.map((color) => {
-                    const active = draft.color === color.label;
+                    const active = draft.color === color.value;
+                    const known = CAR_COLORS.find((c) => c.value === color.value);
                     return (
                       <button
-                        key={color.label}
+                        key={color.value}
                         type="button"
                         onClick={() =>
-                          setDraft((d) => ({ ...d, color: color.label }))
+                          setDraft((d) => ({ ...d, color: color.value }))
                         }
                         className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-[13px] font-semibold transition ${
                           active
@@ -1396,7 +1381,9 @@ export default function AddCar() {
                               "inset 0 0 0 1px rgba(255,255,255,0.35), 0 1px 3px rgba(0,0,0,0.28)",
                           }}
                         />
-                        <span className="truncate">{color.label}</span>
+                        <span className="truncate">
+                          {known ? t(known.key) : color.value}
+                        </span>
                       </button>
                     );
                   })}
@@ -1404,7 +1391,7 @@ export default function AddCar() {
               </div>
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  Davlat raqami (ixtiyoriy)
+                  {t("add.plate")}
                 </p>
                 <Input
                   size="large"
@@ -1426,48 +1413,41 @@ export default function AddCar() {
             <div className="space-y-4 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Uzatmalar qutisi
+                  {t("add.gear")}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {["Avtomat", "Mexanika"].map((v) => (
+                  {GEAR_OPTIONS.map((opt) => (
                     <Chip
-                      key={v}
-                      active={draft.transmission === v}
+                      key={opt.value}
+                      active={draft.transmission === opt.value}
                       onClick={() =>
-                        setDraft((d) => ({ ...d, transmission: v }))
+                        setDraft((d) => ({ ...d, transmission: opt.value }))
                       }
                     >
-                      {v}
+                      {t(opt.key)}
                     </Chip>
                   ))}
                 </div>
               </div>
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Yoqilg‘i
+                  {t("add.fuel")}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "Benzin",
-                    "Metan",
-                    "Propan",
-                    "Dizel",
-                    "Gibrid",
-                    "Elektro",
-                  ].map((v) => (
+                  {FUEL_OPTIONS.map((opt) => (
                     <Chip
-                      key={v}
-                      active={draft.fuel === v}
-                      onClick={() => setDraft((d) => ({ ...d, fuel: v }))}
+                      key={opt.value}
+                      active={draft.fuel === opt.value}
+                      onClick={() => setDraft((d) => ({ ...d, fuel: opt.value }))}
                     >
-                      {v}
+                      {t(opt.key)}
                     </Chip>
                   ))}
                 </div>
               </div>
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  O‘rindiqlar
+                  {t("add.seats")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {[2, 4, 5, 7].map((n) => (
@@ -1476,14 +1456,14 @@ export default function AddCar() {
                       active={draft.seats === n}
                       onClick={() => setDraft((d) => ({ ...d, seats: n }))}
                     >
-                      {n} ta
+                      {t("add.seatsN", { n })}
                     </Chip>
                   ))}
                 </div>
               </div>
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Konditsioner
+                  {t("add.ac")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Chip
@@ -1492,7 +1472,7 @@ export default function AddCar() {
                       setDraft((d) => ({ ...d, airCondition: true }))
                     }
                   >
-                    Bor
+                    {t("add.yes")}
                   </Chip>
                   <Chip
                     active={draft.airCondition === false}
@@ -1500,22 +1480,22 @@ export default function AddCar() {
                       setDraft((d) => ({ ...d, airCondition: false }))
                     }
                   >
-                    Yo‘q
+                    {t("add.no")}
                   </Chip>
                 </div>
               </div>
               <div>
                 <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  Holati
+                  {t("add.condition")}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {["A'lo", "Yaxshi", "O'rtacha"].map((v) => (
+                  {COND_OPTIONS.map((opt) => (
                     <Chip
-                      key={v}
-                      active={draft.condition === v}
-                      onClick={() => setDraft((d) => ({ ...d, condition: v }))}
+                      key={opt.value}
+                      active={draft.condition === opt.value}
+                      onClick={() => setDraft((d) => ({ ...d, condition: opt.value }))}
                     >
-                      {v}
+                      {t(opt.key)}
                     </Chip>
                   ))}
                 </div>
@@ -1527,11 +1507,11 @@ export default function AddCar() {
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <PickList
                 loading={regionsLoading}
-                placeholder="Viloyat / shahar"
-                emptyText="Viloyat topilmadi"
+                placeholder={t("add.region")}
+                emptyText={t("add.regionEmpty")}
                 value={draft.regionId}
                 items={regionsData.map((x) => ({
-                  label: x.nameUz || x.name,
+                  label: localizedName(x, locale),
                   value: x.id,
                 }))}
                 onChange={(value) => {
@@ -1547,12 +1527,12 @@ export default function AddCar() {
                 loading={districtsLoading}
                 disabled={!selectedRegionId}
                 placeholder={
-                  selectedRegionId ? "Tuman" : "Avval viloyatni tanlang"
+                  selectedRegionId ? t("add.district") : t("add.regionFirst")
                 }
-                emptyText="Tuman topilmadi"
+                emptyText={t("add.districtEmpty")}
                 value={draft.districtId}
                 items={districtsData.map((x) => ({
-                  label: x.name,
+                  label: localizedName(x, locale),
                   value: x.id,
                 }))}
                 onChange={(value) =>
@@ -1561,7 +1541,7 @@ export default function AddCar() {
               />
               <Input
                 size="large"
-                placeholder="Ko‘cha, uy (ixtiyoriy)"
+                placeholder={t("add.street")}
                 value={draft.address}
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, address: e.target.value }))
@@ -1591,14 +1571,14 @@ export default function AddCar() {
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  Kunlik narx (so‘m)
+                  {t("add.priceDaySom")}
                 </p>
                 <InputNumber
                   size="large"
                   className="w-full"
                   controls={false}
                   min={1000}
-                  placeholder="Masalan: 500000"
+                  placeholder={t("add.pricePh")}
                   onPointerDown={(e) => e.stopPropagation()}
                   value={draft.price}
                   formatter={(value) =>
@@ -1619,7 +1599,7 @@ export default function AddCar() {
               </div>
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  Minimal kun
+                  {t("add.minDays")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {[1, 2, 3, 7].map((n) => (
@@ -1628,7 +1608,7 @@ export default function AddCar() {
                       active={draft.minDays === n}
                       onClick={() => setDraft((d) => ({ ...d, minDays: n }))}
                     >
-                      {n} kun
+                      {t("add.daysN", { n })}
                     </Chip>
                   ))}
                 </div>
@@ -1640,10 +1620,10 @@ export default function AddCar() {
               >
                 <div>
                   <p className="text-sm font-semibold text-[#1f2d25]">
-                    Kunlik km limiti
+                    {t("add.kmLimit")}
                   </p>
                   <p className="text-[11px] text-[#6d7a73]">
-                    Yoqmasangiz — limitsiz
+                    {t("add.kmLimitOff")}
                   </p>
                 </div>
                 <Switch
@@ -1662,7 +1642,7 @@ export default function AddCar() {
                   className="w-full"
                   controls={false}
                   min={1}
-                  placeholder="Kunlik km"
+                  placeholder={t("add.kmPh")}
                   onPointerDown={(e) => e.stopPropagation()}
                   value={draft.dailyKmLimit}
                   formatter={(value) =>
@@ -1688,9 +1668,9 @@ export default function AddCar() {
                 onPointerDown={(e) => e.preventDefault()}
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#1f2d25]">Garov</p>
+                  <p className="text-sm font-semibold text-[#1f2d25]">{t("add.deposit")}</p>
                   <p className="text-[11px] text-[#6d7a73]">
-                    Yoqmasangiz — garov yo‘q
+                    {t("add.depositOff")}
                   </p>
                 </div>
                 <Switch
@@ -1709,7 +1689,7 @@ export default function AddCar() {
                   className="w-full"
                   controls={false}
                   min={0}
-                  placeholder="Garov miqdori"
+                  placeholder={t("add.depositPh")}
                   onPointerDown={(e) => e.stopPropagation()}
                   value={draft.deposit}
                   formatter={(value) =>
@@ -1734,7 +1714,7 @@ export default function AddCar() {
           {step.id === "photos" && (
             <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <p className="mb-3 text-xs leading-5 text-[#6d7a73]">
-                Oldi, yon va salon — kamida 3–4 ta rasm tavsiya etiladi.
+                {t("add.photosHint")}
               </p>
               <Upload
                 listType="picture-card"
@@ -1748,7 +1728,7 @@ export default function AddCar() {
                 {fileList.length < 10 && (
                   <div className="flex flex-col items-center gap-1">
                     <CloudUploadOutlined className="text-xl text-[#00863e]" />
-                    <span className="text-[11px] font-medium">Yuklash</span>
+                    <span className="text-[11px] font-medium">{t("add.upload")}</span>
                   </div>
                 )}
               </Upload>
@@ -1758,9 +1738,7 @@ export default function AddCar() {
           {step.id === "phone" && (
             <div className="space-y-2 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <p className="text-xs leading-5 text-[#6d7a73]">
-                Kompaniya raqami avtomatik qo‘yildi. Kerak bo‘lsa
-                o‘zgartirishingiz mumkin — bu raqam shu mashina e&apos;lonida
-                ko‘rinadi.
+                {t("add.phoneHint")}
               </p>
               <Input
                 size="large"
@@ -1780,7 +1758,7 @@ export default function AddCar() {
                   <button
                     type="button"
                     className="text-[#00863e]"
-                    aria-label="Tahrirlash"
+                    aria-label={t("pd.edit")}
                     onClick={() => setPhoneTouched(true)}
                   >
                     <Pencil className="h-4 w-4" />
@@ -1796,7 +1774,7 @@ export default function AddCar() {
                     setPhoneTouched(false);
                   }}
                 >
-                  Kompaniya raqamiga qaytarish
+                  {t("add.phoneReset")}
                 </button>
               )}
             </div>
@@ -1806,12 +1784,12 @@ export default function AddCar() {
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  Qisqa tavsif (ixtiyoriy)
+                  {t("add.desc")}
                 </p>
                 <Input.TextArea
                   rows={3}
                   maxLength={800}
-                  placeholder="Mashina haqida qisqacha..."
+                  placeholder={t("add.descPh")}
                   value={draft.description}
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, description: e.target.value }))
@@ -1820,12 +1798,12 @@ export default function AddCar() {
               </div>
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  Ijara shartlari (ixtiyoriy)
+                  {t("add.rules")}
                 </p>
                 <Input.TextArea
                   rows={2}
                   maxLength={600}
-                  placeholder="Masalan: toza qaytarilsin..."
+                  placeholder={t("add.rulesPh")}
                   value={draft.rules}
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, rules: e.target.value }))
@@ -1866,7 +1844,7 @@ export default function AddCar() {
             }}
             className="!h-12 !rounded-full !border-0 !bg-[#00863e] !text-[15px] !font-bold hover:!bg-[#006f35]"
           >
-            {isEdit ? "Saqlash" : "E'lonni joylashtirish"}
+            {isEdit ? t("pd.save") : t("add.publish")}
           </Button>
         ) : (
           <button
@@ -1876,7 +1854,7 @@ export default function AddCar() {
             onClick={runContinue}
             className="flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[#00863e] text-[15px] font-bold text-white shadow-[0_8px_18px_rgba(0,134,62,0.22)] transition enabled:active:scale-[0.99] enabled:hover:bg-[#006f35] disabled:cursor-not-allowed disabled:bg-[#a7c4b4]"
           >
-            Davom etish
+            {t("add.continue")}
             <ArrowRight className="h-4 w-4" />
           </button>
         )}

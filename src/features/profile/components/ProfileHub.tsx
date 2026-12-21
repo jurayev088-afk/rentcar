@@ -39,11 +39,14 @@ import {
 import {
   EARNING_BOOKING_STATUSES,
   formatMoney,
+  formatMoneyAmount,
   monthBucketsFromBookings,
   toMoneyNumber,
 } from "@/src/lib/format";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 import CompanyPendingBanner from "./CompanyPendingBanner";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 type Variant = "renter" | "owner";
 
@@ -82,10 +85,10 @@ function Row({
       className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[var(--h-green-soft)]"
     >
       <Icon
-        className="h-[22px] w-[22px] shrink-0 text-[#1f2d25]"
+        className="h-[22px] w-[22px] shrink-0 text-[var(--h-ink)]"
         strokeWidth={1.75}
       />
-      <span className="min-w-0 flex-1 text-[16px] font-medium text-[#1f2d25]">
+      <span className="min-w-0 flex-1 text-[16px] font-medium text-[var(--h-ink)]">
         {title}
       </span>
       {badge && badge > 0 ? (
@@ -111,6 +114,7 @@ export default function ProfileHub({
   savedCount?: number;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const { user, logOut } = useUser();
   const { pending: companyPending, onLockedNav } = useCompanyPending();
   const { data: notifications } = useNotifications(Boolean(user));
@@ -213,7 +217,8 @@ export default function ProfileHub({
   const avatar =
     (variant === "owner" ? companyLogo(user?.companyLogoUrl) : "") ||
     resolveMediaUrl(user?.avatarUrl);
-  const roleLabel = variant === "owner" ? "Kompaniya" : "Ijarachi";
+  const roleLabel =
+    variant === "owner" ? t("sidebar.owner") : t("sidebar.renter");
   const phone = formatPhone(user?.phone);
   const idLabel = shortId(user?.id);
 
@@ -222,19 +227,19 @@ export default function ProfileHub({
       ? [
           {
             href: `${base}/moshinalarim`,
-            title: "Mashinalarim",
+            title: t("hub.cars"),
             value: listingsCount,
             icon: List,
           },
           {
             href: `${base}/bronlar`,
-            title: "Bronlar",
+            title: t("hub.bookings"),
             value: savedCount,
             icon: Bookmark,
           },
           {
             href: `${base}/yordam-markazi`,
-            title: "Yordam",
+            title: t("hub.help"),
             value: null as number | null,
             icon: Phone,
           },
@@ -242,19 +247,19 @@ export default function ProfileHub({
       : [
           {
             href: `${base}/bronlarim`,
-            title: "Bronlarim",
+            title: t("hub.myBookings"),
             value: listingsCount,
             icon: List,
           },
           {
             href: "/sevimlilar",
-            title: "Saqlanganlar",
+            title: t("hub.saved"),
             value: savedCount,
             icon: Bookmark,
           },
           {
             href: `${base}/yordam-markazi`,
-            title: "Yordam",
+            title: t("hub.help"),
             value: null as number | null,
             icon: Phone,
           },
@@ -263,19 +268,19 @@ export default function ProfileHub({
   const group1: MenuRow[] = [
     {
       href: `${base}/xabarlar`,
-      title: "Xabarlar",
+      title: t("sidebar.messages"),
       icon: Bell,
       badge: unreadCount,
     },
     {
       href: `${base}/shikoyatlar`,
-      title: "Shikoyatlar",
+      title: t("sidebar.complaints"),
       icon: AlertTriangle,
       badge: shikoyatBadge,
     },
     {
       href: `${base}/yordam-markazi`,
-      title: "Yordam markazi",
+      title: t("sidebar.help"),
       icon: Headset,
       badge: yordamBadge,
     },
@@ -284,7 +289,7 @@ export default function ProfileHub({
   const group2: MenuRow[] = [
     {
       href: `${base}/malumotlar`,
-      title: "Shaxsiy ma’lumotlar",
+      title: t("sidebar.personal"),
       icon: UserRound,
     },
   ];
@@ -294,12 +299,12 @@ export default function ProfileHub({
       ? [
           {
             href: `${base}/moshinalarim`,
-            title: "Moshinalarim",
+            title: t("hub.cars"),
             icon: CarFront,
           },
           {
             href: `${base}/bronlar`,
-            title: "Bronlar",
+            title: t("hub.bookings"),
             icon: CalendarCheck,
             badge: bookingsBadge,
           },
@@ -307,7 +312,7 @@ export default function ProfileHub({
       : [
           {
             href: `${base}/bronlarim`,
-            title: "Mening bronlarim",
+            title: t("sidebar.myBookings"),
             icon: CalendarCheck,
             badge: bookingsBadge,
           },
@@ -321,7 +326,7 @@ export default function ProfileHub({
   return (
     <div key="profile-hub-v2" className="mx-auto w-full max-w-[430px] pb-8">
       <h1 className="px-1 pb-4 text-[28px] font-bold tracking-tight text-[#1f2d25]">
-        Profil
+        {t("page.profile")}
       </h1>
 
       {variant === "owner" && companyPending ? (
@@ -407,18 +412,20 @@ export default function ProfileHub({
           className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-[22px] bg-[#00863e] text-[16px] font-semibold text-white shadow-[0_10px_22px_rgba(0,134,62,0.28)] no-underline active:opacity-90"
         >
           <Plus className="h-5 w-5" strokeWidth={2.4} />
-          Mashina qo‘shish
+          {t("hub.addCar")}
         </Link>
       ) : null}
 
       <section className="mt-3 rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-bold text-[#1f2d25]">Statistika</h2>
+            <h2 className="text-[16px] font-bold text-[#1f2d25]">
+              {t("stats.title")}
+            </h2>
             <p className="mt-0.5 text-[12px] font-medium text-[#6d7a73]">
               {variant === "owner"
-                ? "Tasdiqlangan bronlar bo‘yicha daromad"
-                : "Tasdiqlangan bronlar bo‘yicha xarajat"}
+                ? t("stats.earnHint")
+                : t("stats.spendHint")}
             </p>
           </div>
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#eaf6ef] text-[#00863e]">
@@ -429,29 +436,35 @@ export default function ProfileHub({
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
-              {variant === "owner" ? "Jami daromad" : "Jami xarajat"}
+              {variant === "owner"
+                ? t("stats.totalEarn")
+                : t("stats.totalSpend")}
             </p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
-              {formatMoney(finance.earned)}
+              {`${formatMoneyAmount(finance.earned)} ${t("car.som")}`}
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
-              {variant === "owner" ? "Faol bronlar" : "Faol ijaralar"}
+              {variant === "owner"
+                ? t("stats.activeBookings")
+                : t("stats.activeRentals")}
             </p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
               {finance.active}
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
-            <p className="text-[11px] font-medium text-[#6d7a73]">Kutilayotgan</p>
+            <p className="text-[11px] font-medium text-[#6d7a73]">
+              {t("stats.pending")}
+            </p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
               {finance.pendingCount}
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
-              {variant === "owner" ? "Mashinalar" : "Bronlar"}
+              {variant === "owner" ? t("hub.cars") : t("hub.bookings")}
             </p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
               {variant === "owner" ? listingsCount : bookingItems.length}
@@ -475,7 +488,7 @@ export default function ProfileHub({
                 style={{ height: `${item.amountPct || 6}%` }}
               />
               <span className="text-[9px] font-semibold text-[#6d7a73]">
-                {item.month}
+                {t(`month.${item.month}` as MessageKey)}
               </span>
             </div>
           ))}
@@ -514,7 +527,7 @@ export default function ProfileHub({
         onClick={onLogout}
         className="mt-3 flex h-[54px] w-full items-center justify-center rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] text-[16px] font-semibold text-red-600 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-red-50"
       >
-        Chiqish
+        {t("sidebar.logout")}
       </button>
     </div>
   );

@@ -27,83 +27,46 @@ import {
   useMyMurojaatlar,
 } from "@/src/hooks/use-murojaatlar";
 import { murojaatFingerprint } from "@/src/lib/hub-unseen";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 const { TextArea } = Input;
 
-const SUBJECT_OPTIONS = [
-  { label: "Bron bilan bog‘liq muammo", value: "bron", subject: "Bron bilan bog‘liq muammo" },
-  { label: "To‘lov bilan bog‘liq muammo", value: "payment", subject: "To‘lov bilan bog‘liq muammo" },
-  { label: "Avtomobil ijarasi", value: "rental", subject: "Avtomobil ijarasi" },
-  { label: "Akkaunt bilan bog‘liq muammo", value: "account", subject: "Akkaunt bilan bog‘liq muammo" },
-  { label: "Boshqa savol", value: "other", subject: "Boshqa savol" },
+const SUBJECT_VALUES = ["bron", "payment", "rental", "account", "other"] as const;
+
+const CATEGORY_META = [
+  { key: "all", labelKey: "help.cat.all" as const, icon: <FileTextOutlined /> },
+  { key: "bron", labelKey: "help.cat.bron" as const, icon: <CalendarOutlined /> },
+  { key: "payment", labelKey: "help.cat.payment" as const, icon: <DollarOutlined /> },
+  { key: "rental", labelKey: "help.cat.rental" as const, icon: <CarOutlined /> },
+  { key: "account", labelKey: "help.cat.account" as const, icon: <SafetyCertificateOutlined /> },
 ];
 
-const categories = [
-  { key: "all", label: "Barchasi", icon: <FileTextOutlined /> },
-  { key: "bron", label: "Bron qilish", icon: <CalendarOutlined /> },
-  { key: "payment", label: "To‘lovlar", icon: <DollarOutlined /> },
-  { key: "rental", label: "Ijara", icon: <CarOutlined /> },
-  { key: "account", label: "Akkaunt", icon: <SafetyCertificateOutlined /> },
+const FAQS: { category: string; q: MessageKey; a: MessageKey }[] = [
+  { category: "bron", q: "help.rq1", a: "help.ra1" },
+  { category: "bron", q: "help.rq2", a: "help.ra2" },
+  { category: "bron", q: "help.rq3", a: "help.ra3" },
+  { category: "payment", q: "help.rq4", a: "help.ra4" },
+  { category: "payment", q: "help.rq5", a: "help.ra5" },
+  { category: "rental", q: "help.rq6", a: "help.ra6" },
+  { category: "rental", q: "help.rq7", a: "help.ra7" },
+  { category: "account", q: "help.rq8", a: "help.ra8" },
+  { category: "account", q: "help.rq9", a: "help.ra9" },
 ];
 
-const faqs = [
-  {
-    category: "bron",
-    question: "Avtomobilni qanday bron qilaman?",
-    answer:
-      "Mashinalar sahifasidan kerakli avtomobilni tanlang. Ijara sanasini belgilang va Bron qilish tugmasini bosing. Ma'lumotlaringizni tekshirib, bron so‘rovini yuboring.",
-  },
-  {
-    category: "bron",
-    question: "Bron holatini qayerdan ko‘rishim mumkin?",
-    answer:
-      "Profilingizdagi Mening bronlarim bo‘limiga kiring. U yerda barcha bronlaringiz va ularning holatini ko‘rishingiz mumkin.",
-  },
-  {
-    category: "bron",
-    question: "Bronni bekor qilish mumkinmi?",
-    answer:
-      "Bron kompaniya tasdiqlamaguncha «Kutilmoqda» holatida turadi. Faqat shu holatda Mening bronlarim sahifasidan bekor qilish mumkin. Kompaniya tasdiqlagach rad etib bo‘lmaydi.",
-  },
-  {
-    category: "payment",
-    question: "To‘lovni qanday amalga oshiraman?",
-    answer:
-      "To‘lov usullari va mavjud imkoniyatlar bronni rasmiylashtirish jarayonida ko‘rsatiladi.",
-  },
-  {
-    category: "payment",
-    question: "To‘lov qaytariladimi?",
-    answer:
-      "To‘lovni qaytarish shartlari ijara shartlari va bron holatiga bog‘liq. Batafsil ma'lumot uchun qo‘llab-quvvatlash xizmatiga murojaat qiling.",
-  },
-  {
-    category: "rental",
-    question: "O‘z avtomobilimni ijaraga bera olamanmi?",
-    answer:
-      "Ha. Ijaraga beruvchi sifatida ro‘yxatdan o‘ting va Ijara bo‘limi orqali avtomobilingiz haqida ma'lumotlarni kiriting.",
-  },
-  {
-    category: "rental",
-    question: "Avtomobilimga kelgan bronlarni qayerdan ko‘raman?",
-    answer:
-      "Lessor profilingizdagi bronlar bo‘limidan avtomobilingizga kelgan barcha bron so‘rovlarini boshqarishingiz mumkin.",
-  },
-  {
-    category: "account",
-    question: "Telefon raqamimni o‘zgartira olamanmi?",
-    answer:
-      "Shaxsiy ma'lumotlar bo‘limidan telefon raqamingizni yangilashingiz mumkin.",
-  },
-  {
-    category: "account",
-    question: "Parolimni unutib qo‘ysam nima qilaman?",
-    answer:
-      "Kirish sahifasidagi parolni tiklash imkoniyatidan foydalaning. Agar muammo davom etsa, yordam xizmatiga murojaat qiling.",
-  },
-];
+function subjKey(value: string): MessageKey {
+  const map: Record<string, MessageKey> = {
+    bron: "help.subj.bron",
+    payment: "help.subj.payment",
+    rental: "help.subj.rental",
+    account: "help.subj.account",
+    other: "help.subj.other",
+  };
+  return map[value] ?? "help.subj.other";
+}
 
 export default function YordamMarkazi() {
+  const { t } = useLocale();
   const { message: toast } = App.useApp();
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
@@ -133,6 +96,11 @@ export default function YordamMarkazi() {
     });
   }, [user, form]);
 
+  const faqs = useMemo(
+    () => FAQS.map((item) => ({ ...item, question: t(item.q), answer: t(item.a) })),
+    [t],
+  );
+
   const filteredFaqs = useMemo(() => {
     const query = search.toLowerCase().trim();
 
@@ -147,7 +115,7 @@ export default function YordamMarkazi() {
 
       return categoryMatch && searchMatch;
     });
-  }, [activeCategory, search]);
+  }, [activeCategory, search, faqs]);
 
   const handleSubmit = async (values: {
     name: string;
@@ -155,7 +123,6 @@ export default function YordamMarkazi() {
     subject: string;
     message: string;
   }) => {
-    const option = SUBJECT_OPTIONS.find((o) => o.value === values.subject);
     const contact = values.contact.trim();
     const isEmail = contact.includes("@");
 
@@ -165,12 +132,10 @@ export default function YordamMarkazi() {
         email: isEmail ? contact : user?.email,
         phone: isEmail ? user?.phone : contact,
         type: values.subject,
-        subject: option?.subject ?? values.subject,
+        subject: t(subjKey(values.subject)),
         message: values.message.trim(),
       });
-      toast.success(
-        "Murojaat yuborildi. Javob Xabarlar bo‘limiga keladi.",
-      );
+      toast.success(t("help.sent"));
       form.setFieldsValue({ subject: undefined, message: "" });
     } catch (err: unknown) {
       const msg =
@@ -181,7 +146,7 @@ export default function YordamMarkazi() {
           ? msg[0]
           : typeof msg === "string"
             ? msg
-            : "Murojaat yuborilmadi",
+            : t("help.fail"),
       );
     }
   };
@@ -195,11 +160,9 @@ export default function YordamMarkazi() {
           </div>
           <div>
             <h3 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
-              Murojaat yuborish
+              {t("help.sendTitle")}
             </h3>
-            <p className="text-[11px] text-[#6d7a73]">
-              CRM Murojaatlar bo‘limiga boradi
-            </p>
+            <p className="text-[11px] text-[#6d7a73]">{t("help.sendHint")}</p>
           </div>
         </div>
 
@@ -208,41 +171,42 @@ export default function YordamMarkazi() {
           layout="vertical"
           onFinish={handleSubmit}
           requiredMark={false}
-          className="[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!text-[12px] [&_.ant-form-item-label>label]:!h-auto"
+          className="[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!h-auto [&_.ant-form-item-label>label]:!text-[12px]"
         >
           <Form.Item
-            label="Ismingiz"
+            label={t("help.name")}
             name="name"
-            rules={[{ required: true, message: "Ismingizni kiriting" }]}
+            rules={[{ required: true, message: t("help.nameReq") }]}
           >
             <Input className="!h-9 !rounded-lg !text-[13px]" />
           </Form.Item>
           <Form.Item
-            label="Email yoki telefon"
+            label={t("help.contact")}
             name="contact"
-            rules={[{ required: true, message: "Aloqa ma'lumotini kiriting" }]}
+            rules={[{ required: true, message: t("help.contactReq") }]}
           >
             <Input className="!h-9 !rounded-lg !text-[13px]" />
           </Form.Item>
           <Form.Item
-            label="Mavzu"
+            label={t("help.subject")}
             name="subject"
-            rules={[{ required: true, message: "Mavzuni tanlang" }]}
+            rules={[{ required: true, message: t("help.subjectReq") }]}
           >
             <Select
               className="!h-9"
-              options={SUBJECT_OPTIONS.map(({ label, value }) => ({
-                label,
+              placeholder={t("help.subjectPh")}
+              options={SUBJECT_VALUES.map((value) => ({
+                label: t(subjKey(value)),
                 value,
               }))}
             />
           </Form.Item>
           <Form.Item
-            label="Xabar"
+            label={t("help.message")}
             name="message"
             rules={[
-              { required: true, message: "Xabarni yozing" },
-              { min: 3, message: "Kamida 3 belgi" },
+              { required: true, message: t("help.messageReq") },
+              { min: 3, message: t("help.minChars") },
             ]}
           >
             <TextArea rows={2} maxLength={1000} className="!rounded-lg !text-[13px]" />
@@ -254,30 +218,28 @@ export default function YordamMarkazi() {
             icon={<MessageOutlined />}
             className="!h-9 !w-full !rounded-full !border-0 !bg-[#00863e] !text-[13px] !font-bold hover:!bg-[#006f35] sm:!w-auto sm:!px-5"
           >
-            Yuborish
+            {t("help.send")}
           </Button>
         </Form>
       </div>
 
       <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
-          Ijarachi kabineti
+          {t("help.renter.kicker")}
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
-          Yordam markazi
+          {t("help.renter.title")}
         </h1>
-        <p className="mt-1 text-sm text-[#6d7a73]">
-          Savollaringizga javob toping yoki murojaat yuboring.
-        </p>
+        <p className="mt-1 text-sm text-[#6d7a73]">{t("help.renter.subtitle")}</p>
       </div>
 
       <div>
         <h2 className="mb-2 text-[14px] font-bold text-[#1f2d25] sm:text-lg">
-          Yordam mavzulari
+          {t("help.topics")}
         </h2>
 
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:gap-2 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden">
-          {categories.map((category) => {
+          {CATEGORY_META.map((category) => {
             const active = activeCategory === category.key;
 
             return (
@@ -293,7 +255,7 @@ export default function YordamMarkazi() {
               >
                 <span className="text-sm">{category.icon}</span>
                 <span className="whitespace-nowrap text-[12px] font-semibold sm:text-sm">
-                  {category.label}
+                  {t(category.labelKey)}
                 </span>
               </button>
             );
@@ -304,15 +266,15 @@ export default function YordamMarkazi() {
       <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_6px_16px_rgba(16,37,26,0.03)] sm:p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[14px] font-bold text-[#1f2d25] sm:text-lg">
-            Savollar
+            {t("help.questions")}
           </h2>
           <Tag className="!m-0 !rounded-full !border-0 !bg-[#eaf6ef] !px-2 !py-0.5 !text-[11px] !text-[#00863e]">
-            {filteredFaqs.length} ta
+            {t("help.count", { n: filteredFaqs.length })}
           </Tag>
         </div>
         <Input
           prefix={<SearchOutlined className="text-[#9aa59e]" />}
-          placeholder="Qidirish..."
+          placeholder={t("help.search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           allowClear
@@ -338,18 +300,13 @@ export default function YordamMarkazi() {
             }))}
           />
         ) : (
-          <Empty
-            description="Savol topilmadi. Boshqa so‘z bilan qidirib ko‘ring."
-            className="py-8"
-          />
+          <Empty description={t("help.empty")} className="py-8" />
         )}
       </div>
 
       <div className="rounded-xl border border-[#c6e5d1] bg-[#eff8f2] p-2.5 sm:p-4">
         <p className="text-[12px] leading-5 text-[#2f6b49] sm:text-sm sm:leading-6">
-          <strong>Eslatma:</strong> Bron qilishdan oldin ijara sanalari, narx va
-          shartlarni tekshiring. Savolingizga javob topilmasa, yuqoridagi
-          formadan murojaat yuboring.
+          <strong>{t("help.note")}:</strong> {t("help.renter.note")}
         </p>
       </div>
     </div>

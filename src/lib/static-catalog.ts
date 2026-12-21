@@ -31,7 +31,11 @@ function unwrap<T>(payload: unknown): T {
   return payload as T;
 }
 
-async function staticGet<T>(path: string, searchParams?: Record<string, string | number | undefined>): Promise<T> {
+async function staticGet<T>(
+  path: string,
+  searchParams?: Record<string, string | number | undefined>,
+  cacheOpts?: { revalidate?: number | false; tags?: string[] },
+): Promise<T> {
   const url = new URL(`${API_BASE}${path.startsWith("/") ? path : `/${path}`}`);
   if (searchParams) {
     for (const [k, v] of Object.entries(searchParams)) {
@@ -39,9 +43,15 @@ async function staticGet<T>(path: string, searchParams?: Record<string, string |
     }
   }
 
-  const init: RequestInit = { cache: "force-cache" };
+  const init: RequestInit & {
+    next?: { revalidate?: number | false; tags?: string[] };
+  } = { cache: "force-cache" };
   if (typeof window === "undefined") {
-    Object.assign(init, { next: { revalidate: 86_400 } });
+    const revalidate = cacheOpts?.revalidate ?? 86_400;
+    init.next = {
+      ...(revalidate === false ? {} : { revalidate }),
+      ...(cacheOpts?.tags ? { tags: cacheOpts.tags } : {}),
+    };
   }
 
   const res = await fetch(url.toString(), init);
@@ -93,12 +103,20 @@ export async function fetchStaticBrands(params?: {
   page?: number;
   limit?: number;
   search?: string;
+  revalidate?: number | false;
 }) {
-  const data = await staticGet<Paginated<StaticBrand>>("/brands", {
-    page: params?.page ?? 1,
-    limit: params?.limit ?? 500,
-    search: params?.search || undefined,
-  });
+  const data = await staticGet<Paginated<StaticBrand>>(
+    "/brands",
+    {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 500,
+      search: params?.search || undefined,
+    },
+    {
+      revalidate: params?.revalidate,
+      tags: ["brands"],
+    },
+  );
   const items = (data.items ?? []).filter((item) =>
     isLatinCatalogName(item.name),
   );

@@ -32,7 +32,7 @@ import {
   uploadImageFile,
 } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
-import { COMPANY_CONFIRM_WAIT_LABEL } from "@/src/lib/format";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 import { useUser } from "@/src/constants/UseMeContext";
 import { brandLabel, isSameUpload, resolveMediaUrl } from "@/src/lib/media";
 
@@ -232,6 +232,7 @@ function BookingSkeleton() {
 }
 
 export default function BookingCar() {
+  const { t } = useLocale();
   const [form] = Form.useForm<BookingFormValues>();
 
   const [passportList, setPassportList] = useState<UploadFile[]>([]);
@@ -278,7 +279,7 @@ export default function BookingCar() {
 
   const carTitle = apiCar
     ? `${brandLabel(String(apiCar.brand))} ${apiCar.model}`
-    : "Mashina bron qilish";
+    : t("book.titleFallback");
 
   const keyboardOpen = keyboardInset > 80;
 
@@ -727,7 +728,7 @@ export default function BookingCar() {
               isUnderReview ? "text-[#b8860b]" : "text-[#1d6fb8]"
             }`}
           >
-            {isUnderReview ? "Tekshiruvda" : "Hozir ijarada"}
+            {isUnderReview ? t("own.review") : t("book.nowRented")}
           </h1>
 
           <p
@@ -736,8 +737,8 @@ export default function BookingCar() {
             }`}
           >
             {isUnderReview
-              ? COMPANY_CONFIRM_WAIT_LABEL
-              : "Bu mashinani hozircha bron qilib bo'lmaydi."}
+              ? t("car.waitConfirm")
+              : t("book.cantNow")}
           </p>
 
           <Button
@@ -745,7 +746,7 @@ export default function BookingCar() {
             className="!mt-5 !h-11 !rounded-full !border-0 !bg-[#00863e]"
             onClick={() => router.push(carId ? `/cars/${carId}` : "/cars")}
           >
-            Orqaga
+            {t("book.back")}
           </Button>
         </div>
       </div>
@@ -762,15 +763,15 @@ export default function BookingCar() {
         <div className="rent-bron-head">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="rent-bron-kicker">Bron qilish</p>
+              <p className="rent-bron-kicker">{t("book.kicker")}</p>
               <h1 className="rent-bron-title">{carTitle}</h1>
             </div>
 
-            <span className="rent-bron-badge shrink-0">Darhol</span>
+            <span className="rent-bron-badge shrink-0">{t("book.instant")}</span>
           </div>
 
           <p className="rent-bron-sub">
-            Bron yuborilgach kompaniya tasdiqlashini kutadi.
+            {t("book.subtitle")}
           </p>
         </div>
 
@@ -813,14 +814,14 @@ export default function BookingCar() {
             {/* SHAXSIY MA'LUMOT */}
             <section className="rent-bron-card">
               <h2 className="rent-bron-card__title">
-                Shaxsiy ma'lumot
+                {t("book.personal")}
               </h2>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* TELEFON */}
                 <Form.Item
                   name="phone"
-                  label="Telefon"
+                  label={t("book.phone")}
                   validateTrigger={["onChange", "onBlur", "onSubmit"]}
                   className="sm:col-span-2"
                   getValueFromEvent={(e) =>
@@ -832,7 +833,7 @@ export default function BookingCar() {
                   rules={[
                     {
                       required: true,
-                      message: "Telefon kiriting",
+                      message: t("book.phoneReq"),
                     },
                     {
                       validator: async (_, value: string) => {
@@ -863,7 +864,7 @@ export default function BookingCar() {
                 {/* TUG'ILGAN SANA */}
                 <Form.Item
                   name="birthDate"
-                  label="Tug'ilgan kun"
+                  label={t("book.birth")}
                   className="sm:col-span-2"
                   rules={[
                     {
@@ -889,7 +890,7 @@ export default function BookingCar() {
                 >
                   <AppDatePicker
                     className="w-full rent-bron-input"
-                    placeholder="Tug'ilgan kuningiz"
+                    placeholder={t("book.birthPh")}
                     allowClear={false}
                     format="DD.MM.YYYY"
                     yearMin={1920}
@@ -903,7 +904,7 @@ export default function BookingCar() {
 
               <Form.Item
                 name="passportImg"
-                label="Pasport rasmi (majburiy)"
+                label={t("book.passport")}
                 required
                 valuePropName="fileList"
                 getValueFromEvent={(e) =>
@@ -936,7 +937,7 @@ export default function BookingCar() {
                     <div className="rent-bron-upload__hint">
                       <CloudUploadOutlined className="text-lg text-[#00863e]" />
                       <span className="text-[12px] font-medium text-[#3f4b44]">
-                        Pasport yuklash
+                        {t("book.passportUpload")}
                       </span>
                       <span className="text-[10px] text-[#8d9892]">
                         JPEG, PNG, WebP · max 8 MB
@@ -948,7 +949,7 @@ export default function BookingCar() {
 
               <Form.Item
                 name="pravaImg"
-                label="Haydovchilik guvohnomasi (majburiy)"
+                label={t("book.license")}
                 required
                 className="!mb-0"
                 valuePropName="fileList"
@@ -983,7 +984,7 @@ export default function BookingCar() {
                       <CloudUploadOutlined className="text-lg text-[#00863e]" />
 
                       <span className="text-[12px] font-medium text-[#3f4b44]">
-                        Rasm yuklash
+                        {t("book.photoUpload")}
                       </span>
 
                       <span className="text-[10px] text-[#8d9892]">
@@ -998,16 +999,16 @@ export default function BookingCar() {
             {/* IJARA MUDDATI */}
             <section className="rent-bron-card">
               <h2 className="rent-bron-card__title">
-                Ijara muddati
+                {t("book.period")}
               </h2>
               <p className="mb-2 text-xs text-[#6d7a73]">
-                Minimal muddat: {minDays} kun
+                {t("book.minDays", { n: minDays })}
               </p>
 
               <div className="grid grid-cols-2 gap-3">
                 <Form.Item
                   name="startAt"
-                  label="Olish sanasi"
+                  label={t("book.start")}
                   trigger="onChange"
                   validateTrigger={["onChange", "onSubmit"]}
                   rules={[
@@ -1018,7 +1019,7 @@ export default function BookingCar() {
                   ]}
                 >
                   <BookingDateField
-                    placeholder="Kun"
+                    placeholder={t("book.day")}
                     suffixIcon={<CalendarOutlined />}
                     className="rent-bron-input"
                     disabledDate={(date) =>
@@ -1030,7 +1031,7 @@ export default function BookingCar() {
 
                 <Form.Item
                   name="endAt"
-                  label="Qaytarish sanasi"
+                  label={t("book.end")}
                   trigger="onChange"
                   validateTrigger={["onChange", "onSubmit"]}
                   dependencies={["startAt"]}
@@ -1069,7 +1070,7 @@ export default function BookingCar() {
                   ]}
                 >
                   <BookingDateField
-                    placeholder="Kun"
+                    placeholder={t("book.day")}
                     suffixIcon={<CalendarOutlined />}
                     className="rent-bron-input"
                     disabledDate={(date) => {
@@ -1106,11 +1107,11 @@ export default function BookingCar() {
               </div>
 
               <div className="rent-time-section">
-                <div className="rent-time-section__label">Vaqt</div>
+                <div className="rent-time-section__label">{t("book.time")}</div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rent-time-field">
-                    <span className="rent-time-field__label">Olish</span>
+                    <span className="rent-time-field__label">{t("book.pickup")}</span>
 
                     <RentTimeBoxes
                       hour={startAt?.hour() ?? 12}
@@ -1123,7 +1124,7 @@ export default function BookingCar() {
 
                   <div className="rent-time-field">
                     <span className="rent-time-field__label">
-                      Qaytarish
+                      {t("book.dropoff")}
                     </span>
 
                     <RentTimeBoxes
@@ -1142,11 +1143,11 @@ export default function BookingCar() {
             <section className="rent-bron-card !pb-2">
               <Form.Item
                 name="comment"
-                label="Izoh (ixtiyoriy)"
+                label={t("book.comment")}
                 className="!mb-0"
               >
                 <Input
-                  placeholder="Qo'shimcha ma'lumot..."
+                  placeholder={t("book.commentPh")}
                   maxLength={200}
                   className="rent-bron-input"
                   onFocus={scrollFieldIntoView}
@@ -1205,7 +1206,7 @@ export default function BookingCar() {
                 },
               })}
             >
-              {submitted ? "Mening bronlarim" : "Bron yuborish"}
+              {submitted ? t("sidebar.myBookings") : t("book.submit")}
             </Button>
           </div>
         </Form>

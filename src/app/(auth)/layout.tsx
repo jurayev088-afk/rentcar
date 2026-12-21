@@ -4,6 +4,7 @@ import "../globals.css";
 import QueryProvider from "@/src/provider/QueryProvider";
 import AntdProvider from "@/src/provider/AntdProvider";
 import ThemeProvider from "@/src/provider/ThemeProvider";
+import LocaleProvider from "@/src/i18n/LocaleProvider";
 import UseMeContext from "@/src/constants/UseMeContext";
 
 const geistSans = Geist({
@@ -38,7 +39,7 @@ export default function AuthLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light","on-home");r.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light","on-home");r.style.colorScheme=d?"dark":"light";var l=localStorage.getItem("rento.locale")||"uz";r.lang=l==="uz-cyrl"?"uz-Cyrl":l==="ru"?"ru":"uz";}catch(e){}`,
           }}
         />
       </head>
@@ -47,9 +48,11 @@ export default function AuthLayout({
       >
         <QueryProvider>
           <ThemeProvider>
-            <AntdProvider>
-              <UseMeContext>{children}</UseMeContext>
-            </AntdProvider>
+            <LocaleProvider>
+              <AntdProvider>
+                <UseMeContext>{children}</UseMeContext>
+              </AntdProvider>
+            </LocaleProvider>
           </ThemeProvider>
         </QueryProvider>
       </body>

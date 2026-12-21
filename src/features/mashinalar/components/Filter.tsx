@@ -8,6 +8,9 @@ import { useBrands } from "@/src/hooks/use-brands";
 import { useCategories } from "@/src/hooks/use-categories";
 import { formatMoneyAmount } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import { categoryLabel } from "@/src/i18n/category-label";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 /** Eski importlar uchun */
 export const carCategory = [
@@ -62,26 +65,17 @@ function activeCount(applied: AppliedFilters) {
 type CategoryRow = { id: string; label: string };
 
 /** Filtr → /cars URL (server pagination uchun) */
-function buildCarsUrl(
-  next: AppliedFilters,
-  categoryRows: CategoryRow[],
-) {
+function buildCarsUrl(next: AppliedFilters) {
   const params = new URLSearchParams();
 
   if (next.brands.length === 1) {
     params.set("brand", next.brands[0]);
   } else if (next.brands.length > 1) {
-    // Ko‘p brand: API bitta brand oladi — birinchisini yuboramiz, qolgani clientda emas
-    // Barcha brandlar uchun alohida emas; bitta tanlangan bo‘lmasa hammasi
     params.set("brand", next.brands[0]);
   }
 
   if (next.categories.length >= 1) {
-    const hit = categoryRows.find(
-      (c) =>
-        c.label.toLowerCase() === next.categories[0].toLowerCase(),
-    );
-    if (hit) params.set("categoryId", hit.id);
+    params.set("categoryId", next.categories[0]);
   }
 
   if (next.minPrice > PRICE_MIN) params.set("minPrice", String(next.minPrice));
@@ -93,7 +87,19 @@ function buildCarsUrl(
   return qs ? `/cars?${qs}` : "/cars";
 }
 
+const FALLBACK_CATS: { value: string; key: MessageKey }[] = [
+  { value: "BYUDJETLI", key: "cat.byudjet" },
+  { value: "SEDAN", key: "cat.sedan" },
+  { value: "KROSSOVER", key: "cat.krossover" },
+  { value: "MINIVEN", key: "cat.miniven" },
+  { value: "COUPE", key: "cat.kupe" },
+  { value: "ELEKTROMOBIL", key: "cat.elektro" },
+  { value: "GIBRID", key: "cat.gibrid" },
+  { value: "PREMIUM", key: "cat.premium" },
+];
+
 export default function Filter() {
+  const { t, locale } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlBrand = searchParams.get("brand") || undefined;
@@ -114,9 +120,9 @@ export default function Filter() {
     () =>
       (Array.isArray(categoriesData) ? categoriesData : []).map((c) => ({
         id: c.id,
-        label: c.nameUz || c.name,
+        label: categoryLabel(c, locale, t),
       })),
-    [categoriesData],
+    [categoriesData, locale, t],
   );
 
   const brandOptions = useMemo(
@@ -131,19 +137,14 @@ export default function Filter() {
   const categoryOptions = useMemo(
     () =>
       categoryRows.length
-        ? categoryRows.map((c) => ({ label: c.label, value: c.label }))
-        : carCategory,
-    [categoryRows],
+        ? categoryRows.map((c) => ({ label: c.label, value: c.id }))
+        : FALLBACK_CATS.map((c) => ({ label: t(c.key), value: c.value })),
+    [categoryRows, t],
   );
-
-  const urlCategoryLabel = useMemo(() => {
-    if (!urlCategoryId) return undefined;
-    return categoryRows.find((c) => c.id === urlCategoryId)?.label;
-  }, [categoryRows, urlCategoryId]);
 
   const initialFromUrl = useMemo((): AppliedFilters => {
     return {
-      categories: urlCategoryLabel ? [urlCategoryLabel] : [],
+      categories: urlCategoryId ? [urlCategoryId] : [],
       brands: urlBrand ? [urlBrand] : [],
       minPrice: urlMin ? Number(urlMin) || PRICE_MIN : PRICE_MIN,
       maxPrice: urlMax ? Number(urlMax) || PRICE_MAX : PRICE_MAX,
@@ -154,7 +155,7 @@ export default function Filter() {
             ? "unlimited"
             : "all",
     };
-  }, [urlBrand, urlCategoryLabel, urlKm, urlMax, urlMin]);
+  }, [urlBrand, urlCategoryId, urlKm, urlMax, urlMin]);
 
   const [draftCategories, setDraftCategories] = useState<string[]>(
     initialFromUrl.categories,
@@ -188,9 +189,9 @@ export default function Filter() {
     };
     filterDrivenRef.current = true;
     setApplied(next);
-    router.replace(buildCarsUrl(next, categoryRows));
+    router.replace(buildCarsUrl(next));
     setOpen(false);
-  }, [categoryRows, draftBrands, draftCategories, draftKm, draftPrice, router]);
+  }, [draftBrands, draftCategories, draftKm, draftPrice, router]);
 
   // Home / tashqi URL o‘zgarsa filtrni sync
   useEffect(() => {
@@ -242,20 +243,20 @@ export default function Filter() {
 
   const header = (
     <div className="flex items-center justify-between border-b border-[var(--h-line)] pb-2.5">
-      <h2 className="text-sm font-bold text-[var(--h-ink)]">Filtrlar</h2>
+      <h2 className="text-sm font-bold text-[var(--h-ink)]">{t("filter.filters")}</h2>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={resetFilters}
           className="cursor-pointer text-xs font-semibold text-[#00863e] transition hover:text-[#006f35]"
         >
-          Tozalash
+          {t("common.clear")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-green-soft)] text-[#3f4b44] transition hover:border-[#b9dfc6] hover:text-[#00863e] lg:hidden"
-          aria-label="Filtrni yopish"
+          aria-label={t("filter.close")}
         >
           <X size={16} />
         </button>
@@ -267,7 +268,7 @@ export default function Filter() {
     <>
       <section className="border-b border-[var(--h-line)] py-3">
         <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
-          Mashina turi
+          {t("filter.type")}
         </h3>
         <div className="max-h-40 overflow-y-auto pr-0.5">
           <Checkbox.Group
@@ -281,7 +282,7 @@ export default function Filter() {
 
       <section className="border-b border-[var(--h-line)] py-3">
         <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
-          Marka
+          {t("filter.brand")}
         </h3>
         <div className="max-h-40 overflow-y-auto pr-0.5">
           <Checkbox.Group
@@ -295,14 +296,14 @@ export default function Filter() {
 
       <section className="border-b border-[var(--h-line)] py-3">
         <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
-          Kunlik km
+          {t("filter.kmDay")}
         </h3>
         <div className="grid grid-cols-3 gap-1.5">
           {(
             [
-              ["all", "Barchasi"],
-              ["limit", "Limitli"],
-              ["unlimited", "Limitsiz"],
+              ["all", t("filter.kmAll")],
+              ["limit", t("filter.kmLimit")],
+              ["unlimited", t("filter.kmUnlimited")],
             ] as const
           ).map(([value, label]) => {
             const active = draftKm === value;
@@ -326,12 +327,12 @@ export default function Filter() {
 
       <section className="relative py-3">
         <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
-          Kunlik narx
+          {t("filter.priceDay")}
         </h3>
 
         <div className="mb-2 grid grid-cols-2 gap-1.5">
           <label className="block">
-            <span className="mb-0.5 block text-[10px] text-[#8d9892]">Ot</span>
+            <span className="mb-0.5 block text-[10px] text-[#8d9892]">{t("filter.from")}</span>
             <input
               type="number"
               min={PRICE_MIN}
@@ -349,7 +350,7 @@ export default function Filter() {
             />
           </label>
           <label className="block">
-            <span className="mb-0.5 block text-[10px] text-[#8d9892]">Do</span>
+            <span className="mb-0.5 block text-[10px] text-[#8d9892]">{t("filter.to")}</span>
             <input
               type="number"
               min={draftPrice[0]}
@@ -378,7 +379,7 @@ export default function Filter() {
             if (Array.isArray(value)) setDraftPrice([value[0], value[1]]);
           }}
           tooltip={{
-            formatter: (value) => `${formatPrice(value ?? 0)} so‘m`,
+            formatter: (value) => `${formatPrice(value ?? 0)} ${t("car.som")}`,
           }}
           styles={{
             track: { background: "#00863e" },
@@ -387,10 +388,12 @@ export default function Filter() {
         />
         <div className="mt-2 flex justify-between text-[11px] text-[#8d9892]">
           <span>{formatPrice(PRICE_MIN)}</span>
-          <span>{formatPrice(PRICE_MAX)} so‘m</span>
+          <span>
+            {formatPrice(PRICE_MAX)} {t("car.som")}
+          </span>
         </div>
         <p className="mt-1.5 text-xs font-semibold text-[#00863e]">
-          {formatPrice(draftPrice[0])} – {formatPrice(draftPrice[1])} so‘m
+          {formatPrice(draftPrice[0])} – {formatPrice(draftPrice[1])} {t("car.som")}
         </p>
 
         {isDirty && (
@@ -399,7 +402,7 @@ export default function Filter() {
             onClick={applyAll}
             className="mt-3 hidden w-full cursor-pointer items-center justify-center rounded-lg bg-[#00863e] px-3 py-2 text-xs font-bold text-white shadow-[0_6px_14px_rgba(0,134,62,0.24)] transition hover:bg-[#006f35] lg:inline-flex lg:absolute lg:right-0 lg:top-7 lg:z-30 lg:mt-0 lg:w-auto lg:translate-x-[calc(100%+10px)] lg:px-3 lg:py-1.5"
           >
-            O‘tish
+            {t("filter.go")}
           </button>
         )}
       </section>
@@ -412,7 +415,7 @@ export default function Filter() {
       onClick={applyAll}
       className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-[#00863e] px-4 py-3 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(0,134,62,0.28)]"
     >
-      Filtrlarni qo‘llash
+      {t("filter.apply")}
     </button>
   );
 
@@ -427,7 +430,7 @@ export default function Filter() {
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-green-soft)] text-[#26352d]">
             <ListFilter size={16} />
           </span>
-          Filter
+          {t("filter.btn")}
           {appliedCount > 0 && (
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#00863e] px-1.5 text-[11px] font-bold text-white">
               {appliedCount}

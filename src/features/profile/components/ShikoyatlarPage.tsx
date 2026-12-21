@@ -18,48 +18,45 @@ import {
   useMyShikoyatlar,
 } from "@/src/hooks/use-shikoyatlar";
 import { shikoyatFingerprint } from "@/src/lib/hub-unseen";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 const { TextArea } = Input;
 
-const SUBJECT_OPTIONS = [
-  { label: "Bron bilan bog‘liq shikoyat", value: "bron", subject: "Bron bilan bog‘liq shikoyat" },
-  { label: "To‘lov bilan bog‘liq shikoyat", value: "payment", subject: "To‘lov bilan bog‘liq shikoyat" },
-  { label: "Avtomobil holati", value: "car", subject: "Avtomobil holati" },
-  { label: "Kompaniya xizmati", value: "company", subject: "Kompaniya xizmati" },
-  { label: "Boshqa shikoyat", value: "other", subject: "Boshqa shikoyat" },
-];
+const SUBJECT_VALUES = ["bron", "payment", "car", "company", "other"] as const;
 
-const STATUS_MAP: Record<string, { label: string; color: string }> = {
-  NEW: { label: "Yangi", color: "blue" },
-  IN_REVIEW: { label: "Ko‘rib chiqilmoqda", color: "orange" },
-  RESOLVED: { label: "Hal qilindi", color: "green" },
-  REJECTED: { label: "Rad etildi", color: "red" },
+const STATUS_KEYS: Record<string, { key: MessageKey; color: string }> = {
+  NEW: { key: "comp.status.NEW", color: "blue" },
+  IN_REVIEW: { key: "comp.status.IN_REVIEW", color: "orange" },
+  RESOLVED: { key: "comp.status.RESOLVED", color: "green" },
+  REJECTED: { key: "comp.status.REJECTED", color: "red" },
 };
 
-function formatDate(value: string) {
-  try {
-    return new Intl.DateTimeFormat("uz-UZ", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(value));
-  } catch {
-    return value;
-  }
+function typeKey(value: string): MessageKey {
+  const map: Record<string, MessageKey> = {
+    bron: "comp.type.bron",
+    payment: "comp.type.payment",
+    car: "comp.type.car",
+    company: "comp.type.company",
+    other: "comp.type.other",
+  };
+  return map[value] ?? "comp.type.other";
 }
 
 export default function ShikoyatlarPage({
-  roleLabel,
+  variant,
 }: {
-  roleLabel: string;
+  variant: "owner" | "renter";
 }) {
+  const { t, locale } = useLocale();
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const { data, isLoading, refetch } = useMyShikoyatlar();
   const create = useCreateShikoyat();
   const [submitting, setSubmitting] = useState(false);
+
+  const dateLocale =
+    locale === "ru" ? "ru-RU" : locale === "uz-cyrl" ? "uz-Cyrl-UZ" : "uz-UZ";
 
   const items = data?.items ?? [];
   const seenItems = useMemo(
@@ -72,11 +69,17 @@ export default function ShikoyatlarPage({
   );
   useMarkHubSeen("shikoyatlar", seenItems, !isLoading && Boolean(data));
 
+  const subjectOptions = SUBJECT_VALUES.map((value) => ({
+    label: t(typeKey(value)),
+    value,
+    subject: t(typeKey(value)),
+  }));
+
   const onFinish = async (values: {
     type: string;
     description: string;
   }) => {
-    const option = SUBJECT_OPTIONS.find((o) => o.value === values.type);
+    const option = subjectOptions.find((o) => o.value === values.type);
     setSubmitting(true);
     try {
       await create.mutateAsync({
@@ -84,7 +87,7 @@ export default function ShikoyatlarPage({
         subject: option?.subject ?? values.type,
         description: values.description.trim(),
       });
-      message.success("Shikoyat yuborildi. Javob Xabarlar bo‘limiga keladi.");
+      message.success(t("comp.sent"));
       form.resetFields();
       void refetch();
     } catch (err: unknown) {
@@ -96,10 +99,24 @@ export default function ShikoyatlarPage({
           ? msg[0]
           : typeof msg === "string"
             ? msg
-            : "Shikoyat yuborilmadi",
+            : t("comp.fail"),
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const formatDate = (value: string) => {
+    try {
+      return new Intl.DateTimeFormat(dateLocale, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(value));
+    } catch {
+      return value;
     }
   };
 
@@ -107,13 +124,10 @@ export default function ShikoyatlarPage({
     <div className="space-y-3 sm:space-y-5">
       <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
-          {roleLabel}
+          {t(variant === "owner" ? "help.owner.kicker" : "help.renter.kicker")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">Shikoyatlar</h1>
-        <p className="mt-1 text-sm text-[#6d7a73]">
-          Shikoyatingiz CRM dagi Shikoyatlar bo‘limiga boradi. Javob Xabarlarda
-          chiqadi.
-        </p>
+        <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">{t("comp.title")}</h1>
+        <p className="mt-1 text-sm text-[#6d7a73]">{t("comp.subtitle")}</p>
       </div>
 
       <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_6px_16px_rgba(16,37,26,0.03)] sm:p-5">
@@ -123,11 +137,9 @@ export default function ShikoyatlarPage({
           </div>
           <div>
             <h2 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
-              Shikoyat yuborish
+              {t("comp.sendTitle")}
             </h2>
-            <p className="text-[11px] text-[#6d7a73]">
-              Muammoni aniq va qisqa yozing.
-            </p>
+            <p className="text-[11px] text-[#6d7a73]">{t("comp.sendHint")}</p>
           </div>
         </div>
 
@@ -136,16 +148,16 @@ export default function ShikoyatlarPage({
           layout="vertical"
           onFinish={onFinish}
           requiredMark={false}
-          className="[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!text-[12px] [&_.ant-form-item-label>label]:!h-auto"
+          className="[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!h-auto [&_.ant-form-item-label>label]:!text-[12px]"
         >
           <Form.Item
-            label="Turi"
+            label={t("comp.type")}
             name="type"
-            rules={[{ required: true, message: "Turini tanlang" }]}
+            rules={[{ required: true, message: t("comp.needType") }]}
           >
             <Select
-              placeholder="Shikoyat turini tanlang"
-              options={SUBJECT_OPTIONS.map(({ label, value }) => ({
+              placeholder={t("comp.typePh")}
+              options={subjectOptions.map(({ label, value }) => ({
                 label,
                 value,
               }))}
@@ -154,17 +166,17 @@ export default function ShikoyatlarPage({
           </Form.Item>
 
           <Form.Item
-            label="Tavsif"
+            label={t("comp.desc")}
             name="description"
             rules={[
-              { required: true, message: "Shikoyat matnini yozing" },
-              { min: 5, message: "Kamida 5 belgi yozing" },
+              { required: true, message: t("comp.needDesc") },
+              { min: 5, message: t("comp.minChars") },
             ]}
           >
             <TextArea
               rows={2}
               maxLength={2000}
-              placeholder="Nima bo‘lganini yozing..."
+              placeholder={t("comp.descPh")}
               className="!rounded-lg !text-[13px]"
             />
           </Form.Item>
@@ -176,28 +188,25 @@ export default function ShikoyatlarPage({
             icon={<Send size={14} />}
             className="!h-9 !w-full !rounded-full !border-0 !bg-[#00863e] !text-[13px] !font-bold hover:!bg-[#006f35] sm:!w-auto sm:!px-5"
           >
-            Yuborish
+            {t("comp.send")}
           </Button>
         </Form>
       </div>
 
       <div className="rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_6px_16px_rgba(16,37,26,0.03)] sm:p-5">
         <h2 className="mb-2 text-[14px] font-bold text-[#1f2d25] sm:text-lg">
-          Mening shikoyatlarim
+          {t("comp.mine")}
         </h2>
         {isLoading ? (
           <div className="flex justify-center py-8">
             <Spin />
           </div>
         ) : items.length === 0 ? (
-          <Empty description="Hali shikoyat yubormagansiz" className="py-4" />
+          <Empty description={t("comp.empty")} className="py-4" />
         ) : (
           <ul className="space-y-2">
             {items.map((item) => {
-              const status = STATUS_MAP[item.status] ?? {
-                label: item.status,
-                color: "default",
-              };
+              const status = STATUS_KEYS[item.status];
               return (
                 <li
                   key={item.id}
@@ -205,10 +214,10 @@ export default function ShikoyatlarPage({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <p className="text-[13px] font-semibold text-[#1f2d25]">
-                      {item.subject}
+                      {t(typeKey(item.type))}
                     </p>
-                    <Tag color={status.color} className="!m-0 !text-[11px]">
-                      {status.label}
+                    <Tag color={status?.color ?? "default"} className="!m-0 !text-[11px]">
+                      {status ? t(status.key) : item.status}
                     </Tag>
                   </div>
                   <p className="mt-1 text-[12px] leading-5 text-[#6d7a73]">
@@ -217,7 +226,7 @@ export default function ShikoyatlarPage({
                   {item.adminReply && (
                     <div className="mt-2 rounded-lg border border-[var(--h-line)] bg-[var(--h-card)] p-2">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#00863e]">
-                        CRM javobi
+                        {t("comp.crmReply")}
                       </p>
                       <p className="mt-0.5 text-[12px] text-[#2f6b49]">
                         {item.adminReply}

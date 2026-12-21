@@ -8,8 +8,10 @@ import Filter from "../components/Filter";
 import MobileCategoryChips from "../components/MobileCategoryChips";
 import { useInfiniteCars } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export default function CarsPage() {
+  const { t } = useLocale();
   const searchParams = useSearchParams();
 
   const filters = useMemo(() => {
@@ -88,7 +90,7 @@ export default function CarsPage() {
 
       {isError && cars.length === 0 && (
         <p className="mb-4 text-sm text-red-600">
-          Mashinalarni yuklashda xatolik. Backendni tekshiring.
+          {t("cars.loadError")}
         </p>
       )}
 
@@ -113,14 +115,14 @@ export default function CarsPage() {
                 <div className="mt-2 flex justify-center py-4">
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-[#00863e]">
                     <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#d7e8dd] border-t-[#00863e]" />
-                    Yana yuklanmoqda...
+                    {t("cars.loadMore")}
                   </span>
                 </div>
               )}
 
               {!hasNextPage && cars.length > 0 && (
                 <p className="mt-2 pb-4 text-center text-xs text-[#8a9690]">
-                  Barcha mashinalar ko‘rsatildi
+                  {t("cars.end")}
                 </p>
               )}
             </>

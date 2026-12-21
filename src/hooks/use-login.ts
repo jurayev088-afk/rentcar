@@ -8,6 +8,7 @@ import { normalizePhoneInput } from "../lib/media";
 import { getErrorMessage } from "../lib/get-error-message";
 import type { AuthResponse } from "../types/api";
 import { meQueryKey } from "./use-me";
+import { useLocale } from "../i18n/LocaleProvider";
 
 type LoginPayload = {
   phone: string;
@@ -18,6 +19,7 @@ type LoginPayload = {
 export function useLogin() {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
+  const { t } = useLocale();
 
   return useMutation({
     mutationFn: async (payload: LoginPayload) => {
@@ -27,17 +29,17 @@ export function useLogin() {
         role: payload.role,
       });
       if (payload.role && data.user?.role && data.user.role !== payload.role) {
-        throw new Error("Telefon yoki parol xato");
+        throw new Error(t("login.badCreds"));
       }
       return data;
     },
     onSuccess: async (data) => {
       setTokens(data.accessToken, data.refreshToken);
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
-      message.success("Tizimga muvaffaqiyatli kirdingiz");
+      message.success(t("login.ok"));
     },
     onError: (error) => {
-      message.error(getErrorMessage(error, "Telefon yoki parol xato"));
+      message.error(getErrorMessage(error, t("login.badCreds")));
     },
   });
 }

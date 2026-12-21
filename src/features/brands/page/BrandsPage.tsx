@@ -6,9 +6,11 @@ import { ArrowRight, Search } from "lucide-react";
 import { brandLabel } from "@/src/lib/media";
 import BrandMark from "@/src/components/BrandMark";
 import type { StaticBrand } from "@/src/lib/static-catalog";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[] }) {
   const [q, setQ] = useState("");
+  const { t } = useLocale();
 
   const brands = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -27,12 +29,14 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-[var(--h-ink)] sm:text-2xl">
-                Brandlar
+                {t("brands.title")}
               </h1>
               <p className="mt-0.5 text-sm text-[var(--h-muted)]">
-                Brand tanlang — mashinalar ochiladi
+                {t("brands.lead")}
                 {allBrands.length > 0 ? (
-                  <span className="text-[#8a9690]"> · {allBrands.length} ta</span>
+                  <span className="text-[#8a9690]">
+                    {t("brands.count", { n: allBrands.length })}
+                  </span>
                 ) : null}
               </p>
             </div>
@@ -41,7 +45,7 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Qidirish..."
+                placeholder={t("common.search")}
                 className="h-11 w-full rounded-xl border border-[var(--h-line)] bg-[var(--h-bg)] pl-9 pr-3 text-sm font-medium text-[var(--h-ink)] outline-none transition placeholder:text-[var(--h-muted)] focus:border-[#00863e] focus:bg-[var(--h-card)] focus:ring-2 focus:ring-[#00863e]/12"
               />
             </div>
@@ -50,7 +54,7 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
 
         {brands.length === 0 && (
           <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-10 text-center text-sm text-[var(--h-muted)]">
-            «{q}» bo‘yicha brand topilmadi.
+            {t("brands.empty", { q })}
           </p>
         )}
 
@@ -82,7 +86,7 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
                 ) : null}
 
                 <span className="mt-2 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#00863e] opacity-0 transition group-hover:opacity-100">
-                  Ko‘rish
+                  {t("home.view")}
                   <ArrowRight className="h-3 w-3" />
                 </span>
               </Link>

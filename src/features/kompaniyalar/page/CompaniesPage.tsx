@@ -13,6 +13,7 @@ import { useCompanies } from "@/src/hooks/use-companies";
 import CompanyLogoMark from "@/src/components/CompanyLogoMark";
 import { toMoneyNumber } from "@/src/lib/format";
 import { pickUsableAddress } from "@/src/lib/yandex-navigation";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -45,6 +46,7 @@ function rankStyle(rank: number) {
 }
 
 export default function CompaniesPage() {
+  const { t } = useLocale();
   const { data, isLoading, isError } = useCompanies({ page: 1, limit: 50 });
   const companies = data?.items ?? [];
 
@@ -54,23 +56,22 @@ export default function CompaniesPage() {
         <div className="mb-5 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] p-4 shadow-[0_16px_40px_rgba(16,37,26,0.07)] sm:mb-7 sm:rounded-[28px] sm:p-7">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b9dfc6] bg-[var(--h-green-soft)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1.4px] text-[var(--h-green-text)]">
             <Building2 className="h-3.5 w-3.5" />
-            Hamkorlar
+            {t("company.partners")}
           </span>
           <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[var(--h-ink)] sm:text-3xl">
-            Barcha kompaniyalar
+            {t("company.all")}
           </h1>
           <p className="mt-1.5 max-w-xl text-xs text-[var(--h-muted)] sm:text-sm">
-            Eng ko‘p yulduz yig‘ganlardan boshlab tartiblangan ishonchli
-            avtoijara kompaniyalari
+            {t("company.lead")}
           </p>
         </div>
 
         {isLoading && (
-          <p className="text-sm text-[#6d7a73]">Yuklanmoqda...</p>
+          <p className="text-sm text-[#6d7a73]">{t("details.loading")}</p>
         )}
         {isError && (
           <p className="text-sm text-red-600">
-            Kompaniyalarni yuklashda xatolik yuz berdi.
+            {t("company.loadError")}
           </p>
         )}
 
@@ -97,8 +98,8 @@ export default function CompaniesPage() {
 
                   <span className="absolute left-1.5 top-1.5 z-[2] inline-flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[#00863e] shadow-sm ring-1 ring-[#b9dfc6] sm:left-3 sm:top-3 sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[10px]">
                     <BadgeCheck className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                    <span className="sm:hidden">Top</span>
-                    <span className="hidden sm:inline">Kompaniya</span>
+                    <span className="sm:hidden">{t("company.top")}</span>
+                    <span className="hidden sm:inline">{t("details.company")}</span>
                   </span>
 
                   <span
@@ -115,7 +116,7 @@ export default function CompaniesPage() {
                     </h2>
                     <div className="shrink-0 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef] sm:rounded-xl sm:px-2.5 sm:py-1.5">
                       <p className="m-0 text-[8px] font-bold uppercase text-[#8a9690] sm:text-[10px]">
-                        Reyting
+                        {t("company.rating")}
                       </p>
                       <p className="m-0 text-sm font-extrabold leading-none text-[#1f2d25] sm:text-base">
                         {rating.toFixed(1)}
@@ -126,14 +127,14 @@ export default function CompaniesPage() {
                   <div className="mt-1 flex items-center gap-1 sm:mt-2 sm:gap-2">
                     <Stars value={rating} />
                     <span className="text-[10px] font-semibold text-[#8a9690] sm:text-xs">
-                      {company.ratingCount} baho
+                      {t("company.reviews", { n: company.ratingCount })}
                     </span>
                   </div>
 
                   <div className="mt-1.5 flex flex-wrap gap-1 sm:mt-3 sm:gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf6ef] px-1.5 py-0.5 text-[10px] font-bold text-[#00863e] sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
                       <Car className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                      {carsCount} ta
+                      {t("company.carsCount", { n: carsCount })}
                     </span>
                     {pickUsableAddress(company.address) && (
                       <span className="inline-flex max-w-full items-center gap-0.5 truncate rounded-full bg-[#f3f5f4] px-1.5 py-0.5 text-[10px] font-semibold text-[#5a675f] sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[11px]">

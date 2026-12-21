@@ -5,14 +5,20 @@ import dynamic from "next/dynamic";
 import { MapPin, X } from "lucide-react";
 
 import YandexRouteButton from "@/src/components/YandexRouteButton";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+
+function MapLoading() {
+  const { t } = useLocale();
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[#eef2f0] text-xs font-medium text-[#8d9892]">
+      {t("details.mapLoading")}
+    </div>
+  );
+}
 
 const CarLocationMap = dynamic(() => import("./CarLocationMap"), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-[#eef2f0] text-xs font-medium text-[#8d9892]">
-      Xarita yuklanmoqda...
-    </div>
-  ),
+  loading: () => <MapLoading />,
 });
 
 interface CarLocationCardProps {
@@ -33,6 +39,7 @@ export default function CarLocationCard({
   hasCoords,
   companyAddress,
 }: CarLocationCardProps) {
+  const { t } = useLocale();
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
@@ -53,7 +60,7 @@ export default function CarLocationCard({
     <section className="rounded-xl border border-white/80 bg-white p-2.5 shadow-[0_8px_18px_rgba(16,37,26,0.04)] sm:rounded-2xl sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[13px] font-extrabold text-[#1f2d25] sm:text-base">
-          Joylashuv
+          {t("details.location")}
         </h2>
       </div>
 
@@ -65,14 +72,14 @@ export default function CarLocationCard({
             onClick={() => setFullscreen(true)}
             className="absolute bottom-2 left-2 z-[1000] inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#1f2d25] shadow-md backdrop-blur transition hover:bg-white"
           >
-            Kattalashtirish
+            {t("details.enlarge")}
           </button>
         </div>
       ) : (
         <div className="mt-2.5 flex h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl bg-[#f6faf7] text-center">
           <MapPin size={22} className="text-[#b0bbb5]" />
           <p className="text-sm font-semibold text-[#5a675f]">
-            Joylashuv aniqlanmagan
+            {t("details.locationUnknown")}
           </p>
         </div>
       )}
@@ -91,7 +98,7 @@ export default function CarLocationCard({
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                Joylashuv
+                {t("details.location")}
               </p>
               <p className="truncate text-sm font-extrabold text-[#1f2d25]">
                 {title}
@@ -100,7 +107,7 @@ export default function CarLocationCard({
             <button
               type="button"
               onClick={() => setFullscreen(false)}
-              aria-label="Xaritani yopish"
+              aria-label={t("details.closeMap")}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1f2d25] shadow-md"
             >
               <X size={20} />

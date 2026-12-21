@@ -25,6 +25,7 @@ import { companyLogo } from "@/src/lib/media";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { normalizePoint, pickUsableAddress } from "@/src/lib/yandex-navigation";
 import CarLocationCard from "@/src/features/mashinalar/components/CarLocationCard";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -80,6 +81,7 @@ function CompanyDetailSkeleton() {
 }
 
 export default function CompanyDetailPage() {
+  const { t } = useLocale();
   const params = useParams();
   const id = String(params.id || "");
   const { data: company, isLoading, isError } = useCompany(id);
@@ -172,14 +174,14 @@ export default function CompanyDetailPage() {
           <Building2 className="h-7 w-7 text-[#b0bbb5]" />
         </div>
         <h1 className="text-2xl font-bold text-[#1f2d25]">
-          Kompaniya topilmadi
+          {t("company.notFound")}
         </h1>
         <Link
           href="/kompaniyalar"
           className="mt-4 inline-flex items-center gap-2 font-bold text-[#00863e] no-underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Orqaga
+          {t("book.back")}
         </Link>
       </div>
     );
@@ -195,7 +197,7 @@ export default function CompanyDetailPage() {
           className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#e5e9e7] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#5a675f] no-underline shadow-sm transition hover:border-[#b9dfc6] hover:text-[#00863e] sm:mb-4 sm:px-3.5 sm:py-2 sm:text-sm"
         >
           <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          Barcha kompaniyalar
+          {t("company.all")}
         </Link>
 
         <section className="mb-3 overflow-hidden rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_22px_rgba(16,37,26,0.07)] sm:mb-6 sm:rounded-[24px]">
@@ -211,7 +213,7 @@ export default function CompanyDetailPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f1f16] via-[#0f1f16]/55 to-[#00863e]/30" />
             <span className="absolute left-2.5 top-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/25 sm:left-4 sm:top-3 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[11px]">
               <BadgeCheck className="h-3 w-3 text-[#7ddea3] sm:h-3.5 sm:w-3.5" />
-              Tasdiqlangan
+              {t("company.verified")}
             </span>
           </div>
 
@@ -252,7 +254,7 @@ export default function CompanyDetailPage() {
             <div className="mt-2 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
               <div className="inline-flex items-center gap-1 rounded-full bg-[#eaf6ef] px-2.5 py-1.5 text-[11px] font-extrabold text-[#1f2d25] ring-1 ring-[#b9dfc6] sm:px-3 sm:py-2 sm:text-sm">
                 <Car className="h-3.5 w-3.5 text-[#00863e]" />
-                {totalCars} ta
+                {t("company.carsCount", { n: totalCars })}
               </div>
               {company.phone && (
                 <a
@@ -260,7 +262,7 @@ export default function CompanyDetailPage() {
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-[12px] font-extrabold text-white no-underline sm:flex-none sm:px-4 sm:py-2 sm:text-sm"
                 >
                   <Phone className="h-3.5 w-3.5" />
-                  Qo‘ng‘iroq
+                  {t("company.call")}
                 </a>
               )}
             </div>
@@ -273,7 +275,7 @@ export default function CompanyDetailPage() {
               lat={routeTarget.lat ?? Number.NaN}
               lng={routeTarget.lng ?? Number.NaN}
               title={company.name}
-              address={routeTarget.address || "Manzil ko‘rsatilmagan"}
+              address={routeTarget.address || t("details.noAddress")}
               hasCoords={
                 routeTarget.lat !== null && routeTarget.lng !== null
               }
@@ -284,7 +286,7 @@ export default function CompanyDetailPage() {
 
         <div className="mb-2 flex items-center justify-between gap-2 sm:mb-4">
           <h2 className="text-[15px] font-extrabold text-[#1f2d25] sm:text-xl">
-            Mashinalari
+            {t("company.carsTitle")}
           </h2>
           <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#00863e] ring-1 ring-[#d7e8dd] sm:px-3.5 sm:py-1.5 sm:text-xs">
             {totalCars} ta

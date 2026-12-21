@@ -18,13 +18,13 @@ import BookingAuthDialog from "../components/BookingAuthDialog";
 import { useCar } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import {
-  COMPANY_CONFIRM_WAIT_LABEL,
   formatDailyKmLimit,
   formatDeposit,
   formatMoney,
   formatRentalPeriod,
 } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 import {
   ArrowLeft,
   ArrowRight,
@@ -51,13 +51,18 @@ import {
   BadgeCheck,
 } from "lucide-react";
 
+function DetailsMapFallback() {
+  const { t } = useLocale();
+  return (
+    <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] text-xs font-medium text-[#8d9892]">
+      {t("details.mapLoading")}
+    </div>
+  );
+}
+
 const CarLocationCard = dynamic(() => import("../components/CarLocationCard"), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] text-xs font-medium text-[#8d9892]">
-      Xarita yuklanmoqda...
-    </div>
-  ),
+  loading: () => <DetailsMapFallback />,
 });
 
 function formatPrice(price: number | string) {
@@ -118,6 +123,7 @@ export default function CarDetails() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useUser();
+  const { t } = useLocale();
 
   const {
     data: apiCar,
@@ -259,7 +265,7 @@ export default function CarDetails() {
           <div className="mb-3 flex items-center gap-2">
             <div className="h-8 w-24 animate-pulse rounded-full bg-[#dde5e1]" />
             <p className="text-sm font-semibold text-[#00863e]">
-              Yuklanmoqda...
+              {t("details.loading")}
             </p>
           </div>
           <div className="mb-4 h-8 w-48 animate-pulse rounded-xl bg-[#dde5e1] sm:w-72" />
@@ -280,7 +286,7 @@ export default function CarDetails() {
           <div className="mt-8 flex flex-col items-center gap-2">
             <span className="inline-flex h-10 w-10 animate-spin rounded-full border-[3px] border-[#c5d9cc] border-t-[#00863e]" />
             <p className="text-xs font-medium text-[#6d7a73]">
-              Mashina ma’lumotlari yuklanmoqda
+              {t("details.loadingCar")}
             </p>
           </div>
         </div>
@@ -295,10 +301,10 @@ export default function CarDetails() {
           <CarFront size={40} className="text-[#b0bbb5]" />
         </div>
         <h2 className="text-2xl font-bold text-[#1f2d25]">
-          Avtomobil topilmadi
+          {t("details.notFound")}
         </h2>
         <p className="text-center text-[#6d7a73]">
-          Ushbu avtomobil mavjud emas yoki o&apos;chirilgan.
+          {t("details.notAvailable")}
         </p>
         <button
           type="button"
@@ -306,14 +312,14 @@ export default function CarDetails() {
           className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#00863e] px-5 py-2.5 text-sm font-bold text-white"
         >
           <ArrowLeft size={16} />
-          Orqaga qaytish
+          {t("details.goBack")}
         </button>
       </div>
     );
   }
 
   const brand = brandLabel(car.brand);
-  const category = car.category || "Kategoriya";
+  const category = car.category || t("details.category");
   const hasDiscount = Number(car.oldPrice) > Number(car.price);
   const discountPct = hasDiscount
     ? Math.round(
@@ -323,28 +329,32 @@ export default function CarDetails() {
     : 0;
 
   const features = [
-    { icon: CalendarDays, title: "Yili", value: car.year },
-    { icon: Fuel, title: "Yoqilg‘i", value: car.fuel || "—" },
+    { icon: CalendarDays, title: t("details.year"), value: car.year },
+    { icon: Fuel, title: t("details.fuel"), value: car.fuel || "—" },
     {
       icon: Settings2,
-      title: "Uzatma",
+      title: t("details.transmission"),
       value: car.transmission || "—",
     },
     {
       icon: Gauge,
-      title: "Dvigatel",
+      title: t("details.engine"),
       value: car.engine ? `${car.engine} L` : "—",
     },
-    { icon: Users, title: "O‘rinlar", value: `${car.seats} ta` },
-    { icon: Palette, title: "Rang", value: car.color || "—" },
+    {
+      icon: Users,
+      title: t("details.seatsLabel"),
+      value: t("details.seats", { n: car.seats }),
+    },
+    { icon: Palette, title: t("details.color"), value: car.color || "—" },
     {
       icon: Wind,
-      title: "Konditsioner",
-      value: car.airCondition ? "Mavjud" : "Yo‘q",
+      title: t("details.ac"),
+      value: car.airCondition ? t("details.available") : t("details.no"),
     },
     {
       icon: ShieldCheck,
-      title: "Holati",
+      title: t("details.condition"),
       value: car.condition || "—",
     },
   ];
@@ -360,7 +370,7 @@ export default function CarDetails() {
   const locationLabel =
     car.address ||
     [car.district, car.region].filter(Boolean).join(", ") ||
-    "Manzil ko‘rsatilmagan";
+    t("details.noAddress");
 
   return (
     <div className="min-h-screen bg-[var(--h-bg)]">
@@ -373,7 +383,7 @@ export default function CarDetails() {
             className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e9e7] bg-white px-3 py-1.5 text-sm font-semibold text-[#5a675f] shadow-sm transition hover:border-[#b9dfc6] hover:text-[#00863e]"
           >
             <ArrowLeft size={15} />
-            Orqaga
+            {t("details.back")}
           </button>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -385,7 +395,7 @@ export default function CarDetails() {
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#00863e] px-2.5 py-1 text-[10px] font-bold text-white">
               <BadgeCheck size={11} />
-              Ijara
+              {t("details.rental")}
             </span>
           </div>
         </div>
@@ -399,11 +409,11 @@ export default function CarDetails() {
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 shadow-sm ring-1 ring-[#e5e9e7]">
               <MapPin size={13} className="text-[#00863e]" />
               {[car.region, car.district].filter(Boolean).join(", ") ||
-                "Manzil ko‘rsatilmagan"}
+                t("details.noAddress")}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 shadow-sm ring-1 ring-[#e5e9e7]">
               <CalendarDays size={13} className="text-[#00863e]" />
-              {car.year}-yil
+              {t("details.yearOf", { n: car.year })}
             </span>
           </p>
         </div>
@@ -435,7 +445,10 @@ export default function CarDetails() {
                       <button
                         key={`${src}-${index}`}
                         type="button"
-                        aria-label={`${car.model} rasmi ${index + 1}`}
+                        aria-label={t("details.photo", {
+                          name: car.model,
+                          n: index + 1,
+                        })}
                         onClick={() => {
                           if (swipeLockRef.current) return;
                           setActiveImage(index);
@@ -445,7 +458,10 @@ export default function CarDetails() {
                       >
                         <SafeImage
                           src={src}
-                          alt={`${car.model} rasmi ${index + 1}`}
+                          alt={t("details.photo", {
+                            name: car.model,
+                            n: index + 1,
+                          })}
                           fill
                           priority={index === 0}
                           unoptimized
@@ -458,7 +474,7 @@ export default function CarDetails() {
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-3 text-white/40">
                     <Camera size={52} />
-                    <p>Rasm mavjud emas</p>
+                    <p>{t("details.noPhoto")}</p>
                   </div>
                 )}
 
@@ -467,7 +483,7 @@ export default function CarDetails() {
                 <button
                   type="button"
                   onClick={() => router.back()}
-                  aria-label="Orqaga"
+                  aria-label={t("details.back")}
                   className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/65 lg:hidden"
                 >
                   <ArrowLeft size={17} />
@@ -481,7 +497,7 @@ export default function CarDetails() {
                       className="absolute left-3 top-3 z-10 hidden items-center gap-1.5 rounded-full bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-black/65 sm:inline-flex"
                     >
                       <Maximize2 size={14} />
-                      Kattalashtirish
+                      {t("details.enlarge")}
                     </button>
 
                   </>
@@ -524,10 +540,10 @@ export default function CarDetails() {
             <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
               <div className="mb-3">
                 <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                  Texnika
+                  {t("details.specsKicker")}
                 </p>
                 <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
-                  Texnik xususiyatlari
+                  {t("details.specsTitle")}
                 </h2>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -545,13 +561,13 @@ export default function CarDetails() {
             {/* About + Rules */}
             <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
               <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                Tavsif
+                {t("details.aboutKicker")}
               </p>
               <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
-                Avtomobil haqida
+                {t("details.aboutTitle")}
               </h2>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#5a675f]">
-                {car.description || "Tavsif kiritilmagan"}
+                {car.description || t("details.noDescription")}
               </p>
 
               <div className="mt-3 border-t border-[#eef2f0] pt-3">
@@ -560,25 +576,25 @@ export default function CarDetails() {
                     <ShieldCheck size={16} />
                   </div>
                   <h3 className="text-sm font-extrabold text-[#1f2d25]">
-                    Ijara qoidalari
+                    {t("details.rules")}
                   </h3>
                 </div>
                 <p className="whitespace-pre-wrap rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 text-sm leading-6 text-[#6d7a73]">
-                  {car.rules || "Maxsus qoidalar kiritilmagan"}
+                  {car.rules || t("details.noRules")}
                 </p>
                 <div className="mt-2 flex items-center gap-1.5 text-xs sm:text-sm">
                   {car.agreement ? (
                     <>
                       <CheckCircle2 size={15} className="text-[#00863e]" />
                       <span className="font-semibold text-[#00863e]">
-                        Shartnoma shartlariga rozilik berilgan
+                        {t("details.agreementOk")}
                       </span>
                     </>
                   ) : (
                     <>
                       <ShieldCheck size={15} className="text-[#8d9892]" />
                       <span className="text-[#6d7a73]">
-                        Shartnoma tasdiqlanmagan
+                        {t("details.agreementNo")}
                       </span>
                     </>
                   )}
@@ -600,7 +616,7 @@ export default function CarDetails() {
                   }}
                 />
                 <p className="relative text-[10px] font-bold uppercase tracking-[1.2px] text-white/75">
-                  Bir kunlik ijara
+                  {t("details.dailyRent")}
                 </p>
                 <div className="relative mt-0.5 flex flex-wrap items-end gap-2">
                   <h2 className="text-2xl font-extrabold tracking-tight sm:text-[28px]">
@@ -613,7 +629,7 @@ export default function CarDetails() {
                       {formatPrice(car.oldPrice)}
                     </span>
                     <span className="rounded-full bg-[#ff5a7a] px-2 py-0.5 text-[10px] font-extrabold">
-                      −{discountPct}% chegirma
+                      {t("details.discount", { n: discountPct })}
                     </span>
                   </div>
                 )}
@@ -621,37 +637,44 @@ export default function CarDetails() {
 
               <div className="space-y-1.5 p-3.5 sm:p-4">
                 <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                  Ijara ma’lumotlari
+                  {t("details.rentalInfo")}
                 </p>
 
                 <InfoRow
                   icon={Clock}
-                  label="Minimal muddat"
-                  value={`${car.minDays} kun`}
+                  label={t("details.minDays")}
+                  value={t("details.days", { n: car.minDays })}
                 />
                 <InfoRow
                   icon={Gauge}
-                  label="Km"
-                  value={formatDailyKmLimit(car.dailyKmLimit)}
+                  label={t("car.km")}
+                  value={formatDailyKmLimit(
+                    car.dailyKmLimit,
+                    t("car.unlimited"),
+                  )}
                 />
                 <InfoRow
                   icon={Wallet}
-                  label="Garov"
-                  value={formatDeposit(car.deposit)}
+                  label={t("car.deposit")}
+                  value={formatDeposit(
+                    car.deposit,
+                    t("car.noDeposit"),
+                    t("car.som"),
+                  )}
                 />
                 <InfoRow
                   icon={Hash}
-                  label="Davlat raqami"
+                  label={t("details.plate")}
                   value={car.number || "—"}
                 />
                 <InfoRow
                   icon={MapPin}
-                  label="Hudud"
+                  label={t("details.region")}
                   value={car.district || car.region || "—"}
                 />
                 <InfoRow
                   icon={FileText}
-                  label="Manzil"
+                  label={t("details.address")}
                   value={car.address || "—"}
                 />
               </div>
@@ -727,7 +750,7 @@ export default function CarDetails() {
       <div className="px-3 bg-white mx-3 rounded-xl mb-3">
         <div className="pt-1.5">
           <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-            E’lon egasi
+            {t("details.owner")}
           </p>
           {car.companyId ? (
             <Link
@@ -739,7 +762,7 @@ export default function CarDetails() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-[#1f2d25]">
-                  {car.companyName || "Kompaniya"}
+                  {car.companyName || t("details.company")}
                 </span>
                 <span className="mt-0.5 block text-[11px] text-[#8a9690]">
                   {brand} {car.model} · {car.year}
@@ -770,7 +793,7 @@ export default function CarDetails() {
             className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:border-[#00863e]/40"
           >
             <Phone size={15} />
-            Qo‘ng‘iroq qilish
+            {t("car.call")}
           </a>
         )}
 
@@ -779,22 +802,22 @@ export default function CarDetails() {
             isUnderReview ? (
               <div className="mt-0.5 rounded-xl border border-[#f0d9a0] bg-[#fff8e8] px-3 py-2.5 text-center">
                 <p className="text-sm font-extrabold text-[#b8860b]">
-                  Bu mashina tekshiruvda
+                  {t("details.underReview")}
                 </p>
                 <p className="mt-0.5 text-[11px] leading-4 text-[#8a6a20]">
-                  {COMPANY_CONFIRM_WAIT_LABEL}
+                  {t("car.waitConfirm")}
                 </p>
               </div>
             ) : (
               <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
                 <p className="text-sm font-extrabold text-[#1d6fb8]">
-                  Bu mashina ijarada
+                  {t("details.rented")}
                 </p>
                 <p className="mt-0.5 text-[11px] leading-4 text-[#3d6f9a]">
                   {formatRentalPeriod(
                     apiCar?.rentedFrom ?? car?.rentedFrom,
                     apiCar?.rentedUntil ?? car?.rentedUntil,
-                  ) || "Ijara tugagach qayta urinib ko‘ring."}
+                  ) || t("details.retryLater")}
                 </p>
               </div>
             )
@@ -806,11 +829,11 @@ export default function CarDetails() {
                 disabled={authLoading}
                 className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
               >
-                Mashinani bron qilish
+                {t("details.book")}
                 <ArrowRight size={15} />
               </button>
               <p className="text-center text-[10px] leading-4 text-[#8a9690]">
-                Bron orqali ijaraga olish uchun ariza yuborasiz.
+                {t("details.bookHint")}
               </p>
             </>
           )}
@@ -825,7 +848,7 @@ export default function CarDetails() {
             disabled={authLoading}
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] disabled:opacity-60"
           >
-            Mashinani bron qilish
+            {t("details.book")}
             <ArrowRight size={15} />
           </button>
         </div>

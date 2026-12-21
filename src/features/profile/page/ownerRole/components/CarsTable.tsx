@@ -5,16 +5,14 @@ import { useMemo } from "react";
 import { Table, Empty } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useMyCars } from "@/src/hooks/use-my-cars";
-import {
-  COMPANY_CONFIRM_WAIT_LABEL,
-  formatMoney,
-  formatRentalPeriod,
-} from "@/src/lib/format";
+import { formatMoney, formatRentalPeriod } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { carPrimaryImage } from "@/src/lib/media";
-import { Car, carStatus } from "@/src/types";
+import { Car } from "@/src/types";
 import SafeImage from "@/src/components/SafeImage";
 import CarActions from "./CarActions";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
 const statusStyles: Record<string, string> = {
   MAVJUD: "bg-[#eaf6ef] text-[#00863e] ring-[#b9dfc6]",
@@ -25,12 +23,22 @@ const statusStyles: Record<string, string> = {
   REJECTED: "bg-red-50 text-red-600 ring-red-200",
 };
 
-function getStatusLabel(status: string) {
-  if (status === "IJARADA") return "Ijarada";
-  return carStatus.find((item) => item.value === status)?.label || status;
+function statusKey(status: string): MessageKey {
+  if (status === "IJARADA") return "car.rented";
+  if (status === "MAVJUD") return "own.available";
+  if (status === "INACTIVE") return "own.inactive";
+  if (status === "REJECTED") return "st.rejected";
+  if (status === "PENDING" || status === "BRON_QILINGAN") return "own.review";
+  return "own.review";
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({
+  status,
+  label,
+}: {
+  status: string;
+  label: string;
+}) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold ring-1 ring-inset ${
@@ -39,12 +47,13 @@ function StatusBadge({ status }: { status: string }) {
       }`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {getStatusLabel(status)}
+      {label}
     </span>
   );
 }
 
 export default function CarsTable() {
+  const { t } = useLocale();
   const { data, isLoading, isError } = useMyCars({ limit: 50 });
 
   const cars = useMemo(
@@ -54,7 +63,7 @@ export default function CarsTable() {
 
   const columns: ColumnsType<Car> = [
     {
-      title: "Rasm",
+      title: t("own.photo"),
       dataIndex: "images",
       key: "images",
       width: 100,
@@ -75,7 +84,7 @@ export default function CarsTable() {
       },
     },
     {
-      title: "Avtomobil",
+      title: t("own.car"),
       dataIndex: "model",
       key: "carName",
       render: (name, record) => (
@@ -88,7 +97,7 @@ export default function CarsTable() {
       ),
     },
     {
-      title: "Marka",
+      title: t("filter.brand"),
       dataIndex: "brand",
       key: "brand",
       render: (brand) => (
@@ -98,7 +107,7 @@ export default function CarsTable() {
       ),
     },
     {
-      title: "Kategoriya",
+      title: t("details.category"),
       dataIndex: "category",
       key: "category",
       render: (category) => (
@@ -108,7 +117,7 @@ export default function CarsTable() {
       ),
     },
     {
-      title: "Yili",
+      title: t("details.year"),
       dataIndex: "year",
       key: "year",
       render: (year) => (
@@ -118,7 +127,7 @@ export default function CarsTable() {
       ),
     },
     {
-      title: "Narxi",
+      title: t("own.price"),
       dataIndex: "price",
       key: "price",
       render: (price) => (
@@ -128,26 +137,26 @@ export default function CarsTable() {
       ),
     },
     {
-      title: "Status",
+      title: t("own.status"),
       dataIndex: "status",
       key: "status",
       render: (status: string, record) => (
         <div>
-          <StatusBadge status={status} />
+          <StatusBadge status={status} label={t(statusKey(status))} />
           {status === "IJARADA" && record.rentedFrom && record.rentedUntil ? (
             <p className="mt-1 text-[11px] font-medium leading-4 text-[#1d6fb8]">
               {formatRentalPeriod(record.rentedFrom, record.rentedUntil)}
             </p>
           ) : status === "PENDING" || status === "BRON_QILINGAN" ? (
             <p className="mt-1 text-[11px] font-medium leading-4 text-[#b8860b]">
-              {COMPANY_CONFIRM_WAIT_LABEL}
+              {t("car.waitConfirm")}
             </p>
           ) : null}
         </div>
       ),
     },
     {
-      title: "Amallar",
+      title: t("own.actions"),
       key: "actions",
       fixed: "right",
       width: 130,
@@ -158,7 +167,7 @@ export default function CarsTable() {
   if (isError) {
     return (
       <div className="rounded-2xl border border-red-100 bg-white p-4 text-sm text-red-600 sm:rounded-3xl sm:p-5">
-        Mashinalarni yuklashda xatolik. COMPANY akkaunt bilan kiring.
+        {t("own.carsError")}
       </div>
     );
   }
@@ -175,14 +184,14 @@ export default function CarsTable() {
           pagination={{
             pageSize: 10,
             showSizeChanger: false,
-            showTotal: (total) => `Jami ${total} ta avtomobil`,
+            showTotal: (total) => t("own.carsTotal", { n: total }),
           }}
           scroll={{ x: 1100 }}
           locale={{
             emptyText: (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="Hozircha avtomobillar mavjud emas"
+                description={t("own.carsEmpty")}
               />
             ),
           }}
@@ -195,13 +204,13 @@ export default function CarsTable() {
       <div className="space-y-3 md:hidden">
         {isLoading ? (
           <div className="rounded-2xl border border-[#e5e9e7] bg-white py-12 text-center text-sm text-[#00863e]">
-            Mashinalar yuklanmoqda...
+            {t("own.carsLoading")}
           </div>
         ) : cars.length === 0 ? (
           <div className="rounded-2xl border border-[#e5e9e7] bg-white py-10">
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="Hozircha avtomobillar mavjud emas"
+              description={t("own.carsEmpty")}
             />
           </div>
         ) : (
@@ -233,7 +242,10 @@ export default function CarsTable() {
                    
 
                     <div className="mt-2">
-                      <StatusBadge status={record.status} />
+                      <StatusBadge
+                        status={record.status}
+                        label={t(statusKey(record.status))}
+                      />
                       {record.status === "IJARADA" &&
                       record.rentedFrom &&
                       record.rentedUntil ? (
@@ -246,7 +258,7 @@ export default function CarsTable() {
                       ) : record.status === "PENDING" ||
                         record.status === "BRON_QILINGAN" ? (
                         <p className="mt-1 text-[11px] font-medium leading-4 text-[#b8860b]">
-                          {COMPANY_CONFIRM_WAIT_LABEL}
+                          {t("car.waitConfirm")}
                         </p>
                       ) : null}
                     </div>
@@ -261,7 +273,7 @@ export default function CarsTable() {
                 <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-[#eef1ef] pt-4">
                   <div className="min-w-0">
                     <p className="text-[10px] text-[#8d9892]">
-                      Marka
+                      {t("filter.brand")}
                     </p>
                     <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
                       {record.brand || "—"}
@@ -270,7 +282,7 @@ export default function CarsTable() {
 
                   <div className="min-w-0">
                     <p className="text-[10px] text-[#8d9892]">
-                      Kategoriya
+                      {t("details.category")}
                     </p>
                     <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
                       {record.category || "—"}
@@ -279,7 +291,7 @@ export default function CarsTable() {
 
                   <div className="min-w-0">
                     <p className="text-[10px] text-[#8d9892]">
-                      Ishlab chiqarilgan yil
+                      {t("own.yearMade")}
                     </p>
                     <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
                       {record.year || "—"}
@@ -288,7 +300,7 @@ export default function CarsTable() {
 
                   <div className="min-w-0">
                     <p className="text-[10px] text-[#8d9892]">
-                      Davlat raqami
+                      {t("details.plate")}
                     </p>
                     <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
                       {record.number || "—"}
@@ -299,7 +311,7 @@ export default function CarsTable() {
                 {/* Narx */}
                 <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] p-3">
                   <p className="text-xs font-medium text-[#6d7a73]">
-                    Kunlik ijara narxi
+                    {t("own.dayPrice")}
                   </p>
 
                   <p className="text-sm font-extrabold text-[#00863e]">

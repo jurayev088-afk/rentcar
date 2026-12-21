@@ -15,6 +15,8 @@ import {
   Sun,
 } from "lucide-react";
 import { useAppTheme } from "@/src/provider/ThemeProvider";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import LanguageSwitcher from "@/src/components/LanguageSwitcher";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -34,41 +36,6 @@ type Registration = {
   companyName?: string;
 };
 
-const phoneRules = [
-  { required: true, message: "Telefon raqamingizni kiriting." },
-  {
-    validator: async (_: unknown, value: string) => {
-      if (!value) return;
-      if (!uzPhoneComplete(value)) {
-        throw new Error("Telefon raqami 9 ta raqamdan iborat bo‘lishi kerak.");
-      }
-    },
-  },
-];
-
-const copy = {
-  USER: {
-    eyebrow: "Mijoz kabineti",
-    title: "Avtomobil ijara\nqidiruvingiz shu yerda",
-    description:
-      "Minglab mashinalar orasidan o‘zingizga mosini tanlang, bron qiling va ijarani profilingizdan kuzating.",
-    welcome: "Xush kelibsiz, Mijoz!",
-    welcomeSub: "Bron va sevimlilar uchun hisobingizga kiring",
-    registerHint: "Ijaraga moshina olish uchun tezkor ro‘yxatdan o‘ting",
-    shield: "Mijoz uchun himoyalangan kirish",
-  },
-  COMPANY: {
-    eyebrow: "Kompaniya kabineti",
-    title: "Avtoparkingiz\nboshqaruvi shu yerda",
-    description:
-      "Mashinalarni joylashtiring, bronlarni tasdiqlang va kompaniya statistikasini yagona paneldan nazorat qiling.",
-    welcome: "Xush kelibsiz, kompaniya!",
-    welcomeSub: "Kompaniya kabinetiga kirish uchun ma’lumotlaringizni kiriting",
-    registerHint: "Kompaniyani RENTO’da ochish uchun ro‘yxatdan o‘ting",
-    shield: "Kompaniya uchun himoyalangan kirish",
-  },
-} as const;
-
 export default function Login({
   destination,
   initialRegister = false,
@@ -80,6 +47,7 @@ export default function Login({
 }) {
   const router = useRouter();
   const { theme, toggle } = useAppTheme();
+  const { t } = useLocale();
   const dark = theme === "dark";
   const { user, loading } = useUser();
   const loginMutation = useLogin();
@@ -87,7 +55,18 @@ export default function Login({
   const [form] = Form.useForm();
   const [role, setRole] = useState<AuthRole>(initialRole);
   const [isRegister, setIsRegister] = useState(initialRegister);
-  const text = copy[role];
+  const company = role === "COMPANY";
+  const phoneRules = [
+    { required: true, message: t("login.phoneReq") },
+    {
+      validator: async (_: unknown, value: string) => {
+        if (!value) return;
+        if (!uzPhoneComplete(value)) {
+          throw new Error(t("login.phoneLen"));
+        }
+      },
+    },
+  ];
 
   const afterAuthPath = useMemo(() => {
     if (destination && destination !== "/") return destination;
@@ -143,7 +122,7 @@ export default function Login({
       <div className="flex min-h-screen w-full items-center justify-center bg-[var(--h-bg)]">
         <div className="flex flex-col items-center gap-3">
           <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[var(--h-line)] border-t-[#00863e]" />
-          <p className="text-sm font-medium text-[var(--h-muted)]">Yuklanmoqda...</p>
+          <p className="text-sm font-medium text-[var(--h-muted)]">{t("auth.loading")}</p>
         </div>
       </div>
     );
@@ -166,16 +145,16 @@ export default function Login({
 
         <div className="relative z-10 my-12 max-w-[550px]">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.2px] text-white/90 backdrop-blur-sm">
-            {role === "COMPANY" ? (
+            {company ? (
               <Building2 size={14} />
             ) : (
               <CarFront size={14} />
             )}
-            {text.eyebrow}
+            {t(company ? "login.companyEyebrow" : "login.clientEyebrow")}
           </div>
 
           <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-white backdrop-blur-sm">
-            {role === "COMPANY" ? (
+            {company ? (
               <Building2 size={27} />
             ) : (
               <CarFront size={27} />
@@ -183,11 +162,11 @@ export default function Login({
           </div>
 
           <h1 className="whitespace-pre-line text-4xl font-bold leading-tight tracking-tight text-white lg:text-5xl">
-            {text.title}
+            {t(company ? "login.companyTitle" : "login.clientTitle")}
           </h1>
 
           <p className="mt-6 max-w-[470px] text-base leading-7 text-[#9aa59e]">
-            {text.description}
+            {t(company ? "login.companyDesc" : "login.clientDesc")}
           </p>
         </div>
 
@@ -195,43 +174,50 @@ export default function Login({
       </div>
 
       <div className="relative flex min-h-screen flex-1 items-center justify-center bg-[var(--h-bg)] px-4 py-8 sm:px-8 sm:py-10">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={dark ? "Yorug‘ rejim" : "Qorong‘u rejim"}
-          className={`absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border sm:right-8 sm:top-8 ${
-            dark
-              ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a]"
-              : "border-[#e5e9e7] bg-white text-[#00863e]"
-          }`}
-        >
-          {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
-        </button>
+        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-8 sm:top-8">
+          <LanguageSwitcher dark={dark} />
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={dark ? t("nav.themeLight") : t("nav.themeDark")}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border ${
+              dark
+                ? "border-[#2a3a32] bg-[#151e19] text-[#3dcf7a]"
+                : "border-[#e5e9e7] bg-white text-[#00863e]"
+            }`}
+          >
+            {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+        </div>
         <div className="w-full max-w-[440px]">
           <Link
             href="/"
             className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--h-muted)] no-underline hover:text-[#00863e] lg:hidden"
           >
-            <ArrowLeft size={16} /> Bosh sahifa
+            <ArrowLeft size={16} /> {t("auth.home")}
           </Link>
 
           <div className="rounded-[28px] border border-[var(--h-line)] bg-[var(--h-card)] p-6 shadow-[0_20px_50px_rgba(16,37,26,0.08)] sm:p-8">
-            <h2 className="text-2xl font-bold text-[var(--h-ink)]">{text.welcome}</h2>
+            <h2 className="text-2xl font-bold text-[var(--h-ink)]">
+              {t(company ? "login.companyWelcome" : "login.clientWelcome")}
+            </h2>
             <p className="mt-2 text-sm text-[var(--h-muted)]">
-              {isRegister ? text.registerHint : text.welcomeSub}
+              {isRegister
+                ? t(company ? "login.companyRegisterHint" : "login.clientRegisterHint")
+                : t(company ? "login.companySub" : "login.clientSub")}
             </p>
 
             <div
               className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--h-bg)] p-1.5"
               role="group"
-              aria-label="Hisob turi"
+              aria-label={t("login.roleType")}
             >
               {(
                 [
-                  ["USER", "Mijoz", CarFront],
-                  ["COMPANY", "Kompaniya", Building2],
+                  ["USER", "login.client", CarFront],
+                  ["COMPANY", "login.company", Building2],
                 ] as const
-              ).map(([value, label, Icon]) => {
+              ).map(([value, labelKey, Icon]) => {
                 const active = role === value;
                 return (
                   <button
@@ -247,7 +233,7 @@ export default function Login({
                     }`}
                   >
                     <Icon size={16} aria-hidden />
-                    {label}
+                    {t(labelKey)}
                   </button>
                 );
               })}
@@ -265,18 +251,18 @@ export default function Login({
               {isRegister && role === "COMPANY" && (
                 <Form.Item
                   name="companyName"
-                  label="Kompaniya nomi"
+                  label={t("pd.companyName")}
                   rules={[
                     {
                       required: true,
-                      message: "Kompaniya nomini kiriting.",
+                      message: t("pd.companyNameReq"),
                     },
                   ]}
                 >
                   <Input
                     size="large"
                     autoComplete="organization"
-                    placeholder="Kompaniya nomi"
+                    placeholder={t("pd.companyName")}
                   />
                 </Form.Item>
               )}
@@ -284,26 +270,26 @@ export default function Login({
               {isRegister && (
                 <Form.Item
                   name="fullName"
-                  label="Ism va familiya"
+                  label={t("login.fullName")}
                   rules={[
                     {
                       required: true,
                       whitespace: true,
-                      message: "Ism va familiyangizni kiriting.",
+                      message: t("login.fullNameReq"),
                     },
                   ]}
                 >
                   <Input
                     size="large"
                     autoComplete="name"
-                    placeholder="Ism va familiyangiz"
+                    placeholder={t("login.fullNamePh")}
                   />
                 </Form.Item>
               )}
 
               <Form.Item
                 name="phone"
-                label="Telefon raqami"
+                label={t("login.phone")}
                 rules={phoneRules}
                 getValueFromEvent={(e) =>
                   formatUzPhoneDisplay(e?.target?.value ?? "")
@@ -323,13 +309,13 @@ export default function Login({
 
               <Form.Item
                 name="password"
-                label="Parol"
+                label={t("login.password")}
                 validateTrigger={["onBlur", "onSubmit"]}
                 rules={[
-                  { required: true, message: "Parolni kiriting." },
+                  { required: true, message: t("login.passwordReq") },
                   {
                     min: 6,
-                    message: "Parol kamida 6 ta belgidan iborat bo‘lsin.",
+                    message: t("login.passwordMin"),
                   },
                 ]}
               >
@@ -339,7 +325,9 @@ export default function Login({
                     isRegister ? "new-password" : "current-password"
                   }
                   placeholder={
-                    isRegister ? "Parol yarating" : "Parolingizni kiriting"
+                    isRegister
+                      ? t("login.passwordCreate")
+                      : t("login.passwordEnter")
                   }
                 />
               </Form.Item>
@@ -359,35 +347,35 @@ export default function Login({
               >
                 {busy
                   ? isRegister
-                    ? "Yaratilmoqda..."
-                    : "Kirilmoqda..."
+                    ? t("login.creating")
+                    : t("login.signingIn")
                   : isRegister
-                    ? "Hisob yaratish"
-                    : "Tizimga kirish"}{" "}
+                    ? t("login.createAccount")
+                    : t("login.signIn")}{" "}
                 {!busy && <ArrowRight size={17} aria-hidden />}
               </Button>
             </Form>
 
             <p className="mt-5 text-center text-sm text-[var(--h-muted)]">
-              {isRegister ? "Hisobingiz bormi?" : "Hisobingiz yo‘qmi?"}{" "}
+              {isRegister ? t("login.haveAccount") : t("login.noAccount")}{" "}
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setIsRegister((v) => !v)}
                 className="cursor-pointer font-bold text-[#00863e] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isRegister ? "Kirish" : "Ro‘yxatdan o‘tish"}
+                {isRegister ? t("login.signIn") : t("nav.signUp")}
               </button>
             </p>
 
             <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-[#00863e]">
               <ShieldCheck size={15} />
-              {text.shield}
+              {t(company ? "login.companyShield" : "login.clientShield")}
             </div>
           </div>
 
           <p className="mt-6 text-center text-xs text-[var(--h-muted)]">
-            Rento. Barcha huquqlar himoyalangan.
+            Rento. {t("footer.rights")}
           </p>
         </div>
       </div>

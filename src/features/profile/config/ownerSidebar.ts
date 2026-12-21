@@ -8,45 +8,50 @@ import {
   LogOut,
   AlertTriangle,
 } from "lucide-react";
+import type { MessageKey } from "@/src/i18n/dictionaries";
 
-export const ownerSidebar = [
+export const ownerSidebar: {
+  titleKey: MessageKey;
+  href: string;
+  icon: typeof LayoutDashboard;
+}[] = [
   {
-    title: "Umumiy ma'lumot",
+    titleKey: "sidebar.overview",
     href: "/profile/owner/profile",
     icon: LayoutDashboard,
   },
   {
-    title: "Mening mashinalarim",
+    titleKey: "sidebar.myCars",
     href: "/profile/owner/moshinalarim",
     icon: CarFront,
   },
   {
-    title: "Bronlar",
+    titleKey: "sidebar.bookings",
     href: "/profile/owner/bronlar",
     icon: CalendarCheck,
   },
   {
-    title: "Xabarlar",
+    titleKey: "sidebar.messages",
     href: "/profile/owner/xabarlar",
     icon: MessageCircle,
   },
   {
-    title: "Shaxsiy ma'lumotlar",
+    titleKey: "sidebar.personal",
     href: "/profile/owner/malumotlar",
     icon: UserRound,
   },
   {
-    title: "Yordam markazi",
+    titleKey: "sidebar.help",
     href: "/profile/owner/yordam-markazi",
     icon: Headset,
   },
   {
-    title: "Shikoyatlar",
+    titleKey: "sidebar.complaints",
     href: "/profile/owner/shikoyatlar",
     icon: AlertTriangle,
   },
   {
-    title: "Chiqish",
+    titleKey: "sidebar.logout",
     href: "/",
     icon: LogOut,
   },

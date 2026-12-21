@@ -8,6 +8,7 @@
 @custom-variant short (@media (max-height: 760px));
 
 :root {
+  --rento-nav-h: 56px;
   --h-bg: #eff0f2;
   --h-nav: rgba(255, 255, 255, 0.94);
   --h-card: #ffffff;
@@ -39,6 +40,18 @@
   --arjun: url("/images/rent-home/arjun.webp");
   --priya: url("/images/rent-home/priya.webp");
   --rohan: url("/images/rent-home/rohan.webp");
+}
+
+@media (min-width: 640px) {
+  :root {
+    --rento-nav-h: 68px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --rento-nav-h: 80px;
+  }
 }
 
 .rent-charger-art {
@@ -1309,6 +1322,7 @@ html.theme-dark .text-\[\#34443a\],
 html.theme-dark .text-\[\#17211c\],
 html.theme-dark .text-\[\#3f4b44\],
 html.theme-dark .text-\[\#3a463f\],
+html.theme-dark .text-\[\#10251a\],
 .home-dark .text-\[\#1f2d25\],
 .home-dark .text-\[\#1c2a22\],
 .home-dark .text-\[\#29362f\],
@@ -1319,7 +1333,12 @@ html.theme-dark .text-\[\#3a463f\],
 html.theme-dark .text-\[\#6d7a73\],
 html.theme-dark .text-\[\#8a9690\],
 html.theme-dark .text-\[\#5a675f\],
-html.theme-dark .text-\[\#8d9892\] {
+html.theme-dark .text-\[\#5b675f\],
+html.theme-dark .text-\[\#8d9892\],
+html.theme-dark .text-\[\#68766e\],
+html.theme-dark .text-\[\#748078\],
+html.theme-dark .text-\[\#536159\],
+html.theme-dark .text-\[\#2f3a34\] {
   color: #9aa89f !important;
 }
 
@@ -1328,6 +1347,7 @@ html.theme-dark .bg-\[\#f3f6f4\],
 html.theme-dark .bg-\[\#f0f3f1\],
 html.theme-dark .bg-\[\#eff8f2\],
 html.theme-dark .bg-\[\#f6faf7\],
+html.theme-dark .bg-\[\#eaf5ee\],
 .home-dark .bg-\[\#eaf6ef\],
 .home-dark .bg-\[\#f3f6f4\],
 .home-dark .bg-\[\#f0f3f1\],
@@ -1337,22 +1357,27 @@ html.theme-dark .bg-\[\#f6faf7\],
 
 html.theme-dark .bg-\[\#f4f6f5\],
 html.theme-dark .bg-\[\#F4F6F9\],
-html.theme-dark .bg-\[\#eff0f2\] {
-  background-color: #0c1210 !important;
+html.theme-dark .bg-\[\#eff0f2\],
+html.theme-dark .bg-\[\#f7f9f7\] {
+  background-color: var(--h-bg) !important;
 }
 
 html.theme-dark .border-\[\#c6e5d1\],
 html.theme-dark .border-\[\#e9eeeb\],
 html.theme-dark .border-\[\#e5e9e7\],
 html.theme-dark .border-\[\#e8ecea\],
+html.theme-dark .border-\[\#dce8e0\],
+html.theme-dark .border-\[\#d8e0db\],
+html.theme-dark .border-\[\#d7ddd9\],
 .home-dark .border-\[\#c6e5d1\],
-.home-dark .border-\[\#e9eeeb\] {
+.home-dark .border-\[\#e9eeeb\],
+.home-dark .border-\[\#e5e9e7\] {
   border-color: #2a3a32 !important;
 }
 
 html.theme-dark .bg-\[\#edf0ee\],
 .home-dark .bg-\[\#edf0ee\] {
-  background-color: #24352c !important;
+  background-color: rgb(48, 50, 55) !important;
 }
 
 html.theme-dark .bg-\[\#f8fbf9\],
@@ -1370,10 +1395,11 @@ html.theme-dark .bg-\[\#d8f0e2\],
 html.theme-dark .bg-\[\#d8ebe0\],
 html.theme-dark .bg-\[\#e8ecea\],
 html.theme-dark .bg-\[\#c5d9cc\],
+html.theme-dark .bg-\[\#dde5e1\],
 html.theme-dark .\!bg-\[\#f6faf7\],
 html.theme-dark .\!bg-\[\#f3f6f4\],
 html.theme-dark .hover\:\!bg-\[\#f8fbf9\]:hover {
-  background-color: #1c2922 !important;
+  background-color: rgb(48, 50, 55) !important;
 }
 
 html.theme-dark .bg-\[\#fff4e5\],
@@ -1428,6 +1454,7 @@ html.theme-dark .hover\:bg-\[\#f3f6f4\]:hover:not(.home-keep-white),
 html.theme-dark .hover\:bg-\[\#eaf6ef\]:hover:not(.home-keep-white),
 html.theme-dark .hover\:bg-\[\#e4f4e9\]:hover:not(.home-keep-white),
 html.theme-dark .hover\:bg-\[\#f7faf8\]:hover:not(.home-keep-white),
+html.theme-dark .hover\:bg-\[\#f0f3f1\]:hover:not(.home-keep-white),
 html.theme-dark .hover\:bg-white:hover:not(.home-keep-white),
 html.theme-dark .active\:bg-\[\#f6faf7\]:active:not(.home-keep-white) {
   background-color: #163226 !important;
@@ -1455,42 +1482,46 @@ html.theme-dark .ant-select.ant-select-outlined:not(.ant-select-customize):not(.
 html.theme-dark .ant-select-selector,
 html.theme-dark .ant-picker,
 html.theme-dark .ant-input-outlined:hover {
-  --ant-select-color: #f2f3f4;
-  --ant-input-color: #f2f3f4;
   background: var(--h-field) !important;
   border-color: var(--h-line) !important;
   color: #f2f3f4 !important;
-  -webkit-text-fill-color: #f2f3f4 !important;
   caret-color: #f2f3f4 !important;
 }
 
-html.theme-dark .ant-input::placeholder,
-html.theme-dark textarea.ant-input::placeholder,
+html.theme-dark .ant-select {
+  --ant-select-color: #f2f3f4 !important;
+  --ant-color-text: #f2f3f4 !important;
+  --ant-color-text-placeholder: #9aa0a6 !important;
+}
+
+html.theme-dark .ant-select-content,
+html.theme-dark .ant-select-content-value,
+html.theme-dark .ant-select-selection-item {
+  color: #f2f3f4 !important;
+  -webkit-text-fill-color: #f2f3f4 !important;
+}
+
 html.theme-dark .ant-select-placeholder,
 html.theme-dark .ant-select-selection-placeholder {
   color: #9aa0a6 !important;
   -webkit-text-fill-color: #9aa0a6 !important;
 }
 
-html.theme-dark .ant-select-content,
-html.theme-dark .ant-select-content-value,
-html.theme-dark .ant-select-content-has-value,
-html.theme-dark .ant-select-selection-item,
-html.theme-dark .ant-select-selection-search-input,
+html.theme-dark .ant-input::placeholder,
+html.theme-dark textarea.ant-input::placeholder {
+  color: #9aa0a6 !important;
+  -webkit-text-fill-color: #9aa0a6 !important;
+}
+
+html.theme-dark .ant-select input,
 html.theme-dark .ant-select-input {
-  color: #f2f3f4 !important;
-  -webkit-text-fill-color: #f2f3f4 !important;
-  opacity: 1 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 html.theme-dark .ant-select-arrow,
 html.theme-dark .ant-select-suffix {
   color: #f2f3f4 !important;
-}
-
-html.theme-dark .ant-select-content {
-  min-width: 1px !important;
-  overflow: visible !important;
 }
 
 html.theme-dark .ant-select-dropdown {
@@ -1529,6 +1560,38 @@ html.theme-dark .ant-table-content {
 html.theme-dark .ant-table-thead > tr > th {
   background: #163226 !important;
   color: #9aa89f !important;
+}
+
+html.theme-dark .ant-table-wrapper,
+html.theme-dark .ant-spin-container,
+html.theme-dark .ant-table-placeholder,
+html.theme-dark .ant-table-cell {
+  background: transparent !important;
+}
+
+html.theme-dark .ant-pagination .ant-pagination-item,
+html.theme-dark .ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+html.theme-dark .ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  background: var(--h-card) !important;
+  border-color: var(--h-line) !important;
+  color: #e8eeea !important;
+}
+
+html.theme-dark .ant-modal-content,
+html.theme-dark .ant-modal-header,
+html.theme-dark .ant-popover-inner,
+html.theme-dark .ant-popconfirm .ant-popover-inner,
+html.theme-dark .ant-dropdown-menu {
+  background: var(--h-card) !important;
+  color: var(--h-ink) !important;
+}
+
+html.theme-dark .ant-modal-title,
+html.theme-dark .ant-modal-confirm-title,
+html.theme-dark .ant-modal-confirm-content,
+html.theme-dark .ant-popover-message-title,
+html.theme-dark .ant-dropdown-menu-item {
+  color: var(--h-ink) !important;
 }
 
 html.theme-dark .focus\:bg-white:focus {
@@ -1697,23 +1760,18 @@ html.theme-dark .rent-bron-badge {
   color: #3dcf7a !important;
 }
 
-.cars-skel {
-  background-color: #eef2f0;
-}
-
+.cars-skel,
 .cars-skel-btn {
-  background-color: #d8f0e2;
+  background-color: #e6e8ea;
 }
 
-html.theme-dark .bg-\[\#dde5e1\],
 html.theme-dark .cars-skel,
-.home-dark .cars-skel {
-  background-color: rgb(62, 66, 72) !important;
-}
-
 html.theme-dark .cars-skel-btn,
+html.theme-dark .animate-pulse.cars-skel,
+.home-dark .cars-skel,
 .home-dark .cars-skel-btn {
-  background-color: #1f4a34 !important;
+  background-color: rgb(48, 50, 55) !important;
+  background-image: none !important;
 }
 
 html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
@@ -1728,6 +1786,14 @@ html.theme-dark .rento-auth-form .ant-input-affix-wrapper {
   color: #f2f3f4 !important;
   -webkit-text-fill-color: #f2f3f4 !important;
   caret-color: #f2f3f4 !important;
+}
+
+html.theme-dark .ant-select input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html.theme-dark .ant-select input.ant-select-input,
+html.theme-dark .ant-select input.ant-select-selection-search-input {
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: #f2f3f4 !important;
 }
 
 html.theme-dark .ant-input-affix-wrapper > .ant-input,

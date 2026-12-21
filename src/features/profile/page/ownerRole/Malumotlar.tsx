@@ -28,8 +28,10 @@ import { getErrorMessage } from "@/src/lib/get-error-message";
 import { companyLogo, normalizePhoneInput } from "@/src/lib/media";
 import { uploadImageFile } from "@/src/lib/upload-media";
 import { useMyCompany } from "@/src/hooks/use-my-company";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export default function Malumotlar() {
+  const { t } = useLocale();
   const { message } = App.useApp();
   const { user } = useUser();
   const companyQuery = useMyCompany();
@@ -92,30 +94,30 @@ export default function Malumotlar() {
           email: values.email,
         }),
       ]);
-      message.success("Ma'lumotlar saqlandi");
+      message.success(t("pd.saved"));
       setEditing(false);
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) {
-        message.error("Ma'lumotlarni tekshiring");
+        message.error(t("pd.check"));
         return;
       }
-      message.error(getErrorMessage(error, "Ma'lumotlarni saqlab bo‘lmadi"));
+      message.error(getErrorMessage(error, t("pd.saveFail")));
     }
   };
 
   const handleLogoPick = async (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      message.error("Faqat rasm yuklash mumkin");
+      message.error(t("pd.imageOnly"));
       return;
     }
     setUploadingLogo(true);
     try {
       const url = await uploadImageFile(file);
       await updateCompany.mutateAsync({ logoUrl: url });
-      message.success("Kompaniya logosi saqlandi");
+      message.success(t("pd.logoSaved"));
     } catch (error) {
-      message.error(getErrorMessage(error, "Logoni yuklab bo‘lmadi"));
+      message.error(getErrorMessage(error, t("pd.logoFail")));
     } finally {
       setUploadingLogo(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -129,15 +131,15 @@ export default function Malumotlar() {
         currentPassword: values.oldPassword,
         newPassword: values.newPassword,
       });
-      message.success("Parol muvaffaqiyatli o'zgartirildi");
+      message.success(t("pd.passwordChanged"));
       passwordForm.resetFields();
       setChangingPassword(false);
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) {
-        message.error("Ma'lumotlarni to'g'ri kiriting");
+        message.error(t("pd.enterCorrect"));
         return;
       }
-      message.error(getErrorMessage(error, "Parolni o‘zgartirib bo‘lmadi"));
+      message.error(getErrorMessage(error, t("pd.passwordFail")));
     }
   };
 
@@ -149,14 +151,12 @@ export default function Malumotlar() {
     <div className="mx-auto max-w-[1100px] space-y-3">
       <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
-          Egasi kabineti
+          {t("help.owner.kicker")}
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
-          Shaxsiy ma&apos;lumotlar
+          {t("sidebar.personal")}
         </h1>
-        <p className="mt-1 text-sm text-[#6d7a73]">
-          Hisobingiz va kompaniyangiz ma’lumotlarini boshqaring
-        </p>
+        <p className="mt-1 text-sm text-[#6d7a73]">{t("pd.subtitle.owner")}</p>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-[#e5e9e7] bg-white">
@@ -167,7 +167,7 @@ export default function Malumotlar() {
             onClick={() => fileRef.current?.click()}
             disabled={uploadingLogo}
             className="relative -mt-7 flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-white bg-[#eaf6ef] text-lg font-bold text-[#00863e] shadow-sm"
-            aria-label="Kompaniya logosini yuklash"
+            aria-label={t("pd.logoAria")}
           >
             {logoSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -192,15 +192,15 @@ export default function Malumotlar() {
           />
           <div className="min-w-0 flex-1 pb-0.5">
             <h2 className="truncate text-[15px] font-bold leading-tight text-[#1f2d25]">
-              {user?.companyName || "Kompaniya"}
+              {user?.companyName || t("pd.company")}
             </h2>
             <p className="truncate text-[11px] text-[#6d7a73]">
-              {user?.fullName || "Foydalanuvchi"}
+              {user?.fullName || t("pd.user")}
             </p>
           </div>
           <span className="mb-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eaf6ef] px-2 py-1 text-[10px] font-semibold text-[#00863e]">
             <BadgeCheck size={12} />
-            Faol
+            {t("pd.active")}
           </span>
         </div>
       </div>
@@ -212,11 +212,9 @@ export default function Malumotlar() {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
-              Asosiy ma&apos;lumotlar
+              {t("pd.basics")}
             </h2>
-            <p className="text-[11px] text-[#6d7a73]">
-              Kompaniya va hisob ma’lumotlari
-            </p>
+            <p className="text-[11px] text-[#6d7a73]">{t("pd.basicsHintOwner")}</p>
           </div>
         </div>
 
@@ -228,9 +226,9 @@ export default function Malumotlar() {
           className={formClass}
         >
           <Form.Item
-            label="To'liq ism"
+            label={t("pd.fullName")}
             name="fullName"
-            rules={[{ required: true, message: "Ismingizni kiriting" }]}
+            rules={[{ required: true, message: t("pd.fullNameReq") }]}
           >
             <Input
               prefix={<UserRound size={14} className="text-[#8d9892]" />}
@@ -238,9 +236,9 @@ export default function Malumotlar() {
             />
           </Form.Item>
           <Form.Item
-            label="Kompaniya nomi"
+            label={t("pd.companyName")}
             name="companyName"
-            rules={[{ required: true, message: "Kompaniya nomini kiriting" }]}
+            rules={[{ required: true, message: t("pd.companyNameReq") }]}
           >
             <Input
               prefix={<Building2 size={14} className="text-[#8d9892]" />}
@@ -248,9 +246,9 @@ export default function Malumotlar() {
             />
           </Form.Item>
           <Form.Item
-            label="Telefon raqam"
+            label={t("pd.phone")}
             name="phone"
-            rules={[{ required: true, message: "Telefon raqamni kiriting" }]}
+            rules={[{ required: true, message: t("pd.phoneReq") }]}
           >
             <Input
               prefix={<Phone size={14} className="text-[#8d9892]" />}
@@ -258,11 +256,11 @@ export default function Malumotlar() {
             />
           </Form.Item>
           <Form.Item
-            label="Elektron pochta"
+            label={t("pd.email")}
             name="email"
             rules={[
-              { required: true, message: "Email kiriting" },
-              { type: "email", message: "Email noto'g'ri" },
+              { required: true, message: t("pd.emailReq") },
+              { type: "email", message: t("pd.emailInvalid") },
             ]}
           >
             <Input
@@ -270,11 +268,11 @@ export default function Malumotlar() {
               className={fieldClass}
             />
           </Form.Item>
-          <Form.Item label="Rol">
+          <Form.Item label={t("pd.role")}>
             <Input
               prefix={<ShieldCheck size={14} className="text-[#8d9892]" />}
               value={
-                user?.role === "OWNER" ? "Kompaniya egasi" : user?.role
+                user?.role === "OWNER" ? t("pd.roleOwner") : user?.role
               }
               disabled
               className={fieldClass}
@@ -288,7 +286,7 @@ export default function Malumotlar() {
             onClick={() => setEditing(true)}
             className="!h-9 !w-full !rounded-full !border-[var(--h-line)] !bg-[var(--h-green-soft)] !text-[13px] !font-semibold !text-[var(--h-green-text)]"
           >
-            Tahrirlash
+            {t("pd.edit")}
           </Button>
         ) : (
           <div className="flex gap-2">
@@ -297,7 +295,7 @@ export default function Malumotlar() {
               icon={<X size={14} />}
               className="!h-9 !flex-1 !rounded-full !text-[13px]"
             >
-              Bekor
+              {t("pd.cancel")}
             </Button>
             <Button
               type="primary"
@@ -306,7 +304,7 @@ export default function Malumotlar() {
               icon={<Save size={14} />}
               className="!h-9 !flex-1 !rounded-full !border-0 !bg-[#00863e] !text-[13px] hover:!bg-[#006f35]"
             >
-              Saqlash
+              {t("pd.save")}
             </Button>
           </div>
         )}
@@ -319,16 +317,18 @@ export default function Malumotlar() {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-[14px] font-bold leading-4 text-[#1f2d25]">
-              Parol va xavfsizlik
+              {t("pd.security")}
             </h2>
-            <p className="text-[11px] text-[#6d7a73]">Hisob parolini boshqaring</p>
+            <p className="text-[11px] text-[#6d7a73]">{t("pd.securityHint")}</p>
           </div>
         </div>
 
         {!changingPassword ? (
           <>
             <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#e5e9e7] bg-transparent px-3 py-2">
-              <p className="text-[12px] font-medium text-[#1f2d25]">Hisob paroli</p>
+              <p className="text-[12px] font-medium text-[#1f2d25]">
+                {t("pd.accountPassword")}
+              </p>
               <span className="text-[12px] font-bold tracking-[4px] text-[#6d7a73]">
                 ••••••••
               </span>
@@ -338,7 +338,7 @@ export default function Malumotlar() {
               onClick={() => setChangingPassword(true)}
               className="!h-9 !w-full !rounded-full !border-[var(--h-line)] !bg-[var(--h-green-soft)] !text-[13px] !font-semibold !text-[var(--h-green-text)]"
             >
-              Parolni o&apos;zgartirish
+              {t("pd.changePassword")}
             </Button>
           </>
         ) : (
@@ -350,9 +350,9 @@ export default function Malumotlar() {
             className={formClass}
           >
             <Form.Item
-              label="Eski parol"
+              label={t("pd.oldPassword")}
               name="oldPassword"
-              rules={[{ required: true, message: "Eski parolni kiriting" }]}
+              rules={[{ required: true, message: t("pd.oldPasswordReq") }]}
             >
               <Input
                 type={showOldPassword ? "text" : "password"}
@@ -365,16 +365,16 @@ export default function Malumotlar() {
                     {showOldPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 }
-                placeholder="Eski parol"
+                placeholder={t("pd.oldPassword")}
                 className={fieldClass}
               />
             </Form.Item>
             <Form.Item
-              label="Yangi parol"
+              label={t("pd.newPassword")}
               name="newPassword"
               rules={[
-                { required: true, message: "Yangi parolni kiriting" },
-                { min: 8, message: "Kamida 8 ta belgi" },
+                { required: true, message: t("pd.newPasswordReq") },
+                { min: 8, message: t("pd.min8") },
               ]}
             >
               <Input
@@ -388,22 +388,22 @@ export default function Malumotlar() {
                     {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 }
-                placeholder="Yangi parol"
+                placeholder={t("pd.newPassword")}
                 className={fieldClass}
               />
             </Form.Item>
             <Form.Item
-              label="Tasdiqlash"
+              label={t("pd.confirm")}
               name="confirmPassword"
               dependencies={["newPassword"]}
               rules={[
-                { required: true, message: "Parolni qayta kiriting" },
+                { required: true, message: t("pd.confirmReq") },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     if (!value || getFieldValue("newPassword") === value) {
                       return Promise.resolve();
                     }
-                    return Promise.reject(new Error("Parollar bir xil emas"));
+                    return Promise.reject(new Error(t("pd.mismatch")));
                   },
                 }),
               ]}
@@ -419,7 +419,7 @@ export default function Malumotlar() {
                     {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 }
-                placeholder="Takrorlang"
+                placeholder={t("pd.confirmPh")}
                 className={fieldClass}
               />
             </Form.Item>
@@ -431,7 +431,7 @@ export default function Malumotlar() {
                 }}
                 className="!h-9 !flex-1 !rounded-full !text-[13px]"
               >
-                Bekor
+                {t("pd.cancel")}
               </Button>
               <Button
                 type="primary"
@@ -440,7 +440,7 @@ export default function Malumotlar() {
                 icon={<Save size={14} />}
                 className="!h-9 !flex-1 !rounded-full !border-0 !bg-[#00863e] !text-[13px] hover:!bg-[#006f35]"
               >
-                Saqlash
+                {t("pd.save")}
               </Button>
             </div>
           </Form>
@@ -448,7 +448,7 @@ export default function Malumotlar() {
       </div>
 
       <p className="rounded-xl border border-[var(--h-line)] bg-[var(--h-green-soft)] px-3 py-2 text-[11px] leading-4 text-[var(--h-green-text)]">
-        Parolingizni hech kimga bermang. Yangi parol kamida 8 belgi bo‘lsin.
+        {t("pd.hint")}
       </p>
     </div>
   );

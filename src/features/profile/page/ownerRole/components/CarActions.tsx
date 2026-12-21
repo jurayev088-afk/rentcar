@@ -5,18 +5,20 @@ import { Eye, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { Car } from "@/src/types";
 import { useDeleteCar } from "@/src/hooks/use-my-cars";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export default function CarActions({ record }: { record: Car }) {
   const { message } = App.useApp();
+  const { t } = useLocale();
   const router = useRouter();
   const deleteCar = useDeleteCar();
 
   const handleDelete = async () => {
     try {
       await deleteCar.mutateAsync(record.id);
-      message.success("Avtomobil o‘chirildi");
+      message.success(t("own.deleted"));
     } catch {
-      message.error("O‘chirishda xatolik");
+      message.error(t("own.deleteFail"));
     }
   };
 
@@ -37,10 +39,10 @@ export default function CarActions({ record }: { record: Car }) {
         }
       />
       <Popconfirm
-        title="Avtomobilni o‘chirasizmi?"
-        description="Bu amalni bekor qilib bo‘lmaydi. Mashina butunlay o‘chiriladi."
-        okText="Ha, o‘chirish"
-        cancelText="Yo‘q"
+        title={t("own.deleteTitle")}
+        description={t("own.deleteDesc")}
+        okText={t("own.deleteOk")}
+        cancelText={t("own.no")}
         onConfirm={handleDelete}
       >
         <Button

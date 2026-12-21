@@ -15,6 +15,7 @@ import {
   YandexGeocodeError,
   type YandexPlace,
 } from "@/src/lib/yandex-geocode";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 export { placeTitle, type YandexPlace };
 
@@ -34,11 +35,13 @@ export default function AddressAutocomplete({
   onValueChange,
   onSelect,
   onClear,
-  placeholder = "Shahar, tuman yoki ko‘cha...",
+  placeholder,
   autoFocus,
   className = "",
   inputClassName = "",
 }: AddressAutocompleteProps) {
+  const { t } = useLocale();
+  const ph = placeholder ?? t("geo.ph");
   const rootRef = useRef<HTMLDivElement | null>(null);
   const skipFetchRef = useRef(false);
   const [results, setResults] = useState<YandexPlace[]>([]);
@@ -141,7 +144,7 @@ export default function AddressAutocomplete({
           onFocus={() => {
             if (value.trim().length >= 2 && results.length > 0) setOpen(true);
           }}
-          placeholder={placeholder}
+          placeholder={ph}
           autoFocus={autoFocus}
           autoComplete="off"
           className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
@@ -154,7 +157,7 @@ export default function AddressAutocomplete({
         {value && (
           <button
             type="button"
-            aria-label="Tozalash"
+            aria-label={t("common.clear")}
             onClick={() => {
               setResults([]);
               setOpen(false);
@@ -172,7 +175,7 @@ export default function AddressAutocomplete({
       {showDropdown && (
         <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-[1200] max-h-[320px] overflow-y-auto rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl">
           {loading && results.length === 0 && (
-            <p className="px-3 py-3 text-xs text-gray-500">Qidirilmoqda...</p>
+            <p className="px-3 py-3 text-xs text-gray-500">{t("geo.searching")}</p>
           )}
 
           {!loading && error && (
@@ -181,7 +184,7 @@ export default function AddressAutocomplete({
 
           {!loading && !error && results.length === 0 && (
             <p className="px-3 py-3 text-xs text-gray-500">
-              Manzil topilmadi. Boshqacha yozib ko‘ring.
+              {t("geo.none")}
             </p>
           )}
 

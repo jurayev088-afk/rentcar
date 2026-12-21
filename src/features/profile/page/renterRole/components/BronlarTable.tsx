@@ -27,6 +27,27 @@ import { bookingFingerprint } from "@/src/lib/hub-unseen";
 import { formatMoney } from "@/src/lib/format";
 import { bookingPassportSrc, resolveMediaUrl } from "@/src/lib/media";
 import { CarRenterStatus } from "@/src/types";
+import { useLocale } from "@/src/i18n/LocaleProvider";
+import type { MessageKey } from "@/src/i18n/dictionaries";
+
+function renterStatusKey(status: string): MessageKey {
+  switch (status) {
+    case CarRenterStatus.Kutilmoqda:
+      return "st.pending";
+    case CarRenterStatus.Tasdiqlangan:
+      return "st.confirmed";
+    case CarRenterStatus.Faol:
+      return "st.active";
+    case CarRenterStatus.Yakunlangan:
+      return "st.completed";
+    case CarRenterStatus.BekorQilingan:
+      return "st.cancelled";
+    case CarRenterStatus.RadEtilgan:
+      return "st.rejected";
+    default:
+      return "st.pending";
+  }
+}
 
 const STATUS_UI: Record<string, CarRenterStatus> = {
   PENDING_COMPANY: CarRenterStatus.Kutilmoqda,
@@ -98,6 +119,7 @@ function mapBooking(item: ApiBooking): Row {
 
 export default function BronlarTable() {
   const { message, modal } = App.useApp();
+  const { t } = useLocale();
   const { data, isLoading } = useMyBookings();
 
   const cancelBooking = useCancelBooking();
@@ -132,32 +154,32 @@ export default function BronlarTable() {
   const handleCancel = async (id: string) => {
     try {
       await cancelBooking.mutateAsync(id);
-      message.success("Bron muvaffaqiyatli bekor qilindi");
+      message.success(t("rb.cancelOk"));
     } catch (error: unknown) {
-      message.error(getApiErrorMessage(error, "Bekor qilishda xatolik"));
+      message.error(getApiErrorMessage(error, t("rb.cancelFail")));
     }
   };
 
   const confirmClearPage = () => {
     if (bronlar.length === 0) {
-      message.info("Tozalash uchun bron yo‘q");
+      message.info(t("bk.noneToClear"));
       return;
     }
     modal.confirm({
-      title: "Hammasini o‘chirmoqchimisiz?",
-      okText: "Ha, hammasini o‘chirish",
-      cancelText: "Yo‘q",
+      title: t("bk.clearTitle"),
+      okText: t("bk.clearOk"),
+      cancelText: t("own.no"),
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
           const result = await hideBookings.mutateAsync();
           message.success(
             result.hidden
-              ? `${result.hidden} ta bron sahifadan yashirildi`
-              : "Ro‘yxat tozalandi",
+              ? t("bk.hidden", { n: result.hidden })
+              : t("bk.cleared"),
           );
         } catch (error: unknown) {
-          message.error(getApiErrorMessage(error, "Tozalashda xatolik"));
+          message.error(getApiErrorMessage(error, t("bk.clearFail")));
           throw error;
         }
       },
@@ -178,7 +200,7 @@ export default function BronlarTable() {
       setRatingTarget(null);
       setStars(5);
     } catch (error: unknown) {
-      message.error(getApiErrorMessage(error, "Baholashda xatolik"));
+      message.error(getApiErrorMessage(error, t("rb.rateFail")));
     }
   };
 
@@ -239,15 +261,15 @@ export default function BronlarTable() {
     if (canCancel) {
       items.push({
         key: "cancel",
-        label: "Bronni bekor qilish",
+        label: t("rb.cancelBron"),
         icon: <XCircle size={15} className="text-red-500" />,
         danger: true,
         onClick: () => {
           modal.confirm({
-            title: "Bronni bekor qilmoqchimisiz?",
-            content: "Faqat kompaniya tasdiqlaguncha bekor qilishingiz mumkin.",
-            okText: "Ha, bekor qilish",
-            cancelText: "Yo‘q",
+            title: t("rb.cancelAsk"),
+            content: t("rb.cancelBody"),
+            okText: t("rb.cancelYes"),
+            cancelText: t("own.no"),
             okButtonProps: { danger: true },
             onOk: () => handleCancel(record.id),
           });
@@ -258,7 +280,7 @@ export default function BronlarTable() {
     if (record.rawStatus === "COMPLETED" && !record.ratingScore) {
       items.push({
         key: "rate",
-        label: "Kompaniyani baholash",
+        label: t("rb.rate"),
         icon: <Star size={15} />,
         onClick: () => {
           setRatingTarget(record);
@@ -279,7 +301,7 @@ export default function BronlarTable() {
     if (items.length === 0) {
       items.push({
         key: "none",
-        label: "Amal mavjud emas",
+        label: t("rb.noAction"),
         disabled: true,
       });
     }
@@ -300,7 +322,7 @@ export default function BronlarTable() {
   // Desktop jadval ustunlari
   const columns: ColumnsType<Row> = [
     {
-      title: "Avtomobil",
+      title: t("own.car"),
       dataIndex: "car",
       key: "car",
       width: 260,
@@ -327,7 +349,7 @@ export default function BronlarTable() {
       ),
     },
     {
-      title: "Ijara muddati",
+      title: t("rb.period"),
       key: "date",
       width: 190,
       render: (_, record) => (
@@ -338,13 +360,13 @@ export default function BronlarTable() {
           </div>
 
           <div className="pl-[23px] text-xs text-[#8d9892]">
-            {record.endDate} gacha
+            {record.endDate}
           </div>
         </div>
       ),
     },
     {
-      title: "Narxi",
+      title: t("own.price"),
       dataIndex: "price",
       key: "price",
       width: 160,
@@ -353,7 +375,7 @@ export default function BronlarTable() {
       ),
     },
     {
-      title: "Telefon",
+      title: t("book.phone"),
       dataIndex: "phone",
       key: "phone",
       width: 150,
@@ -362,39 +384,39 @@ export default function BronlarTable() {
       ),
     },
     {
-      title: "Pasport",
+      title: t("bk.passport"),
       key: "passport",
       width: 110,
       render: (_, record) =>
         record.passportImageUrl ? (
           <DocImage
             src={record.passportImageUrl}
-            alt="Pasport"
+            alt={t("bk.passport")}
             width={48}
             height={42}
           />
         ) : (
-          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
+          <span className="text-xs text-[#8d9892]">{t("rb.noPhoto")}</span>
         ),
     },
     {
-      title: "Guvohnoma",
+      title: t("bk.license"),
       key: "license",
       width: 120,
       render: (_, record) =>
         record.licenseImageUrl ? (
           <DocImage
             src={record.licenseImageUrl}
-            alt="Guvohnoma"
+            alt={t("bk.license")}
             width={48}
             height={42}
           />
         ) : (
-          <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
+          <span className="text-xs text-[#8d9892]">{t("rb.noPhoto")}</span>
         ),
     },
     {
-      title: "Bron holati",
+      title: t("rb.status"),
       dataIndex: "status",
       key: "status",
       width: 160,
@@ -405,12 +427,12 @@ export default function BronlarTable() {
           }`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
-          {status}
+          {t(renterStatusKey(status))}
         </span>
       ),
     },
     {
-      title: "Amallar",
+      title: t("own.actions"),
       key: "action",
       width: 90,
       align: "center",
@@ -422,32 +444,32 @@ export default function BronlarTable() {
     <div className="w-full min-w-0 space-y-3">
       <div className="hidden rounded-2xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] lg:block">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
-          Ijarachi kabineti
+          {t("rb.kicker")}
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1f2d25]">
-          Mening bronlarim
+          {t("sidebar.myBookings")}
         </h1>
         <p className="mt-1 text-sm text-[#6d7a73]">
-          Avtomobil ijaralaringizni boshqaring.
+          {t("rb.hint")}
         </p>
       </div>
 
       <div className="grid grid-cols-4 gap-1.5">
         <div className="min-w-0 rounded-2xl border border-[#e5e9e7] bg-[#f3f6f4] px-1.5 py-2.5 text-center">
           <p className="text-[9px] font-medium leading-tight text-[#6d7a73]">
-            Jami
+            {t("bookings.total")}
           </p>
           <p className="mt-0.5 text-base font-bold text-[#1f2d25]">{total}</p>
         </div>
         <div className="min-w-0 rounded-2xl border border-[#f0d4a8] bg-[#fff6e8] px-1.5 py-2.5 text-center">
           <p className="text-[9px] font-medium leading-tight text-[#c47a10]">
-            Kutilmoqda
+            {t("bookings.pending")}
           </p>
           <p className="mt-0.5 text-base font-bold text-[#c47a10]">{pending}</p>
         </div>
         <div className="min-w-0 rounded-2xl border border-[#b7d7f0] bg-[#eef6fc] px-1.5 py-2.5 text-center">
           <p className="text-[9px] font-medium leading-tight text-[#1d6fb8]">
-            Tasdiqlangan
+            {t("bookings.confirmed")}
           </p>
           <p className="mt-0.5 text-base font-bold text-[#1d6fb8]">
             {confirmed}
@@ -455,7 +477,7 @@ export default function BronlarTable() {
         </div>
         <div className="min-w-0 rounded-2xl border border-[#f3c4c4] bg-[#fff1f1] px-1.5 py-2.5 text-center">
           <p className="text-[9px] font-medium leading-tight text-[#c23b3b]">
-            Bekor
+            {t("bookings.cancelled")}
           </p>
           <p className="mt-0.5 text-base font-bold text-[#c23b3b]">{cancelled}</p>
         </div>
@@ -465,7 +487,7 @@ export default function BronlarTable() {
         <Input
           allowClear
           prefix={<Search size={15} className="text-[#9aa59e]" />}
-          placeholder="Qidirish..."
+          placeholder={t("common.search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="!h-10 !rounded-xl !border !border-[var(--h-line)] !bg-[var(--h-card)] !text-[13px] !text-[var(--h-ink)] !shadow-none hover:!border-[#00863e] focus-within:!border-[#00863e] focus-within:!shadow-[0_0_0_3px_rgba(0,134,62,0.12)]"
@@ -474,11 +496,11 @@ export default function BronlarTable() {
           <Select
             value={filterStatus}
             onChange={setFilterStatus}
-            className="min-w-0 flex-1 !h-10 !rounded-xl !border-[var(--h-line)] !bg-[var(--h-bg)] !text-[13px] !text-[var(--h-ink)] !shadow-none [&_.ant-select-content]:!text-[var(--h-ink)] [&_.ant-select-suffix]:!text-[var(--h-ink)] hover:!border-[#00863e]"
+            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[var(--h-line)] [&_.ant-select-selector]:!bg-[var(--h-card)] [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
             options={[
-              { label: "Barchasi", value: "BARCHASI" },
+              { label: t("common.all"), value: "BARCHASI" },
               ...Object.values(CarRenterStatus).map((status) => ({
-                label: status,
+                label: t(renterStatusKey(status)),
                 value: status,
               })),
             ]}
@@ -491,7 +513,7 @@ export default function BronlarTable() {
             onClick={confirmClearPage}
             className="!h-10 shrink-0 !rounded-xl !border-0 !bg-red-600 !px-3.5 !text-[12px] !font-semibold !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
           >
-            Tozalash
+            {t("common.clear")}
           </Button>
         </div>
       </div>
@@ -499,11 +521,11 @@ export default function BronlarTable() {
       <div className="w-full min-w-0 space-y-2 md:hidden">
           {isLoading ? (
             <div className="rounded-2xl border border-[#e5e9e7] bg-white py-8 text-center text-sm text-[#8d9892]">
-              Bronlar yuklanmoqda...
+              {t("bookings.loading")}
             </div>
           ) : filteredBronlar.length === 0 ? (
             <div className="rounded-2xl border border-[#e5e9e7] bg-white py-8 text-center text-sm text-[#8d9892]">
-              Hozircha bronlar mavjud emas
+              {t("bookings.empty")}
             </div>
           ) : (
             filteredBronlar.map((record) => (
@@ -528,7 +550,7 @@ export default function BronlarTable() {
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <p className="truncate text-[10px] text-[#8d9892]">
-                        {record.companyName || "Kompaniya"}
+                        {record.companyName || t("details.company")}
                       </p>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold ring-1 ring-inset ${
@@ -536,7 +558,7 @@ export default function BronlarTable() {
                           "bg-[#eef2f0] text-[#5a675f] ring-[#d7ddd9]"
                         }`}
                       >
-                        {record.status}
+                        {t(renterStatusKey(record.status))}
                       </span>
                     </div>
                   </div>
@@ -546,7 +568,7 @@ export default function BronlarTable() {
 
                 <div className="mt-2 grid grid-cols-2 gap-1.5">
                   <div className="min-w-0 rounded-lg border border-[#e5e9e7] px-2 py-1.5">
-                    <p className="text-[9px] text-[#8d9892]">Boshlanishi</p>
+                    <p className="text-[9px] text-[#8d9892]">{t("bk.start")}</p>
                     <p className="text-[11px] font-bold text-[#00863e]">
                       {record.startDate}
                     </p>
@@ -604,10 +626,10 @@ export default function BronlarTable() {
           pagination={{
             pageSize: 8,
             showSizeChanger: false,
-            showTotal: (count) => `Jami ${count} ta bron`,
+            showTotal: (count) => t("bk.totalN", { n: count }),
           }}
           locale={{
-            emptyText: "Hozircha bronlar mavjud emas",
+            emptyText: t("bookings.empty"),
           }}
           className="[&_.ant-table-thead>tr>th]:!bg-[#f6faf7] [&_.ant-table-thead>tr>th]:!font-semibold [&_.ant-table-thead>tr>th]:!text-[#6d7a73] [&_.ant-pagination]:!px-4 [&_.ant-pagination]:!py-3"
           rowClassName="hover:!bg-[#f8fbf9]"
@@ -617,16 +639,15 @@ export default function BronlarTable() {
       {/* Baholash modal */}
       <Modal
         open={Boolean(ratingTarget)}
-        title="Kompaniyani baholash"
-        okText="Yulduz qo‘yish"
-        cancelText="Bekor qilish"
+        title={t("rb.rate")}
+        okText={t("rb.rate")}
+        cancelText={t("details.authCancel")}
         confirmLoading={rateBooking.isPending}
         onOk={handleRateSubmit}
         onCancel={() => setRatingTarget(null)}
       >
         <p className="mb-3 text-sm text-[#6d7a73]">
-          {ratingTarget?.companyName || "Kompaniya"} xizmatini 1 dan 5 gacha
-          baholang. Baho kompaniya reytingiga qo‘shiladi.
+          {ratingTarget?.companyName || t("details.company")}
         </p>
 
         <Rate value={stars} onChange={setStars} />

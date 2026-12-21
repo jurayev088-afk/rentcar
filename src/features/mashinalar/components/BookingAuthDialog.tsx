@@ -1,6 +1,7 @@
 "use client";
 
 import { bookingAuthHref } from "@/src/features/login/authDestination";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 import { Modal } from "antd";
 import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
@@ -16,15 +17,16 @@ export default function BookingAuthDialog({
   onCancel: () => void;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
 
   return (
     <Modal
       open={open}
       centered
       width={440}
-      title="Bron qilish uchun hisob kerak"
-      okText="Ro‘yxatdan o‘tish"
-      cancelText="Bekor qilish"
+      title={t("details.authTitle")}
+      okText={t("details.authOk")}
+      cancelText={t("details.authCancel")}
       onOk={() => router.push(bookingAuthHref("register", carId))}
       onCancel={onCancel}
     >
@@ -33,14 +35,12 @@ export default function BookingAuthDialog({
           <LockKeyhole size={19} aria-hidden="true" />
         </span>
         <div className="text-sm leading-6 text-slate-600">
-          <p className="m-0">
-            Mashinani bron qilish uchun avval mijoz sifatida ro‘yxatdan o‘ting.
-          </p>
+          <p className="m-0">{t("details.authBody")}</p>
           <Link
             href={bookingAuthHref("login", carId)}
             className="mt-2 inline-block font-semibold text-emerald-700 underline"
           >
-            Hisobingiz bormi? Kirish
+            {t("details.authLogin")}
           </Link>
         </div>
       </div>

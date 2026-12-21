@@ -4,7 +4,9 @@ import { StyleProvider } from "@ant-design/cssinjs";
 import { App, ConfigProvider, theme as antdTheme } from "antd";
 import { useEffect, type ReactNode } from "react";
 import uzUZ from "antd/locale/uz_UZ";
+import ruRU from "antd/locale/ru_RU";
 import { useAppTheme } from "./ThemeProvider";
+import { useLocale } from "@/src/i18n/LocaleProvider";
 
 const popupToBody = () => document.body;
 
@@ -58,6 +60,7 @@ function closeOpenSelects() {
 
 export default function AntdProvider({ children }: { children: ReactNode }) {
   const { theme } = useAppTheme();
+  const { locale } = useLocale();
   const dark = theme === "dark";
 
   useEffect(() => {
@@ -129,7 +132,7 @@ export default function AntdProvider({ children }: { children: ReactNode }) {
   return (
     <StyleProvider layer>
       <ConfigProvider
-        locale={uzUZ}
+        locale={locale === "ru" ? ruRU : uzUZ}
         getPopupContainer={popupToBody}
         theme={{
           algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
