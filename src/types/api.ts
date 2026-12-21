@@ -132,6 +132,7 @@ export type ApiCar = {
   engineCapacity?: number | null;
   engineVolume?: number | string | null;
   minDays?: number | null;
+  dailyKmLimit?: number | null;
   phone?: string | null;
   bookingsCount?: number;
   viewsCount?: number;

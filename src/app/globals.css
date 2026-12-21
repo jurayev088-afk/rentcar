@@ -392,6 +392,14 @@ button:disabled,
       transform 0.18s ease,
       opacity 0.18s ease;
   }
+
+  body.add-car-open {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
 }
 
 /* Desktop: sahifa scroll (ichki overflow YO‘Q) */
@@ -988,13 +996,13 @@ button:disabled,
 @media (max-width: 1023px) {
   .rent-picker-popup.ant-picker-dropdown {
     position: fixed !important;
-    left: 12px !important;
-    right: 12px !important;
+    left: 50% !important;
+    right: auto !important;
     top: auto !important;
     bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 12px) !important;
-    transform: none !important;
-    width: auto !important;
-    max-width: none !important;
+    transform: translateX(-50%) !important;
+    width: 70% !important;
+    max-width: 70vw !important;
     z-index: 100050 !important;
     pointer-events: auto !important;
   }
@@ -1002,6 +1010,14 @@ button:disabled,
   .rent-picker-popup .ant-picker-panel-container {
     width: 100% !important;
     max-width: 100% !important;
+  }
+
+  .rent-picker-month-select {
+    width: 86px !important;
+  }
+
+  .rent-picker-year-select {
+    width: 72px !important;
   }
 
   .rent-picker-popup .ant-picker-panel-layout,
@@ -1500,6 +1516,10 @@ html.theme-dark .rent-bron-input.ant-input-affix-wrapper input {
 
 html.theme-dark .rent-bron-form .rent-time-section {
   border-top-color: #2a3a32 !important;
+}
+
+html.theme-dark .rent-time-field__label {
+  color: #ffffff !important;
 }
 
 html.theme-dark .rent-bron-form .rent-time-boxes,

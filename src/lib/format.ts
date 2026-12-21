@@ -190,3 +190,17 @@ export function monthBucketsFromBookings(
     raw: b.raw,
   }));
 }
+
+/** Kunlik km limiti. Bo‘sh/0 = limitsiz */
+export function formatDailyKmLimit(limit?: number | null) {
+  const n = Number(limit);
+  if (!Number.isFinite(n) || n <= 0) return "Limitsiz";
+  return `${Math.round(n)} km`;
+}
+
+/** Garov. Bo‘sh/0 = garovsiz */
+export function formatDeposit(value?: number | string | null) {
+  const n = toMoneyNumber(value, 0);
+  if (!Number.isFinite(n) || n <= 0) return "Garovsiz";
+  return `${formatMoneyAmount(n)} so‘m`;
+}

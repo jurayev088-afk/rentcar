@@ -130,6 +130,7 @@ export interface Car {
   fuel: string;
   images: any[];
   minDays: number;
+  dailyKmLimit?: number | null;
   model: string;
   number: string;
   oldPrice: number;

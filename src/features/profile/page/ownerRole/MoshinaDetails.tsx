@@ -21,7 +21,7 @@ import {
 import Link from "next/link";
 import SafeImage from "@/src/components/SafeImage";
 import { useCar } from "@/src/hooks/use-cars";
-import { formatMoneyAmount } from "@/src/lib/format";
+import { formatDailyKmLimit, formatDeposit, formatMoneyAmount } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 
 export default function MoshinaDetails() {
@@ -256,9 +256,9 @@ export default function MoshinaDetails() {
           <div className="mt-auto pt-6">
             <div className="flex items-center justify-between rounded-2xl bg-[#eaf6ef] p-4">
               <div>
-                <p className="text-sm text-[#2f6b49]">Depozit</p>
+                <p className="text-sm text-[#2f6b49]">Garov</p>
                 <p className="mt-1 font-bold text-[#00863e]">
-                  {formatPrice(car.deposit)} so&apos;m
+                  {formatDeposit(car.deposit)}
                 </p>
               </div>
               <Wallet size={25} className="text-[#00863e]" />
@@ -303,7 +303,8 @@ export default function MoshinaDetails() {
           <div className="mt-5 space-y-4">
             {[
               ["Minimal ijara muddati", `${car.minDays} kun`],
-              ["Depozit", `${formatPrice(car.deposit)} so'm`],
+              ["Km", formatDailyKmLimit(car.dailyKmLimit)],
+              ["Garov", formatDeposit(car.deposit)],
               ["Davlat raqami", car.number],
               ["Manzil", car.address],
             ].map(([label, value]) => (

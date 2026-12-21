@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "./api-error";
 import api from "../services/api";
 
 type MediaUploadResult = {
@@ -24,8 +25,8 @@ function publicMediaUrl(url: string) {
     const path = parsed.pathname.startsWith("/uploads/")
       ? `${parsed.pathname}${parsed.search}`
       : "";
-    const localHost = /^(localhost|127\.0\.0\.1)$/i.test(parsed.hostname);
-    if (localHost && path && pageIsLocal()) {
+    const localHost = isLocalHostname(parsed.hostname);
+    if (localHost && path) {
       return `${apiOrigin}${path}`;
     }
   } catch {
@@ -43,17 +44,22 @@ function urlFromUploadPayload(data: unknown): string {
   return typeof url === "string" ? url.trim() : "";
 }
 
-/** Serverga yozilgan rasm (blob/data/localhost productionda emas) */
+/** Serverga yozilgan rasm (blob/data emas). Lokal /uploads localhostda ruxsat. */
 export function isPersistedMediaUrl(value?: string | null): boolean {
   const v = value?.trim() ?? "";
   if (!v || v === "null" || v === "undefined") return false;
   if (v.startsWith("blob:") || v.startsWith("data:")) return false;
-  if (v.startsWith("/uploads/")) return pageIsLocal();
+  if (v.startsWith("/uploads/")) return true;
   try {
     const parsed = new URL(v);
     if (!/^https?:$/i.test(parsed.protocol)) return false;
-    if (isLocalHostname(parsed.hostname)) return false;
-    return parsed.pathname.startsWith("/uploads/") || /\.(webp|jpe?g|png|avif)$/i.test(parsed.pathname);
+    const onUploads = parsed.pathname.startsWith("/uploads/");
+    const hasImageExt = /\.(webp|jpe?g|png|avif|heic|heif)$/i.test(
+      parsed.pathname,
+    );
+    if (!onUploads && !hasImageExt) return false;
+    if (isLocalHostname(parsed.hostname)) return pageIsLocal() && onUploads;
+    return true;
   } catch {
     return false;
   }
@@ -63,10 +69,25 @@ export function isPersistedMediaUrl(value?: string | null): boolean {
 export async function uploadImageFile(file: File): Promise<string> {
   const form = new FormData();
   form.append("file", file, file.name || "image.jpg");
-  const { data } = await api.post<MediaUploadResult>("/media/yuklash", form);
+  let data: unknown;
+  try {
+    ({ data } = await api.post<MediaUploadResult>("/media/yuklash", form));
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Rasm CDN ga saqlanmadi"));
+  }
   const url = publicMediaUrl(urlFromUploadPayload(data));
-  if (!isPersistedMediaUrl(url) || /localhost|127\.0\.0\.1/i.test(url)) {
+  if (!isPersistedMediaUrl(url)) {
     throw new Error("Rasm CDN ga saqlanmadi");
+  }
+  try {
+    const host = new URL(url, "http://localhost").hostname;
+    if (!pageIsLocal() && isLocalHostname(host)) {
+      throw new Error("Rasm CDN ga saqlanmadi");
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message === "Rasm CDN ga saqlanmadi") {
+      throw error;
+    }
   }
   return url;
 }

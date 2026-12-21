@@ -111,6 +111,7 @@ export function mapApiCarToUi(car: ApiCar): Car {
     fuel: car.fuelType || "",
     images,
     minDays: car.minDays ?? 1,
+    dailyKmLimit: car.dailyKmLimit ?? null,
     model: car.model,
     number: car.plateNumber || "",
     oldPrice: toMoneyNumber(car.oldPrice),

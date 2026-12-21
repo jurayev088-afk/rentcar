@@ -19,6 +19,8 @@ import { useCar } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import {
   COMPANY_CONFIRM_WAIT_LABEL,
+  formatDailyKmLimit,
+  formatDeposit,
   formatMoney,
   formatRentalPeriod,
 } from "@/src/lib/format";
@@ -628,9 +630,14 @@ export default function CarDetails() {
                   value={`${car.minDays} kun`}
                 />
                 <InfoRow
+                  icon={Gauge}
+                  label="Km"
+                  value={formatDailyKmLimit(car.dailyKmLimit)}
+                />
+                <InfoRow
                   icon={Wallet}
-                  label="Depozit"
-                  value={formatPrice(car.deposit)}
+                  label="Garov"
+                  value={formatDeposit(car.deposit)}
                 />
                 <InfoRow
                   icon={Hash}

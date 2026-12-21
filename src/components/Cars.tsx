@@ -25,6 +25,8 @@ import { useUser } from "../constants/UseMeContext";
 import { brandLabel, resolveMediaUrl } from "../lib/media";
 import {
   COMPANY_CONFIRM_WAIT_LABEL,
+  formatDailyKmLimit,
+  formatDeposit,
   formatMoneyAmount,
   formatRentalPeriod,
 } from "../lib/format";
@@ -318,9 +320,9 @@ export function CarCard({
 
           <div className="mt-2 space-y-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">Minimal:</span>
+              <span className="text-[11px] text-[#8a9690]">Km:</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">
-                {car.minDays || 1} kun
+                {formatDailyKmLimit(car.dailyKmLimit)}
               </span>
             </div>
             
@@ -334,7 +336,7 @@ export function CarCard({
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] text-[#8a9690]">Garov:</span>
               <span className="text-[12px] font-bold text-[#1a1a1a]">
-                {deposit > 0 ? `${formatPrice(deposit)} so‘m` : "—"}
+                {formatDeposit(deposit)}
               </span>
             </div>
             {occupancyNote ? (
@@ -509,7 +511,9 @@ export function CarCard({
                     </span>
                   </>
                 ) : (
-                  <span className="text-[12px] font-bold text-[#8a9690]">—</span>
+                  <span className="text-[12px] font-bold text-[#1a1a1a]">
+                    Garovsiz
+                  </span>
                 )}
               </p>
             </div>

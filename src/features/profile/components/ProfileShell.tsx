@@ -19,14 +19,12 @@ export default function ProfileShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:flex-row">
-      {!hub && !addCar ? <SidebarProfile /> : null}
+      {!addCar ? <SidebarProfile /> : null}
       <main
         className={`min-w-0 flex-1 ${
           addCar
             ? "p-0 lg:ml-0"
-            : `px-3 pb-6 pt-3 sm:px-5 sm:pb-8 sm:pt-4 ${
-                hub ? "lg:px-7 lg:py-7" : "lg:ml-72 lg:px-7 lg:py-7"
-              }`
+            : `px-3 pb-6 pt-3 sm:px-5 sm:pb-8 sm:pt-4 lg:ml-72 lg:px-7 lg:py-7`
         }`}
       >
         {!hub && !addCar ? <ProfileSubHeader /> : null}

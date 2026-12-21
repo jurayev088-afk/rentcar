@@ -17,6 +17,7 @@ import {
   Plus,
   ShieldCheck,
   UserRound,
+  Wallet,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
 import { useCompanyBookings, useMyBookings } from "@/src/hooks/use-bookings";
@@ -35,6 +36,12 @@ import {
   shikoyatFingerprint,
   shikoyatIsAttention,
 } from "@/src/lib/hub-unseen";
+import {
+  EARNING_BOOKING_STATUSES,
+  formatMoney,
+  monthBucketsFromBookings,
+  toMoneyNumber,
+} from "@/src/lib/format";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 import CompanyPendingBanner from "./CompanyPendingBanner";
 
@@ -159,6 +166,30 @@ export default function ProfileHub({
       shikoyatIsAttention,
     );
   }, [hubSeenReady, user?.id, shikoyatlarQuery.data?.items]);
+
+  const bookingItems =
+    variant === "owner"
+      ? (companyBookingsQuery.data?.items ?? [])
+      : (myBookingsQuery.data?.items ?? []);
+
+  const finance = useMemo(() => {
+    const now = Date.now();
+    const earned = bookingItems
+      .filter((b) =>
+        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
+      )
+      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
+    const active = bookingItems.filter(
+      (b) =>
+        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
+        new Date(b.endAt).getTime() >= now,
+    ).length;
+    const pendingCount = bookingItems.filter(
+      (b) => b.status === "PENDING_COMPANY",
+    ).length;
+    const chart = monthBucketsFromBookings(bookingItems, { months: 6 });
+    return { earned, active, pendingCount, chart };
+  }, [bookingItems]);
 
   const yordamBadge = useMemo(() => {
     if (!hubSeenReady || !user?.id) return 0;
@@ -379,6 +410,77 @@ export default function ProfileHub({
           Mashina qo‘shish
         </Link>
       ) : null}
+
+      <section className="mt-3 rounded-[22px] border border-[#e5e9e7] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-bold text-[#1f2d25]">Statistika</h2>
+            <p className="mt-0.5 text-[12px] font-medium text-[#6d7a73]">
+              {variant === "owner"
+                ? "Tasdiqlangan bronlar bo‘yicha daromad"
+                : "Tasdiqlangan bronlar bo‘yicha xarajat"}
+            </p>
+          </div>
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#eaf6ef] text-[#00863e]">
+            <Wallet className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+            <p className="text-[11px] font-medium text-[#6d7a73]">
+              {variant === "owner" ? "Jami daromad" : "Jami xarajat"}
+            </p>
+            <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
+              {formatMoney(finance.earned)}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+            <p className="text-[11px] font-medium text-[#6d7a73]">
+              {variant === "owner" ? "Faol bronlar" : "Faol ijaralar"}
+            </p>
+            <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
+              {finance.active}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+            <p className="text-[11px] font-medium text-[#6d7a73]">Kutilayotgan</p>
+            <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
+              {finance.pendingCount}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+            <p className="text-[11px] font-medium text-[#6d7a73]">
+              {variant === "owner" ? "Mashinalar" : "Bronlar"}
+            </p>
+            <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
+              {variant === "owner" ? listingsCount : bookingItems.length}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 flex h-[92px] items-end justify-between gap-1.5">
+          {finance.chart.map((item, index) => (
+            <div
+              key={`${item.month}-${index}`}
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+              title={
+                item.raw > 0
+                  ? `${item.month}: ${formatMoney(item.raw)}`
+                  : `${item.month}: 0`
+              }
+            >
+              <span
+                className="w-full max-w-[18px] rounded-t-md bg-[#00863e]"
+                style={{ height: `${item.amountPct || 6}%` }}
+              />
+              <span className="text-[9px] font-semibold text-[#6d7a73]">
+                {item.month}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         {group3.map((row, i) => (

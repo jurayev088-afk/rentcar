@@ -291,6 +291,7 @@ type Draft = {
   price?: number;
   deposit?: number;
   minDays: number;
+  dailyKmLimit?: number;
   description?: string;
   rules?: string;
   phone?: string;
@@ -361,15 +362,21 @@ const STEPS: { id: StepId; title: string; question: string }[] = [
   },
 ];
 
+const TAP_MOVE_PX = 12;
+
+const FIELD_SEL =
+  "input, textarea, [contenteditable='true'], .ant-input-number, .ant-input-number-input, .ant-input, .ant-input-affix-wrapper, .ant-select-selector";
+
+function isFieldTarget(target: EventTarget | null) {
+  return target instanceof HTMLElement && Boolean(target.closest(FIELD_SEL));
+}
+
 /** Input focusini saqlash — chip/switch bosilganda klaviatura yopilmasin */
 function keepKeyboard(e: { preventDefault: () => void; target: EventTarget | null }) {
   const t = e.target;
   if (!(t instanceof HTMLElement)) return;
-  if (
-    t.closest(
-      "input, textarea, .ant-input-number-input, .ant-select-selector, [contenteditable='true']",
-    )
-  ) {
+  if (t.closest("[data-pick-list]")) return;
+  if (t.closest(FIELD_SEL)) {
     return;
   }
   if (
@@ -401,11 +408,39 @@ function PickList({
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const openedAtRef = useRef(0);
+  const listTouch = useRef<{
+    pointerId: number;
+    y: number;
+    moved: boolean;
+  } | null>(null);
   const selected = items.find((item) => item.value === value);
   const query = q.trim().toLowerCase();
   const filtered = query
     ? items.filter((item) => item.label.toLowerCase().includes(query))
     : items;
+
+  const openList = () => {
+    if (open) return;
+    openedAtRef.current = Date.now();
+    listTouch.current = null;
+    setOpen(true);
+    setQ("");
+  };
+
+  const selectItem = (itemValue: string) => {
+    if (Date.now() - openedAtRef.current < 280) return;
+    if (listTouch.current?.moved) return;
+    onChange(itemValue);
+    setOpen(false);
+    setQ("");
+    window.setTimeout(() => {
+      inputRef.current?.blur();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    }, 0);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -429,28 +464,41 @@ function PickList({
       className={`relative ${disabled ? "pointer-events-none opacity-50" : ""}`}
     >
       <input
+        ref={inputRef}
         type="search"
         inputMode="search"
         autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
         disabled={disabled}
         placeholder={placeholder}
         value={open ? q : selected?.label ?? ""}
-        onFocus={() => {
-          setOpen(true);
-          setQ("");
-        }}
-        onClick={() => {
-          setOpen(true);
-          setQ("");
-        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerUp={(e) => e.stopPropagation()}
+        onFocus={openList}
+        onClick={openList}
         onChange={(e) => {
           setOpen(true);
           setQ(e.target.value);
         }}
-        className="h-12 w-full rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-[15px] text-[#1f2d25] outline-none ring-0 placeholder:text-[#9aa59e] focus:border-[#00863e]"
+        className="h-11 w-full rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-[16px] text-[#1f2d25] outline-none ring-0 placeholder:text-[#9aa59e] focus:border-[#00863e]"
       />
       {open ? (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-[min(38vh,260px)] overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)]">
+        <div
+          data-pick-list
+          className="relative z-30 mt-2 max-h-[min(32dvh,220px)] overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)] [-webkit-overflow-scrolling:touch]"
+          style={{ touchAction: "pan-y" }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => {
+            const touch = listTouch.current;
+            if (!touch || touch.pointerId !== e.pointerId) return;
+            if (Math.abs(e.clientY - touch.y) > TAP_MOVE_PX) touch.moved = true;
+          }}
+          onPointerCancel={() => {
+            listTouch.current = null;
+          }}
+        >
           {loading ? (
             <p className="m-0 px-3 py-4 text-sm text-[#6d7a73]">Yuklanmoqda...</p>
           ) : filtered.length === 0 ? (
@@ -463,18 +511,27 @@ function PickList({
               return (
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={active}
                   key={item.value}
                   onPointerDown={(e) => {
+                    e.stopPropagation();
+                    if (e.pointerType !== "touch") e.preventDefault();
+                    listTouch.current = {
+                      pointerId: e.pointerId,
+                      y: e.clientY,
+                      moved: false,
+                    };
+                  }}
+                  onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    onChange(item.value);
-                    setOpen(false);
-                    setQ("");
+                    selectItem(item.value);
                   }}
-                  className={`flex w-full items-center border-b border-[#eef2f0] px-3 py-3 text-left text-[15px] last:border-b-0 ${
+                  className={`flex w-full cursor-pointer items-center border-b border-[#eef2f0] px-3 py-2.5 text-left text-[15px] last:border-b-0 ${
                     active
                       ? "bg-[#eaf6ef] font-semibold text-[#00863e]"
-                      : "bg-white text-[#1f2d25] active:bg-[#f4f6f5]"
+                      : "bg-white text-[#1f2d25]"
                   }`}
                 >
                   {item.label}
@@ -568,9 +625,11 @@ export default function AddCar() {
     airCondition: true,
     condition: "A'lo",
     minDays: 1,
+    dailyKmLimit: undefined,
     phone: companyPhoneDisplay || undefined,
   });
   const [depositEnabled, setDepositEnabled] = useState(false);
+  const [kmLimitEnabled, setKmLimitEnabled] = useState(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [saving, setSaving] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
@@ -727,6 +786,10 @@ export default function AddCar() {
       price: editingCar.price,
       deposit: editingCar.deposit || undefined,
       minDays: editingCar.minDays ?? 1,
+      dailyKmLimit:
+        editingCar.dailyKmLimit && editingCar.dailyKmLimit > 0
+          ? Number(editingCar.dailyKmLimit)
+          : undefined,
       description: editingCar.description,
       rules: editingCar.rules,
       phone: editingCar.phone
@@ -734,6 +797,7 @@ export default function AddCar() {
         : companyPhoneDisplay || undefined,
     });
     setDepositEnabled(Boolean(editingCar.deposit));
+    setKmLimitEnabled(Boolean(editingCar.dailyKmLimit && editingCar.dailyKmLimit > 0));
     setFileList(images);
     setPhoneTouched(true);
     setStepIndex(0);
@@ -753,6 +817,11 @@ export default function AddCar() {
   ]);
 
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const tapStartRef = useRef<{
+    x: number;
+    y: number;
+    skipDismiss: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const isMobile = window.matchMedia("(max-width: 639px)").matches;
@@ -762,33 +831,64 @@ export default function AddCar() {
     document.body.style.overflow = "hidden";
     document.body.classList.add("add-car-open");
 
-    const isField = (el: EventTarget | null) => {
-      if (!(el instanceof HTMLElement)) return false;
-      return Boolean(
-        el.closest(
-          "input, textarea, [contenteditable='true'], .ant-input-number-input",
-        ),
-      );
+    const isField = (el: EventTarget | null) => isFieldTarget(el);
+
+    const lockPageScroll = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     };
 
     const onFocusIn = (event: FocusEvent) => {
       if (!isField(event.target)) return;
       setKeyboardOpen(true);
+      lockPageScroll();
+      requestAnimationFrame(lockPageScroll);
     };
     const onFocusOut = () => {
       window.setTimeout(() => {
         if (!isField(document.activeElement)) setKeyboardOpen(false);
-      }, 50);
+      }, 400);
+    };
+
+    let padShrinkTimer = 0;
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const scroller = scrollRef.current;
+      if (inset > 80) {
+        window.clearTimeout(padShrinkTimer);
+        document.body.classList.add("keyboard-open");
+        lockPageScroll();
+        if (scroller) scroller.style.paddingBottom = `${Math.round(inset) + 12}px`;
+        return;
+      }
+      padShrinkTimer = window.setTimeout(() => {
+        const now = window.visualViewport;
+        const nowInset = now
+          ? Math.max(0, window.innerHeight - now.height - now.offsetTop)
+          : 0;
+        if (nowInset > 80) return;
+        document.body.classList.remove("keyboard-open");
+        if (scroller) scroller.style.paddingBottom = "16px";
+      }, 400);
     };
 
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
+    window.visualViewport?.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("scroll", syncViewport);
+    syncViewport();
     return () => {
+      window.clearTimeout(padShrinkTimer);
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("add-car-open");
       document.body.classList.remove("keyboard-open");
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("scroll", syncViewport);
     };
   }, []);
 
@@ -800,6 +900,9 @@ export default function AddCar() {
 
   const step = STEPS[stepIndex];
   const progress = ((stepIndex + 1) / STEPS.length) * 100;
+  const hideThreadForKeyboard =
+    keyboardOpen &&
+    (step.id === "brand" || step.id === "model" || step.id === "place");
 
   const colorOptions = useMemo(() => {
     if (draft.color && !CAR_COLORS.some((c) => c.label === draft.color)) {
@@ -844,6 +947,10 @@ export default function AddCar() {
       case "price":
         return draft.price != null
           ? `${formatMoneyAmount(draft.price)} so‘m / kun${
+              kmLimitEnabled && draft.dailyKmLimit
+                ? ` · ${draft.dailyKmLimit} km/kun`
+                : ""
+            }${
               depositEnabled && draft.deposit
                 ? ` · garov ${formatMoneyAmount(draft.deposit)}`
                 : ""
@@ -921,7 +1028,7 @@ export default function AddCar() {
     if (!(target instanceof HTMLElement)) return;
     if (
       target.closest(
-        "input, textarea, button, a, label, [data-addcar-footer], .ant-upload, .ant-select, [role='button']",
+        `${FIELD_SEL}, button, a, label, [data-addcar-footer], [data-pick-list], .ant-upload, .ant-select, [role='button'], [role='option']`,
       )
     ) {
       return;
@@ -979,10 +1086,16 @@ export default function AddCar() {
       lng: validCoord(draft.lng, 180),
       dailyPrice: Number(draft.price),
       deposit:
-        depositEnabled && draft.deposit != null
+        depositEnabled && draft.deposit != null && Number(draft.deposit) > 0
           ? Number(draft.deposit)
-          : undefined,
+          : null,
       minDays: draft.minDays != null ? Number(draft.minDays) : 1,
+      dailyKmLimit:
+        kmLimitEnabled &&
+        draft.dailyKmLimit != null &&
+        Number(draft.dailyKmLimit) > 0
+          ? Number(draft.dailyKmLimit)
+          : null,
       rules: draft.rules ? String(draft.rules) : undefined,
       description: draft.description ? String(draft.description) : undefined,
       phone: draft.phone ? toE164Uz(String(draft.phone)) || undefined : undefined,
@@ -1077,7 +1190,7 @@ export default function AddCar() {
       className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#f4f6f5] max-sm:fixed max-sm:inset-x-0 max-sm:top-[56px] max-sm:bottom-0 max-sm:z-[60] max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[#e6ebe8] sm:bg-white sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
-      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-2.5 sm:rounded-t-2xl">
+      <header className="shrink-0 border-b border-[#e8ecea] bg-white px-3 py-1.5 sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -1086,19 +1199,17 @@ export default function AddCar() {
               e.stopPropagation();
               goBack();
             }}
-            className="relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
+            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
             aria-label="Orqaga"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div className="text-center">
-            <h1 className="text-base font-bold text-[#1f2d25]">
-              {isEdit ? "Tahrirlash" : "Mashina joylash"}
-            </h1>
-            <p className="text-[11px] font-medium text-[#7a8780]">
-              {stepIndex + 1}-qadam / {STEPS.length}
-            </p>
-          </div>
+          <h1 className="text-center text-[13px] font-bold leading-tight text-[#1f2d25]">
+            {isEdit ? "Tahrirlash" : "Mashina joylash"}
+            <span className="ml-1.5 font-medium text-[#7a8780]">
+              {stepIndex + 1}/{STEPS.length}
+            </span>
+          </h1>
           <button
             type="button"
             onPointerDown={(e) => {
@@ -1106,53 +1217,65 @@ export default function AddCar() {
               e.stopPropagation();
               router.push("/profile/owner/moshinalarim");
             }}
-            className="relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
+            className="relative z-10 flex h-8 w-8 touch-manipulation items-center justify-center rounded-full text-[#1f2d25] hover:bg-[#f0f3f1]"
             aria-label="Yopish"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#e8eeea]">
+        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#e8eeea]">
           <div
             className="h-full rounded-full bg-[#00863e] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
-        </div>
-        <div className="mt-2 flex gap-1 overflow-hidden">
-          {STEPS.map((s, i) => (
-            <div
-              key={s.id}
-              className={`h-1 flex-1 rounded-full ${
-                i <= stepIndex ? "bg-[#00863e]" : "bg-[#dde5e0]"
-              }`}
-            />
-          ))}
         </div>
       </header>
 
       {/* Chat thread */}
       <div
         ref={scrollRef}
-        onPointerDown={dismissKeyboard}
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [-webkit-overflow-scrolling:touch]"
-        style={{ paddingBottom: 20 }}
+        onPointerDown={(event) => {
+          tapStartRef.current = {
+            x: event.clientX,
+            y: event.clientY,
+            skipDismiss: isFieldTarget(event.target),
+          };
+        }}
+        onPointerUp={(event) => {
+          const start = tapStartRef.current;
+          tapStartRef.current = null;
+          if (!start || start.skipDismiss) return;
+          const moved = Math.hypot(
+            event.clientX - start.x,
+            event.clientY - start.y,
+          );
+          if (moved > TAP_MOVE_PX) return;
+          dismissKeyboard(event);
+        }}
+        onPointerCancel={() => {
+          tapStartRef.current = null;
+        }}
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 [-webkit-overflow-scrolling:touch]"
+        style={{ paddingBottom: 16 }}
       >
-        {user?.companyName && (
-          <p className="text-center text-xs font-medium text-[#6d7a73]">
+        {user?.companyName && !hideThreadForKeyboard ? (
+          <p className="text-center text-[11px] font-medium text-[#6d7a73]">
             {user.companyName} · sodda joylash
           </p>
-        )}
+        ) : null}
 
-        {STEPS.slice(0, stepIndex).map((s, i) => {
-          const text = answerText(s.id);
-          if (!text) return null;
-          return (
-            <div key={s.id} className="space-y-2">
-              <BotBubble>{s.question}</BotBubble>
-              <UserBubble text={text} onEdit={() => jumpTo(i)} />
-            </div>
-          );
-        })}
+        {!hideThreadForKeyboard
+          ? STEPS.slice(0, stepIndex).map((s, i) => {
+              const text = answerText(s.id);
+              if (!text) return null;
+              return (
+                <div key={s.id} className="space-y-2">
+                  <BotBubble>{s.question}</BotBubble>
+                  <UserBubble text={text} onEdit={() => jumpTo(i)} />
+                </div>
+              );
+            })
+          : null}
 
         <div
           className="space-y-3"
@@ -1259,15 +1382,19 @@ export default function AddCar() {
                         onClick={() =>
                           setDraft((d) => ({ ...d, color: color.label }))
                         }
-                        className={`flex items-center gap-1.5 rounded-xl border px-2 py-2 text-[12px] font-semibold transition ${
+                        className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-[13px] font-semibold transition ${
                           active
                             ? "border-[#00863e] bg-[#eaf6ef] text-[#00863e]"
-                            : "border-[#e6ebe8] bg-white text-[#38443d] hover:border-[#c6d5cc]"
+                            : "border-[#e6ebe8] bg-white text-[#1f2d25] hover:border-[#c6d5cc]"
                         }`}
                       >
                         <span
-                          className="h-4 w-4 shrink-0 rounded-full border border-black/15"
-                          style={{ background: color.hex }}
+                          className="h-6 w-6 shrink-0 rounded-full ring-1 ring-black/20"
+                          style={{
+                            backgroundColor: color.hex,
+                            boxShadow:
+                              "inset 0 0 0 1px rgba(255,255,255,0.35), 0 1px 3px rgba(0,0,0,0.28)",
+                          }}
                         />
                         <span className="truncate">{color.label}</span>
                       </button>
@@ -1469,8 +1596,10 @@ export default function AddCar() {
                 <InputNumber
                   size="large"
                   className="w-full"
+                  controls={false}
                   min={1000}
                   placeholder="Masalan: 500000"
+                  onPointerDown={(e) => e.stopPropagation()}
                   value={draft.price}
                   formatter={(value) =>
                     value
@@ -1510,9 +1639,58 @@ export default function AddCar() {
                 onPointerDown={(e) => e.preventDefault()}
               >
                 <div>
+                  <p className="text-sm font-semibold text-[#1f2d25]">
+                    Kunlik km limiti
+                  </p>
+                  <p className="text-[11px] text-[#6d7a73]">
+                    Yoqmasangiz — limitsiz
+                  </p>
+                </div>
+                <Switch
+                  checked={kmLimitEnabled}
+                  onChange={(checked) => {
+                    setKmLimitEnabled(checked);
+                    if (!checked) {
+                      setDraft((d) => ({ ...d, dailyKmLimit: undefined }));
+                    }
+                  }}
+                />
+              </div>
+              {kmLimitEnabled && (
+                <InputNumber
+                  size="large"
+                  className="w-full"
+                  controls={false}
+                  min={1}
+                  placeholder="Kunlik km"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  value={draft.dailyKmLimit}
+                  formatter={(value) =>
+                    value
+                      ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+                      : ""
+                  }
+                  parser={(value) =>
+                    Number(value?.replace(/\s/g, "") || 0) as unknown as 1
+                  }
+                  onChange={(v) =>
+                    setDraft((d) => ({
+                      ...d,
+                      dailyKmLimit:
+                        v == null || Number(v) <= 0 ? undefined : Number(v),
+                    }))
+                  }
+                />
+              )}
+              <div
+                className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"
+                onMouseDown={(e) => e.preventDefault()}
+                onPointerDown={(e) => e.preventDefault()}
+              >
+                <div>
                   <p className="text-sm font-semibold text-[#1f2d25]">Garov</p>
                   <p className="text-[11px] text-[#6d7a73]">
-                    Kerak bo‘lsa yoqing
+                    Yoqmasangiz — garov yo‘q
                   </p>
                 </div>
                 <Switch
@@ -1529,8 +1707,10 @@ export default function AddCar() {
                 <InputNumber
                   size="large"
                   className="w-full"
+                  controls={false}
                   min={0}
                   placeholder="Garov miqdori"
+                  onPointerDown={(e) => e.stopPropagation()}
                   value={draft.deposit}
                   formatter={(value) =>
                     value
@@ -1667,7 +1847,7 @@ export default function AddCar() {
       <div
         data-addcar-footer
         className={`relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl ${
-          keyboardOpen ? "hidden" : ""
+          hideThreadForKeyboard ? "hidden" : ""
         }`}
       >
         {step.id === "extra" ? (
