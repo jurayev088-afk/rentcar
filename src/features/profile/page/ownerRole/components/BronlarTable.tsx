@@ -129,7 +129,20 @@ export default function BronlarTable() {
   const rejectBooking = useRejectBooking();
   const hideBookings = useHideCompanyBookings();
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => {
+    const list = [...(data?.items ?? [])];
+    const pendingRank = (status: string) =>
+      status === "PENDING_COMPANY" ? 0 : 1;
+    list.sort((a, b) => {
+      const byPending = pendingRank(a.status) - pendingRank(b.status);
+      if (byPending !== 0) return byPending;
+      const ta = Date.parse(a.createdAt || "") || 0;
+      const tb = Date.parse(b.createdAt || "") || 0;
+      if (tb !== ta) return tb - ta;
+      return b.id.localeCompare(a.id);
+    });
+    return list;
+  }, [data?.items]);
   const seenItems = useMemo(
     () =>
       items.map((item) => ({
@@ -176,20 +189,32 @@ export default function BronlarTable() {
   };
 
   const handleConfirm = async (id: string) => {
+    setActionId(id);
+    const hide = message.loading("Bron tasdiqlanmoqda...", 0);
     try {
       await confirmBooking.mutateAsync(id);
+      hide();
       message.success("Bron tasdiqlandi");
     } catch (error: unknown) {
+      hide();
       message.error(getApiErrorMessage(error, "Tasdiqlashda xatolik"));
+    } finally {
+      setActionId(null);
     }
   };
 
   const handleReject = async (id: string) => {
+    setActionId(id);
+    const hide = message.loading("Bron rad etilmoqda...", 0);
     try {
       await rejectBooking.mutateAsync({ id });
+      hide();
       message.success("Bron rad etildi");
     } catch (error: unknown) {
+      hide();
       message.error(getApiErrorMessage(error, "Rad etishda xatolik"));
+    } finally {
+      setActionId(null);
     }
   };
 
@@ -435,7 +460,7 @@ export default function BronlarTable() {
                 <Button
                   type="primary"
                   size="small"
-                  loading={confirmBooking.isPending}
+                  loading={actionId === record.id && confirmBooking.isPending}
                   className="!rounded-full !border-0 !bg-[#00863e]"
                   onClick={() => handleConfirm(record.id)}
                 >
@@ -446,7 +471,7 @@ export default function BronlarTable() {
                 <Button
                   danger
                   size="small"
-                  loading={rejectBooking.isPending}
+                  loading={actionId === record.id && rejectBooking.isPending}
                   className="!rounded-full"
                   onClick={() => handleReject(record.id)}
                 >
@@ -729,6 +754,44 @@ export default function BronlarTable() {
                   <p className="mt-2 line-clamp-2 rounded-lg bg-[#f6faf7] px-2 py-1.5 text-[11px] leading-4 text-[#3f4b44]">
                     {record.comment}
                   </p>
+                ) : null}
+
+                {record.status === "PENDING_COMPANY" ? (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <Button
+                      type="primary"
+                      size="small"
+                      loading={
+                        actionId === record.id && confirmBooking.isPending
+                      }
+                      disabled={actionId !== null && actionId !== record.id}
+                      className="!h-9 !rounded-full !border-0 !bg-[#00863e] !text-xs !font-bold"
+                      onClick={() => void handleConfirm(record.id)}
+                    >
+                      Tasdiqlash
+                    </Button>
+                    <Button
+                      danger
+                      size="small"
+                      loading={
+                        actionId === record.id && rejectBooking.isPending
+                      }
+                      disabled={actionId !== null && actionId !== record.id}
+                      className="!h-9 !rounded-full !text-xs !font-bold"
+                      onClick={() => {
+                        modal.confirm({
+                          title: "Bronni rad etmoqchimisiz?",
+                          content: "Ushbu bron rad etiladi.",
+                          okText: "Rad etish",
+                          cancelText: "Bekor qilish",
+                          okButtonProps: { danger: true },
+                          onOk: () => handleReject(record.id),
+                        });
+                      }}
+                    >
+                      Rad etish
+                    </Button>
+                  </div>
                 ) : null}
 
                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#eef2f0] pt-2">

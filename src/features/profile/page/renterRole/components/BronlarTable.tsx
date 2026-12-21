@@ -109,10 +109,16 @@ export default function BronlarTable() {
   const [ratingTarget, setRatingTarget] = useState<Row | null>(null);
   const [stars, setStars] = useState(5);
 
-  const bronlar = useMemo(
-    () => (data?.items ?? []).map(mapBooking),
-    [data?.items],
-  );
+  const bronlar = useMemo(() => {
+    const list = [...(data?.items ?? [])];
+    list.sort((a, b) => {
+      const ta = Date.parse(a.createdAt || "") || 0;
+      const tb = Date.parse(b.createdAt || "") || 0;
+      if (tb !== ta) return tb - ta;
+      return b.id.localeCompare(a.id);
+    });
+    return list.map(mapBooking);
+  }, [data?.items]);
   const seenItems = useMemo(
     () =>
       (data?.items ?? []).map((item) => ({
@@ -226,15 +232,7 @@ export default function BronlarTable() {
 
   // Uchta nuqta orqali ochiladigan amallar
   const renderActions = (record: Row) => {
-    const startMs = record.startAtIso ? Date.parse(record.startAtIso) : NaN;
-
-    const canCancelConfirmed =
-      record.rawStatus === "CONFIRMED" &&
-      !Number.isNaN(startMs) &&
-      startMs > Date.now();
-
-    const canCancel =
-      record.rawStatus === "PENDING_COMPANY" || canCancelConfirmed;
+    const canCancel = record.rawStatus === "PENDING_COMPANY";
 
     const items: any[] = [];
 
@@ -247,7 +245,7 @@ export default function BronlarTable() {
         onClick: () => {
           modal.confirm({
             title: "Bronni bekor qilmoqchimisiz?",
-            content: "Ijara boshlanishidan oldin bekor qilishingiz mumkin.",
+            content: "Faqat kompaniya tasdiqlaguncha bekor qilishingiz mumkin.",
             okText: "Ha, bekor qilish",
             cancelText: "Yo‘q",
             okButtonProps: { danger: true },

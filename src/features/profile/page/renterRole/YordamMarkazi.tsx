@@ -63,7 +63,7 @@ const faqs = [
     category: "bron",
     question: "Bronni bekor qilish mumkinmi?",
     answer:
-      "Bron kompaniya tasdiqlamaguncha «Kutilmoqda» holatida turadi. Tasdiqlanguncha yoki ijara boshlanishidan oldin Mening bronlarim sahifasidan bekor qilish mumkin. Ijara boshlangach bekor qilib bo‘lmaydi.",
+      "Bron kompaniya tasdiqlamaguncha «Kutilmoqda» holatida turadi. Faqat shu holatda Mening bronlarim sahifasidan bekor qilish mumkin. Kompaniya tasdiqlagach rad etib bo‘lmaydi.",
   },
   {
     category: "payment",

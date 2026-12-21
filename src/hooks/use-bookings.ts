@@ -10,6 +10,7 @@ export type ApiBooking = {
   id: string;
   code?: string;
   status: string;
+  createdAt?: string;
   startAt: string;
   endAt: string;
   totalAmount?: number | string;
@@ -151,6 +152,7 @@ export function useConfirmBooking() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["company-bookings"] });
+      qc.invalidateQueries({ queryKey: ["my-bookings"] });
     },
   });
 }
@@ -172,6 +174,7 @@ export function useRejectBooking() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["company-bookings"] });
+      qc.invalidateQueries({ queryKey: ["my-bookings"] });
     },
   });
 }
