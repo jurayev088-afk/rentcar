@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Table, Button, Input, Select, App, Modal, Rate, Dropdown } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -72,6 +73,7 @@ type Row = {
   rawStatus: string;
   phone: string;
   image: string;
+  companyId?: string;
   companyName?: string;
   ratingScore?: number | null;
   passportImageUrl?: string | null;
@@ -110,6 +112,7 @@ function mapBooking(item: ApiBooking): Row {
     image:
       item.car?.images?.[0]?.url ||
       "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=200&q=80",
+    companyId: item.company?.id,
     companyName: item.company?.name,
     ratingScore: item.ratingScore,
     passportImageUrl: bookingPassportSrc(item) || null,
@@ -345,7 +348,16 @@ export default function BronlarTable() {
             <p className="font-semibold text-[#1f2d25]">{car}</p>
 
             <p className="mt-1 text-xs text-[#8d9892]">
-              {record.companyName || record.id}
+              {record.companyId ? (
+                <Link
+                  href={`/kompaniyalar/${record.companyId}`}
+                  className="font-semibold text-[#00863e] no-underline hover:underline"
+                >
+                  {record.companyName || t("details.company")}
+                </Link>
+              ) : (
+                record.companyName || record.id
+              )}
             </p>
           </div>
         </div>
@@ -567,23 +579,43 @@ export default function BronlarTable() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] px-2.5 py-2.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e]">
-                      <Building2 className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-medium text-[#8d9892]">
-                        {t("details.company")}
-                      </p>
-                      <p className="truncate text-[13px] font-bold text-[#1f2d25]">
-                        {record.companyName || t("details.company")}
-                      </p>
+                  {record.companyId ? (
+                    <Link
+                      href={`/kompaniyalar/${record.companyId}`}
+                      className="flex min-w-0 items-center gap-2 no-underline"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e]">
+                        <Building2 className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-medium text-[#8d9892]">
+                          {t("details.company")}
+                        </p>
+                        <p className="truncate text-[13px] font-bold text-[#00863e] underline-offset-2 hover:underline">
+                          {record.companyName || t("details.company")}
+                        </p>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e]">
+                        <Building2 className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-medium text-[#8d9892]">
+                          {t("details.company")}
+                        </p>
+                        <p className="truncate text-[13px] font-bold text-[#1f2d25]">
+                          {record.companyName || t("details.company")}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   {record.phone && record.phone !== "-" ? (
                     <a
-                      href={`tel:${record.phone}`}
-                      className="shrink-0 text-[12px] font-semibold text-[#00863e]"
+                      href={`tel:+${record.phone.replace(/\D/g, "").replace(/^998/, "998")}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative z-10 shrink-0 py-1 pl-2 text-[12px] font-semibold text-[#00863e] no-underline hover:underline"
                     >
                       {record.phone}
                     </a>
