@@ -40,6 +40,7 @@ function applyDomTheme(theme: AppTheme) {
   root.classList.toggle("theme-light", theme === "light");
   root.classList.toggle("home-dark", theme === "dark");
   root.classList.toggle("home-light", theme === "light");
+  root.classList.add("on-home");
   root.style.colorScheme = theme;
 }
 

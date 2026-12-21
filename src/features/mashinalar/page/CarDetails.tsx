@@ -54,7 +54,7 @@ import {
 const CarLocationCard = dynamic(() => import("../components/CarLocationCard"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-white/80 bg-white text-xs font-medium text-[#8d9892]">
+    <div className="flex h-[220px] w-full items-center justify-center rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] text-xs font-medium text-[#8d9892]">
       Xarita yuklanmoqda...
     </div>
   ),
@@ -74,7 +74,7 @@ function SpecCard({
   value: string | number;
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-[#eef2f0] bg-[#f8fbf9] px-2.5 py-2.5 transition hover:border-[#b9dfc6] hover:bg-white">
+    <div className="flex items-center gap-2.5 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-2.5 transition hover:border-[#00863e]/40">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
         <Icon size={15} />
       </div>
@@ -100,7 +100,7 @@ function InfoRow({
   value: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] px-2.5 py-2">
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e] ring-1 ring-[#eaf6ef]">
           <Icon size={14} />
@@ -521,7 +521,7 @@ export default function CarDetails() {
             )}
 
             {/* Specs */}
-            <section className="rounded-2xl border border-white/80 bg-white p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
+            <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
               <div className="mb-3">
                 <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
                   Texnika
@@ -543,7 +543,7 @@ export default function CarDetails() {
             </section>
 
             {/* About + Rules */}
-            <section className="rounded-2xl border border-white/80 bg-white p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
+            <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
               <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
                 Tavsif
               </p>
@@ -563,7 +563,7 @@ export default function CarDetails() {
                     Ijara qoidalari
                   </h3>
                 </div>
-                <p className="whitespace-pre-wrap rounded-xl bg-[#f6faf7] p-3 text-sm leading-6 text-[#6d7a73]">
+                <p className="whitespace-pre-wrap rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 text-sm leading-6 text-[#6d7a73]">
                   {car.rules || "Maxsus qoidalar kiritilmagan"}
                 </p>
                 <div className="mt-2 flex items-center gap-1.5 text-xs sm:text-sm">
@@ -589,7 +589,7 @@ export default function CarDetails() {
 
           {/* RIGHT — booking card */}
           <aside className="lg:sticky lg:top-20">
-            <div className="overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_14px_36px_rgba(16,37,26,0.08)] sm:rounded-[22px]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_14px_36px_rgba(16,37,26,0.08)] sm:rounded-[22px]">
               <div className="relative bg-[linear-gradient(135deg,#0f1f16_0%,#00863e_100%)] px-4 py-3.5 text-white">
                 <div
                   aria-hidden
@@ -732,7 +732,7 @@ export default function CarDetails() {
           {car.companyId ? (
             <Link
               href={`/kompaniyalar/${car.companyId}`}
-              className="flex items-center gap-2.5 rounded-xl border border-[#eaf6ef] bg-[#f6faf7] p-2.5 no-underline transition hover:border-[#b9dfc6]"
+              className="flex items-center gap-2.5 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-2.5 no-underline transition hover:border-[#00863e]/40"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm ring-1 ring-[#eaf6ef]">
                 <Building2 size={18} />
@@ -748,7 +748,7 @@ export default function CarDetails() {
               <ArrowRight size={14} className="text-[#00863e]" />
             </Link>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-xl bg-[#f6faf7] p-2.5">
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#00863e] shadow-sm">
                 <CarFront size={18} />
               </span>
@@ -767,7 +767,7 @@ export default function CarDetails() {
         {car.phone && (
           <a
             href={`tel:${car.phone}`}
-            className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d7e8dd] bg-white py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:bg-[#eaf6ef]"
+            className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:border-[#00863e]/40"
           >
             <Phone size={15} />
             Qo‘ng‘iroq qilish

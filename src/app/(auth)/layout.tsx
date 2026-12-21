@@ -38,7 +38,7 @@ export default function AuthLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light");r.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light","on-home");r.style.colorScheme=d?"dark":"light";}catch(e){}`,
           }}
         />
       </head>

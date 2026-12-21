@@ -527,7 +527,7 @@ export default function BronlarTable() {
             loading={hideBookings.isPending}
             disabled={items.length === 0}
             onClick={confirmClearPage}
-            className="!rounded-full"
+            className="!rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
           >
             Ro‘yxatni tozalash
           </Button>

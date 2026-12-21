@@ -30,12 +30,12 @@ export default function ProfileSubHeader() {
       <Link
         href={hub}
         aria-label="Profilga qaytish"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#e5e9e7] bg-white text-[#1f2d25] shadow-[0_8px_20px_rgba(16,37,26,0.06)]"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)] shadow-[0_8px_20px_rgba(16,37,26,0.06)]"
       >
         <ChevronLeft className="h-5 w-5" strokeWidth={2.2} />
       </Link>
-      <div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border border-[#e5e9e7] bg-white px-4 shadow-[0_8px_20px_rgba(16,37,26,0.06)]">
-        <p className="truncate text-[15px] font-semibold text-[#1f2d25]">
+      <div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-card)] px-4 shadow-[0_8px_20px_rgba(16,37,26,0.06)]">
+        <p className="truncate text-[15px] font-semibold text-[var(--h-ink)]">
           {title}
         </p>
       </div>

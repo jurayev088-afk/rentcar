@@ -24,7 +24,7 @@ import {
 } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 
-import { useCreateBooking } from "@/src/hooks/use-bookings";
+import { useCreateBooking, useMyBookings } from "@/src/hooks/use-bookings";
 import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 import { useCar } from "@/src/hooks/use-cars";
 import {
@@ -34,7 +34,7 @@ import {
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { COMPANY_CONFIRM_WAIT_LABEL } from "@/src/lib/format";
 import { useUser } from "@/src/constants/UseMeContext";
-import { brandLabel } from "@/src/lib/media";
+import { brandLabel, isSameUpload, resolveMediaUrl } from "@/src/lib/media";
 
 import {
   formatUzPhoneDisplay,
@@ -102,8 +102,10 @@ function savedUpload(
   name: string,
   uid: string,
 ): UploadFile[] {
-  if (!isPersistedMediaUrl(url)) return [];
-  return [{ uid, name, status: "done", url: url!.trim() }];
+  const resolved = resolveMediaUrl(url) || url?.trim() || "";
+  if (!isPersistedMediaUrl(resolved) && !isPersistedMediaUrl(url)) return [];
+  const src = isPersistedMediaUrl(resolved) ? resolved : url!.trim();
+  return [{ uid, name, status: "done", url: src, thumbUrl: src }];
 }
 
 function fileFromUpload(item?: UploadFile): File | undefined {
@@ -254,6 +256,7 @@ export default function BookingCar() {
 
   const carId = String(params.id || "");
   const { user } = useUser();
+  const myBookings = useMyBookings({ enabled: Boolean(user?.id) });
 
   const {
     data: apiCar,
@@ -368,23 +371,52 @@ export default function BookingCar() {
     return true;
   };
 
+  const isProfilePhoto = (url?: string | null) =>
+    isSameUpload(url, user?.companyLogoUrl) ||
+    isSameUpload(url, user?.avatarUrl);
+
+  const usableDocUrl = (url?: string | null) => {
+    const v = url?.trim() || "";
+    if (!v || isProfilePhoto(v)) return undefined;
+    const resolved = resolveMediaUrl(v) || v;
+    return isPersistedMediaUrl(resolved) || isPersistedMediaUrl(v)
+      ? resolved
+      : undefined;
+  };
+
   // Oldin saqlangan foydalanuvchi ma'lumotlarini yuklash.
   useEffect(() => {
     if (!user?.id || profileLoadedRef.current) return;
+    if (myBookings.isLoading) return;
 
     profileLoadedRef.current = true;
 
     const saved = loadRenterBookingProfile(user.id);
+    const lastBooking = myBookings.data?.items?.[0];
 
     const { start, end } = defaultRentalWindow(minDays);
 
+    const passportUrl =
+      usableDocUrl(lastBooking?.passportImageUrl) ||
+      usableDocUrl(saved?.passportImg);
+    const licenseUrl =
+      usableDocUrl(lastBooking?.licenseImageUrl) ||
+      usableDocUrl(saved?.pravaImg);
+
+    if (saved && (isProfilePhoto(saved.passportImg) || isProfilePhoto(saved.pravaImg))) {
+      saveRenterBookingProfile(user.id, {
+        passportImg: isProfilePhoto(saved.passportImg) ? "" : saved.passportImg,
+        pravaImg: isProfilePhoto(saved.pravaImg) ? "" : saved.pravaImg,
+      });
+    }
+
     const savedPassportFile = savedUpload(
-      saved?.passportImg,
+      passportUrl,
       "Pasport",
       "saved-passport-image",
     );
     const savedLicenseFile = savedUpload(
-      saved?.pravaImg,
+      licenseUrl,
       "Haydovchilik guvohnomasi",
       "saved-license-image",
     );
@@ -393,14 +425,20 @@ export default function BookingCar() {
     setFileList(savedLicenseFile);
 
     form.setFieldsValue({
-      phone: formatUzPhoneDisplay(saved?.phone || user.phone || ""),
-      birthDate: saved?.birthDate ? dayjs(saved.birthDate) : undefined,
+      phone: formatUzPhoneDisplay(
+        saved?.phone || lastBooking?.phone || user.phone || "",
+      ),
+      birthDate: saved?.birthDate
+        ? dayjs(saved.birthDate)
+        : lastBooking?.birthDate
+          ? dayjs(lastBooking.birthDate)
+          : undefined,
       startAt: form.getFieldValue("startAt") ?? start,
       endAt: form.getFieldValue("endAt") ?? end,
       passportImg: savedPassportFile,
       pravaImg: savedLicenseFile,
     });
-  }, [user, form, minDays]);
+  }, [user, form, minDays, myBookings.isLoading, myBookings.data]);
 
   useEffect(() => {
     if (!apiCar) return;
@@ -637,8 +675,10 @@ export default function BookingCar() {
           lastName,
           birthDate: values.birthDate.format("YYYY-MM-DD"),
           phone: phoneE164,
-          passportImg: passportImageUrl,
-          pravaImg: licenseImageUrl,
+          passportImg: isProfilePhoto(passportImageUrl)
+            ? ""
+            : passportImageUrl,
+          pravaImg: isProfilePhoto(licenseImageUrl) ? "" : licenseImageUrl,
         });
       }
 

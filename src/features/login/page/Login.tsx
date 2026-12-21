@@ -315,7 +315,7 @@ export default function Login({
                   prefix="+998"
                   type="tel"
                   inputMode="numeric"
-                  autoComplete={isRegister ? "tel-national" : "username"}
+                  autoComplete="tel"
                   maxLength={12}
                   placeholder="90 123 45 67"
                 />

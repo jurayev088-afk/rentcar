@@ -41,7 +41,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light");r.style.colorScheme=d?"dark":"light";var l=localStorage.getItem("rento.locale")||"uz";r.lang=l==="uz-cyrl"?"uz-Cyrl":l==="ru"?"ru":"uz";}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light","on-home");r.style.colorScheme=d?"dark":"light";var l=localStorage.getItem("rento.locale")||"uz";r.lang=l==="uz-cyrl"?"uz-Cyrl":l==="ru"?"ru":"uz";}catch(e){}`,
           }}
         />
       </head>

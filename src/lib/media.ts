@@ -152,6 +152,12 @@ function mediaPublicOrigin() {
   const fromEnv = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") || "";
   if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
 
+  const api = apiOrigin();
+  /** Render API — fayllar diskda emas, R2 CDN da */
+  if (api && !/localhost|127\.0\.0\.1/i.test(api)) {
+    return DEFAULT_R2_PUBLIC;
+  }
+
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host && host !== "localhost" && host !== "127.0.0.1") {
@@ -161,7 +167,7 @@ function mediaPublicOrigin() {
     return DEFAULT_R2_PUBLIC;
   }
 
-  return apiOrigin();
+  return api;
 }
 
 function uploadsPathFromUrl(value: string): string | null {
@@ -179,6 +185,20 @@ function uploadsPathFromUrl(value: string): string | null {
 
 function isLocalHostName(host: string) {
   return /^(localhost|127\.0\.0\.1)$/i.test(host);
+}
+
+/** Bir xil fayl (host farqi: localhost / Render / R2) */
+export function uploadIdentity(url?: string | null): string {
+  const v = url?.trim() ?? "";
+  if (!v) return "";
+  const path = uploadsPathFromUrl(v);
+  return (path || v).split("?")[0].replace(/\\/g, "/").toLowerCase();
+}
+
+export function isSameUpload(a?: string | null, b?: string | null) {
+  const left = uploadIdentity(a);
+  const right = uploadIdentity(b);
+  return Boolean(left && right && left === right);
 }
 
 /**

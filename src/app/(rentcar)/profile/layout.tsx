@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 export default function ProfileLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--h-bg)]">
-      <Navbar />
+      <Navbar home />
 
       <ProfileGuard>
         <OwnerCompanyGate>

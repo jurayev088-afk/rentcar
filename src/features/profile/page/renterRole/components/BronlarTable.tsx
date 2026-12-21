@@ -433,23 +433,31 @@ export default function BronlarTable() {
       </div>
 
       <div className="grid grid-cols-4 gap-1.5">
-        <div className="min-w-0 rounded-xl border border-[#e5e9e7] bg-[#f6faf7] px-1.5 py-2 text-center">
-          <p className="text-[9px] leading-tight text-[#8d9892]">Jami</p>
+        <div className="min-w-0 rounded-2xl border border-[#e5e9e7] bg-[#f3f6f4] px-1.5 py-2.5 text-center">
+          <p className="text-[9px] font-medium leading-tight text-[#6d7a73]">
+            Jami
+          </p>
           <p className="mt-0.5 text-base font-bold text-[#1f2d25]">{total}</p>
         </div>
-        <div className="min-w-0 rounded-xl border border-[#f0d4a8] bg-[#fff4e5] px-1.5 py-2 text-center">
-          <p className="text-[9px] leading-tight text-[#c47a10]">Kutilmoqda</p>
+        <div className="min-w-0 rounded-2xl border border-[#f0d4a8] bg-[#fff6e8] px-1.5 py-2.5 text-center">
+          <p className="text-[9px] font-medium leading-tight text-[#c47a10]">
+            Kutilmoqda
+          </p>
           <p className="mt-0.5 text-base font-bold text-[#c47a10]">{pending}</p>
         </div>
-        <div className="min-w-0 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-1.5 py-2 text-center">
-          <p className="text-[9px] leading-tight text-[#1d6fb8]">Tasdiqlangan</p>
+        <div className="min-w-0 rounded-2xl border border-[#b7d7f0] bg-[#eef6fc] px-1.5 py-2.5 text-center">
+          <p className="text-[9px] font-medium leading-tight text-[#1d6fb8]">
+            Tasdiqlangan
+          </p>
           <p className="mt-0.5 text-base font-bold text-[#1d6fb8]">
             {confirmed}
           </p>
         </div>
-        <div className="min-w-0 rounded-xl border border-[#5c2a32] bg-[#2a1518] px-1.5 py-2 text-center">
-          <p className="text-[9px] leading-tight text-red-600">Bekor</p>
-          <p className="mt-0.5 text-base font-bold text-red-600">{cancelled}</p>
+        <div className="min-w-0 rounded-2xl border border-[#f3c4c4] bg-[#fff1f1] px-1.5 py-2.5 text-center">
+          <p className="text-[9px] font-medium leading-tight text-[#c23b3b]">
+            Bekor
+          </p>
+          <p className="mt-0.5 text-base font-bold text-[#c23b3b]">{cancelled}</p>
         </div>
       </div>
 
@@ -466,7 +474,7 @@ export default function BronlarTable() {
           <Select
             value={filterStatus}
             onChange={setFilterStatus}
-            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[var(--h-line)] [&_.ant-select-selector]:!bg-[var(--h-card)] [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
+            className="min-w-0 flex-1 !h-10 !rounded-xl !border-[var(--h-line)] !bg-[var(--h-bg)] !text-[13px] !text-[var(--h-ink)] !shadow-none [&_.ant-select-content]:!text-[var(--h-ink)] [&_.ant-select-suffix]:!text-[var(--h-ink)] hover:!border-[#00863e]"
             options={[
               { label: "Barchasi", value: "BARCHASI" },
               ...Object.values(CarRenterStatus).map((status) => ({
@@ -481,7 +489,7 @@ export default function BronlarTable() {
             loading={hideBookings.isPending}
             disabled={bronlar.length === 0}
             onClick={confirmClearPage}
-            className="!h-10 shrink-0 !rounded-xl !border !border-red-200 !px-3.5 !text-[12px] !font-semibold"
+            className="!h-10 shrink-0 !rounded-xl !border-0 !bg-red-600 !px-3.5 !text-[12px] !font-semibold !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
           >
             Tozalash
           </Button>

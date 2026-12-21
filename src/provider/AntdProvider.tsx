@@ -141,13 +141,13 @@ export default function AntdProvider({ children }: { children: ReactNode }) {
             colorLinkActive: "inherit",
             ...(dark
               ? {
-                  colorBgContainer: "#151e19",
-                  colorBgElevated: "#1a2420",
-                  colorBgLayout: "#0c1210",
-                  colorText: "#e8eeea",
-                  colorTextSecondary: "#9aa89f",
-                  colorBorder: "#2a3a32",
-                  colorSplit: "#2a3a32",
+                  colorBgContainer: "rgb(36, 38, 42)",
+                  colorBgElevated: "rgb(42, 44, 48)",
+                  colorBgLayout: "rgb(26, 27, 30)",
+                  colorText: "#f2f3f4",
+                  colorTextSecondary: "#9aa0a6",
+                  colorBorder: "rgb(48, 50, 55)",
+                  colorSplit: "rgb(48, 50, 55)",
                 }
               : {}),
           },

@@ -33,7 +33,10 @@ export function saveRenterBookingProfile(
 ) {
   if (typeof window === "undefined") return;
   const prev = loadRenterBookingProfile(userId) || {};
-  localStorage.setItem(key(userId), JSON.stringify({ ...prev, ...data }));
+  const next = { ...prev, ...data };
+  if (data.passportImg === "") delete next.passportImg;
+  if (data.pravaImg === "") delete next.pravaImg;
+  localStorage.setItem(key(userId), JSON.stringify(next));
 }
 
 export function birthDateToDayjs(iso?: string) {

@@ -51,15 +51,15 @@ export default function CompaniesPage() {
   return (
     <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1240px] px-3 py-6 sm:px-5 sm:py-8 lg:px-8">
-        <div className="mb-5 overflow-hidden rounded-[22px] border border-white/80 bg-white p-4 shadow-[0_16px_40px_rgba(16,37,26,0.07)] sm:mb-7 sm:rounded-[28px] sm:p-7">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b9dfc6] bg-[#eaf6ef] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#00863e]">
+        <div className="mb-5 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] p-4 shadow-[0_16px_40px_rgba(16,37,26,0.07)] sm:mb-7 sm:rounded-[28px] sm:p-7">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b9dfc6] bg-[var(--h-green-soft)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1.4px] text-[var(--h-green-text)]">
             <Building2 className="h-3.5 w-3.5" />
             Hamkorlar
           </span>
-          <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[#1f2d25] sm:text-3xl">
+          <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[var(--h-ink)] sm:text-3xl">
             Barcha kompaniyalar
           </h1>
-          <p className="mt-1.5 max-w-xl text-xs text-[#6d7a73] sm:text-sm">
+          <p className="mt-1.5 max-w-xl text-xs text-[var(--h-muted)] sm:text-sm">
             Eng ko‘p yulduz yig‘ganlardan boshlab tartiblangan ishonchli
             avtoijara kompaniyalari
           </p>
@@ -84,9 +84,9 @@ export default function CompaniesPage() {
               <Link
                 key={company.id}
                 href={`/kompaniyalar/${company.id}`}
-                className="group relative overflow-hidden rounded-[16px] border border-white/80 bg-white no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[#b9dfc6] hover:shadow-[0_20px_48px_rgba(0,134,62,0.14)] sm:rounded-[24px]"
+                className="group relative overflow-hidden rounded-[16px] border border-[var(--h-line)] bg-[var(--h-card)] no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[#b9dfc6] hover:shadow-[0_20px_48px_rgba(0,134,62,0.14)] sm:rounded-[24px]"
               >
-                <div className="relative h-[118px] overflow-hidden bg-[#eaf6ef] sm:h-[148px]">
+                <div className="relative h-[118px] overflow-hidden bg-[var(--h-green-soft)] sm:h-[148px]">
                   <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-white shadow-[0_6px_16px_rgba(16,37,26,0.1)] ring-1 ring-[#d7e8dd] transition duration-300 group-hover:scale-[1.02] sm:inset-[10px] sm:rounded-[18px]">
                     <CompanyLogoMark
                       logoUrl={company.logoUrl}
@@ -110,7 +110,7 @@ export default function CompaniesPage() {
 
                 <div className="relative px-2 pb-2.5 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3">
                   <div className="mb-1.5 flex items-start justify-between gap-1 sm:mb-3 sm:gap-2">
-                    <h2 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-lg">
+                    <h2 className="m-0 min-w-0 flex-1 truncate text-[13px] font-extrabold text-[var(--h-ink)] transition group-hover:text-[var(--h-green-text)] sm:text-lg">
                       {company.name}
                     </h2>
                     <div className="shrink-0 rounded-lg bg-[#f6faf7] px-1.5 py-1 text-center ring-1 ring-[#eaf6ef] sm:rounded-xl sm:px-2.5 sm:py-1.5">

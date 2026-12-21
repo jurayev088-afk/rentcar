@@ -23,13 +23,13 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
   return (
     <div className="min-h-screen bg-[var(--h-bg)]">
       <div className="mx-auto w-full max-w-[1100px] px-3 py-5 sm:px-5 sm:py-7 lg:px-6">
-        <header className="mb-5 rounded-2xl border border-[#e5e9e7] bg-white p-4 shadow-sm sm:p-5">
+        <header className="mb-5 rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#1f2d25] sm:text-2xl">
+              <h1 className="text-xl font-extrabold tracking-tight text-[var(--h-ink)] sm:text-2xl">
                 Brandlar
               </h1>
-              <p className="mt-0.5 text-sm text-[#6d7a73]">
+              <p className="mt-0.5 text-sm text-[var(--h-muted)]">
                 Brand tanlang — mashinalar ochiladi
                 {allBrands.length > 0 ? (
                   <span className="text-[#8a9690]"> · {allBrands.length} ta</span>
@@ -42,14 +42,14 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Qidirish..."
-                className="h-11 w-full rounded-xl border border-[#e5e9e7] bg-[#f6faf7] pl-9 pr-3 text-sm font-medium text-[#1f2d25] outline-none transition placeholder:text-[#8a9690] focus:border-[#00863e] focus:bg-white focus:ring-2 focus:ring-[#00863e]/12"
+                className="h-11 w-full rounded-xl border border-[var(--h-line)] bg-[var(--h-bg)] pl-9 pr-3 text-sm font-medium text-[var(--h-ink)] outline-none transition placeholder:text-[var(--h-muted)] focus:border-[#00863e] focus:bg-[var(--h-card)] focus:ring-2 focus:ring-[#00863e]/12"
               />
             </div>
           </div>
         </header>
 
         {brands.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-[#d7e8dd] bg-white px-4 py-10 text-center text-sm text-[#6d7a73]">
+          <p className="rounded-2xl border border-dashed border-[var(--h-line)] bg-[var(--h-card)] px-4 py-10 text-center text-sm text-[var(--h-muted)]">
             «{q}» bo‘yicha brand topilmadi.
           </p>
         )}
@@ -61,9 +61,9 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
               <Link
                 key={item.id || item.slug || item.name.toLowerCase()}
                 href={`/cars?brand=${encodeURIComponent(item.name)}`}
-                className="group flex cursor-pointer flex-col items-center rounded-2xl border border-[#e8ecea] bg-white p-3 no-underline shadow-[0_4px_14px_rgba(16,37,26,0.04)] transition hover:-translate-y-0.5 hover:border-[#b9dfc6] hover:shadow-[0_10px_24px_rgba(0,134,62,0.1)] active:scale-[0.98]"
+                className="group flex cursor-pointer flex-col items-center rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 no-underline shadow-[0_4px_14px_rgba(16,37,26,0.04)] transition hover:-translate-y-0.5 hover:border-[#b9dfc6] hover:shadow-[0_10px_24px_rgba(0,134,62,0.1)] active:scale-[0.98]"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#f4f7f5] ring-1 ring-[#eef2f0] transition group-hover:ring-[#c6e5d1] sm:h-16 sm:w-16">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--h-green-soft)] ring-1 ring-[var(--h-line)] transition group-hover:ring-[#c6e5d1] sm:h-16 sm:w-16">
                   <BrandMark
                     brand={item.name}
                     logoUrl={item.logo}
@@ -71,7 +71,7 @@ export default function BrandsPage({ brands: allBrands }: { brands: StaticBrand[
                   />
                 </div>
 
-                <h2 className="mt-2.5 w-full truncate text-center text-[12px] font-bold leading-tight text-[#1f2d25] transition group-hover:text-[#00863e] sm:text-[13px]">
+                <h2 className="mt-2.5 w-full truncate text-center text-[12px] font-bold leading-tight text-[var(--h-ink)] transition group-hover:text-[var(--h-green-text)] sm:text-[13px]">
                   {label}
                 </h2>
 

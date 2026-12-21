@@ -96,8 +96,7 @@ export default function Malumotlar() {
 
   const initial = user?.fullName?.charAt(0)?.toUpperCase() || "U";
 
-  const fieldClass =
-    "!h-9 !rounded-lg !text-[13px] !border-[#d7e8dd]";
+  const fieldClass = "!h-9 !rounded-lg !text-[13px]";
   const formClass =
     "[&_.ant-form-item]:!mb-2.5 [&_.ant-form-item-label]:!pb-0.5 [&_.ant-form-item-label>label]:!text-[12px] [&_.ant-form-item-label>label]:!h-auto [&_.ant-form-item-explain]:!text-[11px] [&_.ant-form-item-extra]:!text-[11px] [&_.ant-form-item-extra]:!mt-0.5";
 
@@ -247,7 +246,7 @@ export default function Malumotlar() {
 
         {!changingPassword ? (
           <>
-            <div className="mb-2.5 flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2">
+            <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#e5e9e7] bg-transparent px-3 py-2">
               <p className="text-[12px] font-medium text-[#1f2d25]">Hisob paroli</p>
               <span className="text-[12px] font-bold tracking-[4px] text-[#6d7a73]">
                 ••••••••

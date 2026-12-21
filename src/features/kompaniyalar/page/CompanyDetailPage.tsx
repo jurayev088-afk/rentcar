@@ -55,7 +55,7 @@ function CompanyDetailSkeleton() {
           <p className="text-sm font-semibold text-[#00863e]">Yuklanmoqda...</p>
         </div>
 
-        <div className="mb-7 overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_20px_50px_rgba(16,37,26,0.1)]">
+        <div className="mb-7 overflow-hidden rounded-[28px] border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_20px_50px_rgba(16,37,26,0.1)]">
           <div className="h-[140px] animate-pulse bg-[#dde5e1] sm:h-[168px]" />
           <div className="relative px-4 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end">
@@ -198,7 +198,7 @@ export default function CompanyDetailPage() {
           Barcha kompaniyalar
         </Link>
 
-        <section className="mb-3 overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_8px_22px_rgba(16,37,26,0.07)] sm:mb-6 sm:rounded-[24px]">
+        <section className="mb-3 overflow-hidden rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_22px_rgba(16,37,26,0.07)] sm:mb-6 sm:rounded-[24px]">
           <div className="relative h-[64px] overflow-hidden bg-[#0f1f16] sm:h-[120px]">
             {companyLogo(company.logoUrl) ? (
               // eslint-disable-next-line @next/next/no-img-element

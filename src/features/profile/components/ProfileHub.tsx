@@ -79,7 +79,7 @@ function Row({
     <Link
       href={href}
       onClick={onClick}
-      className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[#f6faf7]"
+      className="flex min-h-[56px] items-center gap-3 px-4 py-3.5 active:bg-[var(--h-green-soft)]"
     >
       <Icon
         className="h-[22px] w-[22px] shrink-0 text-[#1f2d25]"
@@ -330,7 +330,7 @@ export default function ProfileHub({
         </div>
       ) : null}
 
-      <section className="rounded-[22px] border border-[#e5e9e7] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)]">
+      <section className="rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.04)]">
         <div className="flex items-start gap-3">
           <div className="relative shrink-0">
             {avatar ? (
@@ -365,7 +365,7 @@ export default function ProfileHub({
           <Link
             href={`${base}/malumotlar`}
             aria-label="Ma’lumotlarni tahrirlash"
-            className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#6d7a73] hover:bg-[#f6faf7] hover:text-[#00863e]"
+            className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#6d7a73] hover:bg-[var(--h-green-soft)] hover:text-[#00863e]"
           >
             <Pencil className="h-[18px] w-[18px]" />
           </Link>
@@ -380,7 +380,7 @@ export default function ProfileHub({
               key={item.title}
               href={item.href}
               onClick={onLockedNav(item.href)}
-              className="flex flex-col items-center rounded-[22px] border border-[#e5e9e7] bg-white px-2 py-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-[#f6faf7]"
+              className="flex flex-col items-center rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] px-2 py-3.5 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-[var(--h-green-soft)]"
             >
               <span className="relative inline-flex h-9 w-9 items-center justify-center text-[#00863e]">
                 <Icon className="h-[22px] w-[22px]" strokeWidth={1.7} />
@@ -411,7 +411,7 @@ export default function ProfileHub({
         </Link>
       ) : null}
 
-      <section className="mt-3 rounded-[22px] border border-[#e5e9e7] bg-white px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+      <section className="mt-3 rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] px-4 py-4 shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="text-[16px] font-bold text-[#1f2d25]">Statistika</h2>
@@ -427,7 +427,7 @@ export default function ProfileHub({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+          <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
               {variant === "owner" ? "Jami daromad" : "Jami xarajat"}
             </p>
@@ -435,7 +435,7 @@ export default function ProfileHub({
               {formatMoney(finance.earned)}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+          <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
               {variant === "owner" ? "Faol bronlar" : "Faol ijaralar"}
             </p>
@@ -443,13 +443,13 @@ export default function ProfileHub({
               {finance.active}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+          <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">Kutilayotgan</p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
               {finance.pendingCount}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#f6faf7] px-3 py-3">
+          <div className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] px-3 py-3">
             <p className="text-[11px] font-medium text-[#6d7a73]">
               {variant === "owner" ? "Mashinalar" : "Bronlar"}
             </p>
@@ -482,7 +482,7 @@ export default function ProfileHub({
         </div>
       </section>
 
-      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         {group3.map((row, i) => (
           <div key={`${row.title}-${row.href}`}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
@@ -491,7 +491,7 @@ export default function ProfileHub({
         ))}
       </section>
 
-      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         {group1.map((row, i) => (
           <div key={row.href}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
@@ -500,7 +500,7 @@ export default function ProfileHub({
         ))}
       </section>
 
-      <section className="mt-3 overflow-hidden rounded-[22px] border border-[#e5e9e7] bg-white shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_24px_rgba(16,37,26,0.03)]">
         {group2.map((row, i) => (
           <div key={row.href}>
             {i > 0 ? <div className="ml-12 h-px bg-[#eef2f0]" /> : null}
@@ -512,7 +512,7 @@ export default function ProfileHub({
       <button
         type="button"
         onClick={onLogout}
-        className="mt-3 flex h-[54px] w-full items-center justify-center rounded-[22px] border border-[#e5e9e7] bg-white text-[16px] font-semibold text-red-600 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-red-50"
+        className="mt-3 flex h-[54px] w-full items-center justify-center rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] text-[16px] font-semibold text-red-600 shadow-[0_8px_24px_rgba(16,37,26,0.03)] active:bg-red-50"
       >
         Chiqish
       </button>

@@ -2,7 +2,7 @@
 
 import Image, { type ImageProps } from "next/image";
 import { useEffect, useState } from "react";
-import { resolveMediaUrl } from "../lib/media";
+import { mediaUrlCandidates, resolveMediaUrl } from "../lib/media";
 
 const FALLBACK =
   "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80";
@@ -28,16 +28,24 @@ function isBackendUpload(src: ImageProps["src"]) {
 
 /** Lokal API/uploads va remote rasmlar; 404 bo‘lsa fallback (broken icon chiqmasin) */
 export default function SafeImage({ src, alt, ...rest }: ImageProps) {
+  const candidates =
+    typeof src === "string" ? mediaUrlCandidates(src) : [];
   const normalized =
-    typeof src === "string" ? resolveMediaUrl(src) || src : src;
-  const [current, setCurrent] = useState(normalized);
+    typeof src === "string"
+      ? candidates[0] || resolveMediaUrl(src) || src
+      : src;
+  const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setCurrent(normalized);
+    setIndex(0);
     setFailed(false);
   }, [normalized]);
 
+  const current =
+    typeof src === "string"
+      ? candidates[index] || normalized
+      : normalized;
   const resolved = failed || !current ? FALLBACK : current;
   const backendUpload = isBackendUpload(resolved);
 
@@ -48,6 +56,10 @@ export default function SafeImage({ src, alt, ...rest }: ImageProps) {
       alt={alt}
       unoptimized={backendUpload || rest.unoptimized || failed}
       onError={() => {
+        if (typeof src === "string" && index < candidates.length - 1) {
+          setIndex((i) => i + 1);
+          return;
+        }
         if (!failed) setFailed(true);
       }}
     />

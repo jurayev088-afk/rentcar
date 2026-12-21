@@ -28,7 +28,7 @@ export default function SidebarProfile() {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <aside className="fixed top-[80px] bottom-0 left-0 z-20 hidden w-72 shrink-0 overflow-y-auto border-r border-[#e6ebe8] bg-white/95 p-4 backdrop-blur-xl lg:block">
+    <aside className="fixed top-[80px] bottom-0 left-0 z-20 hidden w-72 shrink-0 overflow-y-auto border-r border-[var(--h-line)] bg-[var(--h-nav)] p-4 backdrop-blur-xl lg:block">
       <div className="mb-5 rounded-2xl border border-[#dce8e0] bg-[linear-gradient(145deg,#0f2a1c,#165a36_55%,#00863e)] p-4 text-white shadow-[0_10px_24px_rgba(0,134,62,0.18)]">
         <div className="flex items-center gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-lg font-bold text-[#00863e]">
@@ -75,7 +75,7 @@ export default function SidebarProfile() {
               className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 text-[15px] font-medium transition ${
                 active
                   ? "bg-[#eaf6ef] text-[#00863e] shadow-[inset_0_0_0_1px_rgba(0,134,62,0.12)]"
-                  : "text-[#1f2d25] hover:bg-[#f3f6f4] hover:text-[#00863e]"
+                  : "text-[var(--h-ink)] hover:bg-[var(--h-green-soft)] hover:text-[var(--h-green-text)]"
               }`}
             >
               <span

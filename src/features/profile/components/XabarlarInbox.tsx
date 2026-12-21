@@ -138,7 +138,7 @@ export default function XabarlarInbox({
               disabled={items.length === 0 || clearAll.isPending}
               loading={clearAll.isPending}
               onClick={confirmClearAll}
-              className="!h-10 !rounded-full"
+              className="!h-10 !rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700"
             >
               Tozalash
             </Button>
@@ -161,7 +161,7 @@ export default function XabarlarInbox({
           disabled={items.length === 0 || clearAll.isPending}
           loading={clearAll.isPending}
           onClick={confirmClearAll}
-          className="!h-10 !rounded-full"
+          className="!h-10 !rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700"
         >
           Tozalash
         </Button>

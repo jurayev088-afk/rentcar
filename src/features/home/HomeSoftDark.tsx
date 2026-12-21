@@ -2,12 +2,10 @@
 
 import { useEffect } from "react";
 
-/** Faqat home: dark fon rgb(26,27,30) + yashil aksent */
+/** Barcha sahifalar home palitrasini oladi */
 export default function HomeSoftDark() {
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("on-home");
-    return () => root.classList.remove("on-home");
+    document.documentElement.classList.add("on-home");
   }, []);
 
   return null;

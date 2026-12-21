@@ -18,7 +18,7 @@ export default function TopCarsPage({ data: initialData }: { data: HomeData }) {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-3 py-6 sm:px-5 sm:py-8 lg:px-8">
-      <div className="mb-6 rounded-3xl border border-[#e5e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
+      <div className="mb-6 rounded-3xl border border-[var(--h-line)] bg-[var(--h-card)] p-5 shadow-[0_8px_24px_rgba(16,37,26,0.04)] sm:p-6">
         <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#00863e]">
           Top ijaralar
           {isFetching && cars.length > 0 && (

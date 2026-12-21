@@ -77,7 +77,7 @@ export default function YandexRouteButton({
   const baseClass =
     variant === "pill"
       ? "inline-flex items-center gap-1.5 rounded-full border border-[#d7e8dd] bg-white px-3 py-1.5 text-[11px] font-bold text-[#00863e] transition hover:border-[#b9dfc6] hover:bg-[#eaf6ef] disabled:cursor-not-allowed disabled:opacity-55"
-      : "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#d7e8dd] bg-[#f6faf7] px-4 text-[13px] font-extrabold text-[#17211c] transition hover:border-[#b9dfc6] hover:bg-[#eaf6ef] disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm";
+      : "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-4 text-[13px] font-extrabold text-[#17211c] transition hover:border-[#00863e]/40 disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm";
 
   return (
     <div

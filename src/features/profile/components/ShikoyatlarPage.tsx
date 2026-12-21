@@ -201,7 +201,7 @@ export default function ShikoyatlarPage({
               return (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-[#eef2f0] bg-[#f8faf9] p-2.5 sm:p-4"
+                  className="rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-2.5 sm:p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <p className="text-[13px] font-semibold text-[#1f2d25]">
@@ -215,7 +215,7 @@ export default function ShikoyatlarPage({
                     {item.description}
                   </p>
                   {item.adminReply && (
-                    <div className="mt-2 rounded-lg border border-[#c6e5d1] bg-[#eff8f2] p-2">
+                    <div className="mt-2 rounded-lg border border-[var(--h-line)] bg-[var(--h-card)] p-2">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#00863e]">
                         CRM javobi
                       </p>

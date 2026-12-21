@@ -241,8 +241,8 @@ export default function Filter() {
   };
 
   const header = (
-    <div className="flex items-center justify-between border-b border-[#eef2f0] pb-2.5">
-      <h2 className="text-sm font-bold text-[#1f2d25]">Filtrlar</h2>
+    <div className="flex items-center justify-between border-b border-[var(--h-line)] pb-2.5">
+      <h2 className="text-sm font-bold text-[var(--h-ink)]">Filtrlar</h2>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -254,7 +254,7 @@ export default function Filter() {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#e5e9e7] bg-[#f6faf7] text-[#3f4b44] transition hover:border-[#b9dfc6] hover:text-[#00863e] lg:hidden"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-green-soft)] text-[#3f4b44] transition hover:border-[#b9dfc6] hover:text-[#00863e] lg:hidden"
           aria-label="Filtrni yopish"
         >
           <X size={16} />
@@ -265,8 +265,8 @@ export default function Filter() {
 
   const body = (
     <>
-      <section className="border-b border-[#eef2f0] py-3">
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
+      <section className="border-b border-[var(--h-line)] py-3">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
           Mashina turi
         </h3>
         <div className="max-h-40 overflow-y-auto pr-0.5">
@@ -279,8 +279,8 @@ export default function Filter() {
         </div>
       </section>
 
-      <section className="border-b border-[#eef2f0] py-3">
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
+      <section className="border-b border-[var(--h-line)] py-3">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
           Marka
         </h3>
         <div className="max-h-40 overflow-y-auto pr-0.5">
@@ -293,8 +293,8 @@ export default function Filter() {
         </div>
       </section>
 
-      <section className="border-b border-[#eef2f0] py-3">
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
+      <section className="border-b border-[var(--h-line)] py-3">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
           Kunlik km
         </h3>
         <div className="grid grid-cols-3 gap-1.5">
@@ -314,7 +314,7 @@ export default function Filter() {
                 className={`h-9 rounded-lg border text-[12px] font-bold transition ${
                   active
                     ? "border-[#00863e] bg-[#00863e] text-white"
-                    : "border-[#e5e9e7] bg-white text-[#1f2d25]"
+                    : "border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)]"
                 }`}
               >
                 {label}
@@ -325,7 +325,7 @@ export default function Filter() {
       </section>
 
       <section className="relative py-3">
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6d7a73]">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
           Kunlik narx
         </h3>
 
@@ -345,7 +345,7 @@ export default function Filter() {
                   draftPrice[1],
                 ]);
               }}
-              className="h-9 w-full rounded-lg border border-[#e5e9e7] px-2 text-xs text-[#1f2d25] outline-none focus:border-[#00863e]"
+              className="h-9 w-full rounded-lg border border-[var(--h-line)] px-2 text-xs text-[var(--h-ink)] outline-none focus:border-[#00863e]"
             />
           </label>
           <label className="block">
@@ -363,7 +363,7 @@ export default function Filter() {
                   Math.max(Math.min(v, PRICE_MAX), draftPrice[0]),
                 ]);
               }}
-              className="h-9 w-full rounded-lg border border-[#e5e9e7] px-2 text-xs text-[#1f2d25] outline-none focus:border-[#00863e]"
+              className="h-9 w-full rounded-lg border border-[var(--h-line)] px-2 text-xs text-[var(--h-ink)] outline-none focus:border-[#00863e]"
             />
           </label>
         </div>
@@ -422,9 +422,9 @@ export default function Filter() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e5e9e7] bg-white py-2 pl-2.5 pr-4 text-sm font-bold text-[#1f2d25] shadow-[0_4px_14px_rgba(16,37,26,0.06)] transition hover:border-[#b9dfc6] hover:bg-[#f6faf7]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2 pl-2.5 pr-4 text-sm font-bold text-[var(--h-ink)] shadow-[0_4px_14px_rgba(16,37,26,0.06)] transition hover:border-[#b9dfc6] hover:bg-[var(--h-green-soft)]"
         >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5e9e7] bg-[#f6faf7] text-[#26352d]">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--h-line)] bg-[var(--h-green-soft)] text-[#26352d]">
             <ListFilter size={16} />
           </span>
           Filter
@@ -436,7 +436,7 @@ export default function Filter() {
         </button>
       </div>
 
-      <aside className="relative z-20 hidden w-[220px] shrink-0 overflow-visible rounded-2xl border border-[#e5e9e7] bg-white p-3 shadow-[0_8px_24px_rgba(16,37,26,0.03)] lg:sticky lg:top-24 lg:block xl:w-[240px]">
+      <aside className="relative z-20 hidden w-[220px] shrink-0 overflow-visible rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 shadow-[0_8px_24px_rgba(16,37,26,0.03)] lg:sticky lg:top-24 lg:block xl:w-[240px]">
         {header}
         {body}
       </aside>
@@ -445,7 +445,7 @@ export default function Filter() {
         <div className="fixed inset-0 z-[100001] lg:hidden">
           <div
             ref={sheetRef}
-            className="flex h-[100dvh] max-h-[100dvh] w-full flex-col bg-white"
+            className="flex h-[100dvh] max-h-[100dvh] w-full flex-col bg-[var(--h-card)]"
             style={{ height: "100dvh" }}
           >
             <div className="shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -454,7 +454,7 @@ export default function Filter() {
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
               {body}
             </div>
-            <div className="shrink-0 border-t border-[#eef2f0] bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-[var(--h-line)] bg-[var(--h-card)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {applyBar}
             </div>
           </div>

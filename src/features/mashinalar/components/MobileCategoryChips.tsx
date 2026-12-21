@@ -38,7 +38,7 @@ export default function MobileCategoryChips() {
           className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-bold transition ${
             !activeId
               ? "bg-[#00863e] text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)]"
-              : "border border-[#dde4e0] bg-white text-[#1f2d25]"
+              : "border border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)]"
           }`}
         >
           Hammasi
@@ -53,7 +53,7 @@ export default function MobileCategoryChips() {
               className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-bold transition ${
                 active
                   ? "bg-[#00863e] text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)]"
-                  : "border border-[#dde4e0] bg-white text-[#1f2d25]"
+                  : "border border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)]"
               }`}
             >
               {chip.label}
