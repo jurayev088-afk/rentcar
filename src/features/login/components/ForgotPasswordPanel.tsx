@@ -29,6 +29,7 @@ export default function ForgotPasswordPanel({
   const forgot = useForgotPassword();
   const reset = useResetPassword();
   const passwordValue = Form.useWatch("newPassword", form) ?? "";
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const busy = forgot.isPending || reset.isPending;
 
   const phoneRules = [
@@ -106,7 +107,7 @@ export default function ForgotPasswordPanel({
           ? t("login.forgotHint")
           : step === "code"
             ? t("login.codeSent")
-            : t("login.passwordHard")}
+            : t("login.newPasswordHint")}
       </p>
 
       <Form
@@ -140,6 +141,7 @@ export default function ForgotPasswordPanel({
           <Form.Item
             name="code"
             label={t("login.code")}
+            validateTrigger={["onSubmit"]}
             rules={[{ required: true, message: t("login.codeReq") }]}
           >
             <Input
@@ -156,7 +158,12 @@ export default function ForgotPasswordPanel({
           <Form.Item
             name="newPassword"
             label={t("login.newPassword")}
-            extra={<PasswordRulesHint value={passwordValue} />}
+            extra={
+              <PasswordRulesHint
+                value={passwordValue}
+                active={passwordFocused || Boolean(passwordValue)}
+              />
+            }
             rules={[
               { required: true, message: t("login.passwordReq") },
               {
@@ -173,6 +180,7 @@ export default function ForgotPasswordPanel({
               size="large"
               autoComplete="new-password"
               placeholder={t("login.passwordCreate")}
+              onFocus={() => setPasswordFocused(true)}
             />
           </Form.Item>
         )}

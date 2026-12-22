@@ -59,6 +59,7 @@ export default function Login({
   const [role, setRole] = useState<AuthRole>(initialRole);
   const [isRegister, setIsRegister] = useState(initialRegister);
   const [forgotOpen, setForgotOpen] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const company = role === "COMPANY";
   const phoneRules = [
     { required: true, message: t("login.phoneReq") },
@@ -322,7 +323,10 @@ export default function Login({
                 validateTrigger={["onBlur", "onSubmit"]}
                 extra={
                   isRegister ? (
-                    <PasswordRulesHint value={passwordValue} />
+                    <PasswordRulesHint
+                      value={passwordValue}
+                      active={passwordFocused || Boolean(passwordValue)}
+                    />
                   ) : undefined
                 }
                 rules={[
@@ -356,6 +360,9 @@ export default function Login({
                       ? t("login.passwordCreate")
                       : t("login.passwordEnter")
                   }
+                  onFocus={() => {
+                    if (isRegister) setPasswordFocused(true);
+                  }}
                 />
               </Form.Item>
 
