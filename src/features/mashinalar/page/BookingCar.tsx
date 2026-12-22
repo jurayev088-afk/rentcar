@@ -93,6 +93,23 @@ function defaultRentalWindow(minDays: number) {
   return { start, end: start.add(days, "day") };
 }
 
+/** Band oralig‘dan keyingi birinchi bo‘sh oynani tanlaydi */
+function firstFreeWindow(minDays: number, ranges: BusyRange[]) {
+  let { start, end } = defaultRentalWindow(minDays);
+  const sorted = [...ranges].sort(
+    (a, b) => dayjs(a.startAt).valueOf() - dayjs(b.startAt).valueOf(),
+  );
+  for (const range of sorted) {
+    if (!overlapsBusy(start, end, [range])) continue;
+    start = dayjs(range.endAt).add(1, "minute");
+    if (start.hour() < 12) {
+      start = start.hour(12).minute(0).second(0).millisecond(0);
+    }
+    end = start.add(Math.max(1, minDays), "day");
+  }
+  return { start, end };
+}
+
 function dayTouchesBusy(date: Dayjs, ranges: BusyRange[]) {
   return overlapsBusy(date.startOf("day"), date.endOf("day"), ranges);
 }
@@ -266,11 +283,6 @@ export default function BookingCar() {
     isFetched: carFetched,
   } = useCar(carId || undefined);
 
-  const isUnderReview = Boolean(
-    apiCar?.isUnderReview || apiCar?.isBooked,
-  );
-  const isRented = Boolean(apiCar?.isRented) || isUnderReview;
-
   const showCarSkeleton = carLoading && !carFetched && !carError;
   const isLoading = submitting || createBooking.isPending;
 
@@ -395,7 +407,7 @@ export default function BookingCar() {
     const saved = loadRenterBookingProfile(user.id);
     const lastBooking = myBookings.data?.items?.[0];
 
-    const { start, end } = defaultRentalWindow(minDays);
+    const { start, end } = firstFreeWindow(minDays, busyRanges);
 
     const passportUrl =
       usableDocUrl(lastBooking?.passportImageUrl) ||
@@ -439,24 +451,27 @@ export default function BookingCar() {
       passportImg: savedPassportFile,
       pravaImg: savedLicenseFile,
     });
-  }, [user, form, minDays, myBookings.isLoading, myBookings.data]);
+  }, [user, form, minDays, busyRanges, myBookings.isLoading, myBookings.data]);
 
   useEffect(() => {
     if (!apiCar) return;
 
     const start = form.getFieldValue("startAt") as Dayjs | undefined;
     const end = form.getFieldValue("endAt") as Dayjs | undefined;
-    const { start: todayStart, end: todayEnd } = defaultRentalWindow(minDays);
+    const { start: freeStart, end: freeEnd } = firstFreeWindow(
+      minDays,
+      busyRanges,
+    );
 
-    if (!start) {
-      form.setFieldsValue({ startAt: todayStart, endAt: todayEnd });
+    if (!start || overlapsBusy(start, end ?? start.add(minDays, "day"), busyRanges)) {
+      form.setFieldsValue({ startAt: freeStart, endAt: freeEnd });
       return;
     }
 
     if (!end || bookingDayCount(start, end) < minDays) {
       form.setFieldValue("endAt", start.add(minDays, "day"));
     }
-  }, [apiCar, form, minDays]);
+  }, [apiCar, form, minDays, busyRanges]);
 
   // Mobil klaviatura holatini aniqlash.
   useEffect(() => {
@@ -540,11 +555,6 @@ export default function BookingCar() {
 
     if (!carId) {
       showNotice("error", "Mashina topilmadi");
-      return;
-    }
-
-    if (isRented) {
-      showNotice("error", "Bu mashina hozir ijarada");
       return;
     }
 
@@ -711,46 +721,6 @@ export default function BookingCar() {
 
   if (showCarSkeleton) {
     return <BookingSkeleton />;
-  }
-
-  if (isRented) {
-    return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#f4f6f5] px-4">
-        <div
-          className={`w-full max-w-md rounded-2xl border p-6 text-center ${
-            isUnderReview
-              ? "border-[#f0d9a0] bg-[#fff8e8]"
-              : "border-[#b7d7f0] bg-[#e7f3ff]"
-          }`}
-        >
-          <h1
-            className={`text-xl font-bold ${
-              isUnderReview ? "text-[#b8860b]" : "text-[#1d6fb8]"
-            }`}
-          >
-            {isUnderReview ? t("own.review") : t("book.nowRented")}
-          </h1>
-
-          <p
-            className={`mt-2 text-sm ${
-              isUnderReview ? "text-[#8a6a20]" : "text-[#3d6f9a]"
-            }`}
-          >
-            {isUnderReview
-              ? t("car.waitConfirm")
-              : t("book.cantNow")}
-          </p>
-
-          <Button
-            type="primary"
-            className="!mt-5 !h-11 !rounded-full !border-0 !bg-[#00863e]"
-            onClick={() => router.push(carId ? `/cars/${carId}` : "/cars")}
-          >
-            {t("book.back")}
-          </Button>
-        </div>
-      </div>
-    );
   }
 
   const shellStyle: CSSProperties | undefined = keyboardOpen

@@ -44,7 +44,7 @@ export default function CarsPage() {
     fetchNextPage,
   } = useInfiniteCars({
     ...filters,
-    includeRented: false,
+    includeRented: true,
   });
 
   const cars = useMemo(
@@ -105,6 +105,7 @@ export default function CarsPage() {
               <Cars
                 cars={cars}
                 filteredCars={cars}
+                showUnavailable
                 isLoading={false}
                 forceEmpty={showEmpty}
               />

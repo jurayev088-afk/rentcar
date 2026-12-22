@@ -68,7 +68,7 @@ function carImageUrls(car: Car): string[] {
 }
 
 function occupancyBadge(status?: CarStatus) {
-  if (status === "PENDING") {
+  if (status === "PENDING" || status === "BRON_QILINGAN") {
     return {
       kind: "inspection" as const,
       className: "bg-[#fff8e8] text-[#b8860b]",
@@ -142,13 +142,13 @@ export function CarCard({
 
   const openCar = useCallback(() => {
     if (dragRef.current.moved || dragRef.current.swiping) return;
-    if (car.status === "PENDING") return;
+    if (car.status === "REJECTED" || car.status === "INACTIVE") return;
     router.push(`/cars/${car.id}`);
   }, [car.id, car.status, router]);
 
   const bookCar = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!available || car.status === "PENDING") return;
+    if (car.status === "REJECTED" || car.status === "INACTIVE") return;
     router.push(`/cars/${car.id}/bron`);
   };
 
@@ -252,7 +252,9 @@ export function CarCard({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       className={`group overflow-hidden rounded-[16px] border border-[#e8ecea] bg-white shadow-[0_6px_18px_rgba(16,37,26,0.06)] transition-all duration-300 hover:border-[#b9dfc6] hover:shadow-[0_14px_32px_rgba(0,134,62,0.12)] ${
-        car.status === "PENDING" ? "cursor-default" : "cursor-pointer"
+        car.status === "REJECTED" || car.status === "INACTIVE"
+          ? "cursor-default"
+          : "cursor-pointer"
       } ${className}`}
     >
       {/* ========== MOBILE: gorizontal list card ========== */}
@@ -361,8 +363,7 @@ export function CarCard({
             <button
               type="button"
               onClick={bookCar}
-              disabled={!available}
-              className="inline-flex h-9 items-center justify-center rounded-full bg-[#00863e] px-3.5 text-[12px] font-extrabold text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#00863e] px-3.5 text-[12px] font-extrabold text-white shadow-[0_4px_12px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] active:scale-[0.98]"
             >
               {occupancy ? occupancyLabel : t("car.book")}
             </button>
@@ -540,8 +541,7 @@ export function CarCard({
             <button
               type="button"
               onClick={bookCar}
-              disabled={!available}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#00863e] px-2 text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)] transition hover:bg-[#006f35] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#c5d0cb] disabled:shadow-none"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#00863e] px-2 text-[13px] font-extrabold text-white shadow-[0_6px_14px_rgba(0,134,62,0.22)] transition hover:bg-[#006f35] active:scale-[0.98]"
             >
               {occupancy ? occupancyLabel : t("car.book")}
             </button>

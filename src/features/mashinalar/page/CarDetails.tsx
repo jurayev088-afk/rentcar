@@ -193,7 +193,6 @@ export default function CarDetails() {
   }, [showLoading, id, isRented]);
 
   function openBooking() {
-    if (isRented) return;
     if (user) router.push(bookingPath(id));
     else setBookingPrompt(true);
   }
@@ -800,7 +799,7 @@ export default function CarDetails() {
         <div ref={ctaRef}>
           {isRented ? (
             isUnderReview ? (
-              <div className="mt-0.5 rounded-xl border border-[#f0d9a0] bg-[#fff8e8] px-3 py-2.5 text-center">
+              <div className="mb-2 rounded-xl border border-[#f0d9a0] bg-[#fff8e8] px-3 py-2.5 text-center">
                 <p className="text-sm font-extrabold text-[#b8860b]">
                   {t("details.underReview")}
                 </p>
@@ -809,7 +808,7 @@ export default function CarDetails() {
                 </p>
               </div>
             ) : (
-              <div className="mt-0.5 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
+              <div className="mb-2 rounded-xl border border-[#b7d7f0] bg-[#e7f3ff] px-3 py-2.5 text-center">
                 <p className="text-sm font-extrabold text-[#1d6fb8]">
                   {t("details.rented")}
                 </p>
@@ -821,26 +820,23 @@ export default function CarDetails() {
                 </p>
               </div>
             )
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={openBooking}
-                disabled={authLoading}
-                className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
-              >
-                {t("details.book")}
-                <ArrowRight size={15} />
-              </button>
-              <p className="text-center text-[10px] leading-4 text-[#8a9690]">
-                {t("details.bookHint")}
-              </p>
-            </>
-          )}
+          ) : null}
+          <button
+            type="button"
+            onClick={openBooking}
+            disabled={authLoading}
+            className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00863e] py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(0,134,62,0.25)] transition hover:bg-[#006f35] disabled:opacity-60"
+          >
+            {t("details.book")}
+            <ArrowRight size={15} />
+          </button>
+          <p className="text-center text-[10px] leading-4 text-[#8a9690]">
+            {t("details.bookHint")}
+          </p>
         </div>
       </div>
 
-      {!ctaInView && !lightbox && !isRented ? (
+      {!ctaInView && !lightbox ? (
         <div className="fixed inset-x-0 z-[5000] border-t border-[#e8ecea] bg-white/95 px-3 py-2 shadow-[0_-8px_24px_rgba(16,37,26,0.12)] backdrop-blur-xl lg:hidden bottom-[calc(64px+env(safe-area-inset-bottom,0px))]">
           <button
             type="button"

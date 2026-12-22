@@ -24,6 +24,10 @@ export default function PopularCars({
     () =>
       (data.topCars ?? [])
         .slice(0, 20)
+        .filter(
+          (item) =>
+            !item.isRented && !item.isBooked && !item.isUnderReview,
+        )
         .map(mapApiCarToUi)
         .filter((item) => item.status === "MAVJUD"),
     [data.topCars],
