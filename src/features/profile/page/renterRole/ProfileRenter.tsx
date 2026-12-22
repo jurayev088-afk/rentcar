@@ -108,7 +108,10 @@ export default function ProfileRenter() {
 
   const recentBookings = bookings.slice(0, 5);
   const expenses = useMemo(
-    () => monthBucketsFromBookings(bookings, { months: 6 }),
+    () =>
+      monthBucketsFromBookings(bookings, {
+        calendarYear: new Date().getFullYear(),
+      }),
     [bookings],
   );
   const currentMonthSpend = expenses[expenses.length - 1]?.raw ?? 0;

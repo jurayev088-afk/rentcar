@@ -148,25 +148,42 @@ export function monthBucketsFromBookings(
   options?: {
     /** Oxirgi N oy (yil chegarasidan o‘tadi). Default: 6 */
     months?: number;
+    /** Berilsa Yan–Dek shu yil (12 oy). `months` e’tiborsiz. */
+    calendarYear?: number;
     /** Default: CONFIRMED / ACTIVE / COMPLETED */
     statuses?: readonly string[];
   },
 ) {
-  const monthsCount = Math.max(1, options?.months ?? 6);
   const statuses = new Set(
     options?.statuses ?? EARNING_BOOKING_STATUSES,
   );
   const now = new Date();
+  const year = options?.calendarYear;
 
-  const buckets = Array.from({ length: monthsCount }, (_, i) => {
-    const offset = monthsCount - 1 - i;
-    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-    return {
-      key: `${d.getFullYear()}-${d.getMonth()}`,
-      month: MONTHS_UZ[d.getMonth()],
-      raw: 0,
-    };
-  });
+  const buckets = year
+    ? Array.from({ length: 12 }, (_, monthIndex) => ({
+        key: `${year}-${monthIndex}`,
+        month: MONTHS_UZ[monthIndex],
+        monthIndex,
+        year,
+        raw: 0,
+        count: 0,
+      }))
+    : (() => {
+        const monthsCount = Math.max(1, options?.months ?? 6);
+        return Array.from({ length: monthsCount }, (_, i) => {
+          const offset = monthsCount - 1 - i;
+          const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+          return {
+            key: `${d.getFullYear()}-${d.getMonth()}`,
+            month: MONTHS_UZ[d.getMonth()],
+            monthIndex: d.getMonth(),
+            year: d.getFullYear(),
+            raw: 0,
+            count: 0,
+          };
+        });
+      })();
   const byKey = new Map(buckets.map((b) => [b.key, b]));
 
   for (const item of items) {
@@ -178,16 +195,19 @@ export function monthBucketsFromBookings(
     const bucket = byKey.get(`${d.getFullYear()}-${d.getMonth()}`);
     if (!bucket) continue;
     bucket.raw += toMoneyNumber(item.totalAmount);
+    bucket.count += 1;
   }
 
   const max = Math.max(...buckets.map((b) => b.raw), 1);
   return buckets.map((b) => ({
     month: b.month,
+    monthIndex: b.monthIndex,
+    year: b.year,
     income: Number((b.raw / 1_000_000).toFixed(2)),
-    // Nol oy — bo‘sh; kichik oylar ham ko‘rinsin (min 16%)
     amountPct:
       b.raw <= 0 ? 0 : Math.max(16, Math.round((b.raw / max) * 100)),
     raw: b.raw,
+    count: b.count,
   }));
 }
 

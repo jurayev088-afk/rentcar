@@ -120,6 +120,9 @@ export default function ProfileHub({
   const { data: notifications } = useNotifications(Boolean(user));
   const unreadCount = notifications?.unreadCount ?? 0;
   const [hubSeenReady, setHubSeenReady] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    new Date().getMonth(),
+  );
   useEffect(() => setHubSeenReady(true), []);
   const companyBookingsQuery = useCompanyBookings({
     enabled: variant === "owner",
@@ -191,8 +194,11 @@ export default function ProfileHub({
     const pendingCount = bookingItems.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
-    const chart = monthBucketsFromBookings(bookingItems, { months: 6 });
-    return { earned, active, pendingCount, chart };
+    const year = new Date().getFullYear();
+    const chart = monthBucketsFromBookings(bookingItems, {
+      calendarYear: year,
+    });
+    return { earned, active, pendingCount, chart, year };
   }, [bookingItems]);
 
   const yordamBadge = useMemo(() => {
@@ -423,9 +429,7 @@ export default function ProfileHub({
               {t("stats.title")}
             </h2>
             <p className="mt-0.5 text-[12px] font-medium text-[#6d7a73]">
-              {variant === "owner"
-                ? t("stats.earnHint")
-                : t("stats.spendHint")}
+              {t("stats.yearHint", { year: finance.year })}
             </p>
           </div>
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#eaf6ef] text-[#00863e]">
@@ -472,27 +476,66 @@ export default function ProfileHub({
           </div>
         </div>
 
-        <div className="mt-3 flex h-[92px] items-end justify-between gap-1.5">
-          {finance.chart.map((item, index) => (
-            <div
-              key={`${item.month}-${index}`}
-              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
-              title={
-                item.raw > 0
-                  ? `${item.month}: ${formatMoney(item.raw)}`
-                  : `${item.month}: 0`
-              }
-            >
-              <span
-                className="w-full max-w-[18px] rounded-t-md bg-[#00863e]"
-                style={{ height: `${item.amountPct || 6}%` }}
-              />
-              <span className="text-[9px] font-semibold text-[#6d7a73]">
-                {t(`month.${item.month}` as MessageKey)}
-              </span>
-            </div>
-          ))}
-        </div>
+        {(() => {
+          const selected =
+            finance.chart[selectedMonth] ??
+            finance.chart[finance.chart.length - 1];
+          return (
+            <>
+              <div className="mt-3 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] px-3 py-2.5">
+                <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-[#00863e]">
+                  {selected
+                    ? t(`month.${selected.month}` as MessageKey)
+                    : t("stats.tapMonth")}{" "}
+                  {finance.year}
+                </p>
+                <div className="mt-1.5">
+                  <p className="m-0 text-[10px] font-medium text-[#6d7a73]">
+                    {variant === "owner"
+                      ? t("stats.monthEarn")
+                      : t("stats.yourSpend")}
+                  </p>
+                  <p className="m-0 text-[15px] font-extrabold text-[#1f2d25]">
+                    {formatMoney(selected?.raw ?? 0)}
+                  </p>
+                </div>
+                <p className="mt-1 mb-0 text-[11px] font-semibold text-[#6d7a73]">
+                  {t("stats.monthBookings")}: {selected?.count ?? 0}
+                </p>
+              </div>
+
+              <div className="mt-3 flex h-[100px] items-end justify-between gap-0.5">
+                {finance.chart.map((item, index) => {
+                  const active = index === selectedMonth;
+                  return (
+                    <button
+                      key={`${item.month}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedMonth(index)}
+                      className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 rounded-md px-0"
+                    >
+                      <span
+                        className={`w-full max-w-[14px] rounded-t-md ${
+                          active ? "bg-[#006f35]" : "bg-[#00863e]/55"
+                        }`}
+                        style={{
+                          height: `${item.amountPct || (active ? 10 : 6)}%`,
+                        }}
+                      />
+                      <span
+                        className={`text-[8px] font-semibold leading-none ${
+                          active ? "text-[#00863e]" : "text-[#6d7a73]"
+                        }`}
+                      >
+                        {t(`month.${item.month}` as MessageKey)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          );
+        })()}
       </section>
 
       <section className="mt-3 overflow-hidden rounded-[22px] border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_8px_24px_rgba(16,37,26,0.03)]">

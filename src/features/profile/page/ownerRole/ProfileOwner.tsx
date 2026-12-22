@@ -103,7 +103,10 @@ export default function ProfileOwner() {
   }, [bookings, cars]);
 
   const chartData = useMemo(
-    () => monthBucketsFromBookings(bookings, { months: 12 }),
+    () =>
+      monthBucketsFromBookings(bookings, {
+        calendarYear: new Date().getFullYear(),
+      }),
     [bookings],
   );
   const yearIncome = chartData.reduce((s, m) => s + m.raw, 0);
@@ -200,7 +203,7 @@ export default function ProfileOwner() {
                 Daromadlar statistikasi
               </h2>
               <p className="mt-1 text-sm text-[var(--h-muted)]">
-                Oxirgi 12 oy — faqat tasdiqlangan bronlar
+                {new Date().getFullYear()} yil — 12 oy, tasdiqlangan bronlar
               </p>
             </div>
 
@@ -237,9 +240,14 @@ export default function ProfileOwner() {
                   />
                   <Tooltip
                     formatter={(_value, _name, item) => {
-                      const raw = (item?.payload as { raw?: number } | undefined)
-                        ?.raw;
-                      return [formatMoney(raw ?? 0), "Daromad"];
+                      const payload = item?.payload as
+                        | { raw?: number; count?: number }
+                        | undefined;
+                      const raw = payload?.raw ?? 0;
+                      return [
+                        `${formatMoney(raw)} · ${payload?.count ?? 0} bron`,
+                        "Daromad",
+                      ];
                     }}
                     contentStyle={{
                       borderRadius: 14,
