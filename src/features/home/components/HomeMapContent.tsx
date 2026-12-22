@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { ArrowRight, LocateFixed, MapPin, Phone, Star, X } from "lucide-react";
 
 import AddressAutocomplete, {
@@ -10,7 +17,11 @@ import AddressAutocomplete, {
 } from "./AddressAutocomplete";
 import type { CarMarkerItem, CompanyMapMarker } from "@/src/types";
 import { brandLabel, companyLogo, formatPrice } from "@/src/lib/media";
-import { getCurrentPositionSafe } from "@/src/lib/geolocation";
+import {
+  GeoError,
+  getCurrentPositionSafe,
+  isEmbeddedBrowser,
+} from "@/src/lib/geolocation";
 import { findNearestCompany, groupCarsByCompany } from "@/src/lib/map-companies";
 import { pickUsableAddress } from "@/src/lib/yandex-navigation";
 import { useLocale } from "@/src/i18n/LocaleProvider";
@@ -215,7 +226,7 @@ export default function HomeMapContent({
   compact = false,
   cars = [],
 }: HomeMapContentProps) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const uz = (s: string) => (locale === "uz" ? toNewUzbekLatin(s) : s);
   const mapRef = useRef<YandexMapHandle | null>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
@@ -230,6 +241,12 @@ export default function HomeMapContent({
   } | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [error, setError] = useState("");
+  const [needsAllow, setNeedsAllow] = useState(false);
+  const [inApp, setInApp] = useState(false);
+
+  useEffect(() => {
+    setInApp(isEmbeddedBrowser());
+  }, []);
 
   const companies = useMemo(() => groupCarsByCompany(cars), [cars]);
 
@@ -293,11 +310,13 @@ export default function HomeMapContent({
     if (locationLoading) return;
 
     setError("");
+    setNeedsAllow(false);
     setLocationLoading(true);
     try {
       const point = await getCurrentPositionSafe();
       const lngLat: YandexLngLat = [point.lng, point.lat];
       setUserLngLat(lngLat);
+      setNeedsAllow(false);
       setSelectedPlace(null);
 
       const nearest = findNearestCompany(companies, point);
@@ -323,11 +342,15 @@ export default function HomeMapContent({
         focusMap(lngLat, 14, 800);
       }
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : "Joylashuvni aniqlab bo‘lmadi.",
-      );
+      const denied = err instanceof GeoError && err.code === 1;
+      setNeedsAllow(denied || inApp);
+      if (!denied) {
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : t("map.locFail"),
+        );
+      }
     } finally {
       setLocationLoading(false);
     }
@@ -443,6 +466,22 @@ export default function HomeMapContent({
         </div>
       )}
 
+      {!compact && !userLngLat && (inApp || needsAllow) && (
+        <div className="absolute left-3 right-3 top-[68px] z-[1001] flex items-center justify-between gap-2 rounded-xl border border-[#b9dfc6] bg-white px-3 py-2.5 shadow-lg sm:left-5 sm:right-5 sm:top-[84px]">
+          <p className="m-0 min-w-0 flex-1 text-[12px] font-semibold leading-snug text-[#1f2d25] sm:text-sm">
+            {needsAllow ? t("map.locDenied") : t("map.allowHint")}
+          </p>
+          <button
+            type="button"
+            onClick={handleMyLocation}
+            disabled={locationLoading}
+            className="shrink-0 rounded-lg bg-[#00863e] px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-60 sm:px-4 sm:text-sm"
+          >
+            {locationLoading ? "..." : t("map.allow")}
+          </button>
+        </div>
+      )}
+
       {!compact && nearestInfo && (
         <div className="absolute left-3 top-[68px] z-[1000] inline-flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#1f2d25] shadow-md backdrop-blur sm:left-5 sm:top-[84px]">
           <MapPin size={12} className="shrink-0 text-[#00863e]" />
@@ -486,7 +525,7 @@ export default function HomeMapContent({
             strokeWidth={2.2}
           />
         )}
-        {locationLoading ? "..." : uz("Menga yaqin")}
+        {locationLoading ? "..." : t("map.nearMe")}
       </button>
 
       {error && (

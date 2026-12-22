@@ -44,6 +44,7 @@ export default function RootLayout({
             __html: `try{var t=localStorage.getItem("rento.theme")||localStorage.getItem("rento.homeTheme")||"dark";var d=t!=="light";var r=document.documentElement;r.classList.add(d?"theme-dark":"theme-light",d?"home-dark":"home-light","on-home");r.style.colorScheme=d?"dark":"light";var l=localStorage.getItem("rento.locale")||"uz";r.lang=l==="uz-cyrl"?"uz-Cyrl":l==="ru"?"ru":"uz";}catch(e){}`,
           }}
         />
+        <script src="https://telegram.org/js/telegram-web-app.js" async />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col bg-[var(--h-bg)] antialiased`}
