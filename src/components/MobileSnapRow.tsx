@@ -75,10 +75,12 @@ export default function MobileSnapRow({
             moved.current = false;
           }
         }}
-        className={`flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${gapClassName} ${className}`}
+        className={`flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain overscroll-y-none scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${gapClassName} ${className}`}
         style={{
           WebkitOverflowScrolling: "touch",
-          // pan-x vertikal page scrollni qotiradi — ikkalasini ham ruxsat
+          overscrollBehavior: "none",
+          overscrollBehaviorX: "contain",
+          overscrollBehaviorY: "none",
           touchAction: "pan-x pan-y pinch-zoom",
         }}
       >

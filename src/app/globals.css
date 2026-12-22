@@ -7,6 +7,11 @@
 
 @custom-variant short (@media (max-height: 760px));
 
+html.telegram-webapp,
+html.telegram-webapp body {
+  overscroll-behavior-y: none;
+}
+
 :root {
   --rento-nav-h: 56px;
   --h-bg: #eff0f2;
