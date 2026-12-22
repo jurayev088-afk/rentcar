@@ -9,7 +9,6 @@ export default function PasswordRulesHint({
   active = false,
 }: {
   value: string;
-  /** Input bosilganda yoki yozilganda holat ranglari chiqadi */
   active?: boolean;
 }) {
   const { t } = useLocale();
@@ -17,28 +16,14 @@ export default function PasswordRulesHint({
   const showColors = active || Boolean(value);
 
   const rows = [
-    {
-      id: "letter",
-      ok: checks.letter,
-      label: t("login.pwLetter", { n: checks.letters }),
-    },
-    {
-      id: "digit",
-      ok: checks.digit,
-      label: t("login.pwDigit", { n: checks.digits }),
-    },
-    {
-      id: "symbol",
-      ok: checks.symbol,
-      label: t("login.pwSymbol", { n: checks.symbols }),
-    },
+    { id: "length", ok: checks.length, label: t("login.pwLength") },
+    { id: "letter", ok: checks.letter, label: t("login.pwLetter") },
+    { id: "digit", ok: checks.digit, label: t("login.pwDigit") },
+    { id: "symbol", ok: checks.symbol, label: t("login.pwSymbol") },
   ] as const;
 
   return (
     <div className="mt-1.5 space-y-1">
-      <p className="m-0 text-[12px] font-medium text-[var(--h-muted)]">
-        {t("login.passwordHard")}
-      </p>
       <ul className="m-0 list-none space-y-1 p-0">
         {rows.map((row) => {
           const tone = !showColors
