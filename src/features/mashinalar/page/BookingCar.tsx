@@ -148,7 +148,7 @@ function splitName(fullName?: string | null) {
   const parts = (fullName || "").trim().split(/\s+/).filter(Boolean);
 
   const firstName = parts[0] || "Foydalanuvchi";
-  const lastName = parts.slice(1).join(" ") || firstName;
+  const lastName = parts.slice(1).join(" ");
 
   return { firstName, lastName };
 }
