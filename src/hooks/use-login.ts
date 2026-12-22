@@ -7,6 +7,7 @@ import { setTokens } from "../lib/auth-storage";
 import { normalizePhoneInput } from "../lib/media";
 import { getErrorMessage } from "../lib/get-error-message";
 import type { AuthResponse } from "../types/api";
+import { telegramInitData } from "../lib/telegram-webapp";
 import { meQueryKey } from "./use-me";
 import { useLocale } from "../i18n/LocaleProvider";
 
@@ -27,6 +28,7 @@ export function useLogin() {
         phone: normalizePhoneInput(payload.phone),
         password: payload.password,
         role: payload.role,
+        initData: telegramInitData() || undefined,
       });
       if (payload.role && data.user?.role && data.user.role !== payload.role) {
         throw new Error(t("login.badCreds"));

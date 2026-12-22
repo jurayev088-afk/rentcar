@@ -7,6 +7,7 @@ import { setTokens } from "../lib/auth-storage";
 import { getErrorMessage } from "../lib/get-error-message";
 import { normalizePhoneInput } from "../lib/media";
 import type { ApiRole, AuthResponse } from "../types/api";
+import { telegramInitData } from "../lib/telegram-webapp";
 import { meQueryKey } from "./use-me";
 import { useLocale } from "../i18n/LocaleProvider";
 
@@ -31,6 +32,7 @@ export function useRegister() {
         password: payload.password,
         role: payload.role,
         companyName: payload.companyName?.trim(),
+        initData: telegramInitData() || undefined,
       };
       const { data } = await api.post<AuthResponse>(
         "/auth/royxatdan-otish",

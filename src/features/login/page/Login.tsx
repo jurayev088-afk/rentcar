@@ -27,6 +27,9 @@ import {
 } from "@/src/lib/input-masks";
 import type { AuthRole } from "@/src/features/login/authDestination";
 import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
+import PasswordRulesHint from "@/src/features/login/components/PasswordRulesHint";
+import ForgotPasswordPanel from "@/src/features/login/components/ForgotPasswordPanel";
+import { passwordIsStrong } from "@/src/lib/password-rules";
 
 type Credentials = { phone: string; password: string };
 type Registration = {
@@ -55,6 +58,7 @@ export default function Login({
   const [form] = Form.useForm();
   const [role, setRole] = useState<AuthRole>(initialRole);
   const [isRegister, setIsRegister] = useState(initialRegister);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const company = role === "COMPANY";
   const phoneRules = [
     { required: true, message: t("login.phoneReq") },
@@ -116,6 +120,7 @@ export default function Login({
 
   const busy =
     loading || loginMutation.isPending || registerMutation.isPending;
+  const passwordValue = Form.useWatch("password", form) ?? "";
 
   if (loading) {
     return (
@@ -198,6 +203,10 @@ export default function Login({
           </Link>
 
           <div className="rounded-[28px] border border-[var(--h-line)] bg-[var(--h-card)] p-6 shadow-[0_20px_50px_rgba(16,37,26,0.08)] sm:p-8">
+            {forgotOpen ? (
+              <ForgotPasswordPanel onBack={() => setForgotOpen(false)} />
+            ) : (
+              <>
             <h2 className="text-2xl font-bold text-[var(--h-ink)]">
               {t(company ? "login.companyWelcome" : "login.clientWelcome")}
             </h2>
@@ -311,12 +320,30 @@ export default function Login({
                 name="password"
                 label={t("login.password")}
                 validateTrigger={["onBlur", "onSubmit"]}
+                extra={
+                  isRegister ? (
+                    <PasswordRulesHint value={passwordValue} />
+                  ) : undefined
+                }
                 rules={[
                   { required: true, message: t("login.passwordReq") },
-                  {
-                    min: 6,
-                    message: t("login.passwordMin"),
-                  },
+                  ...(isRegister
+                    ? [
+                        {
+                          validator: async (_: unknown, value: string) => {
+                            if (!value) return;
+                            if (!passwordIsStrong(value)) {
+                              throw new Error(t("login.passwordWeak"));
+                            }
+                          },
+                        },
+                      ]
+                    : [
+                        {
+                          min: 6,
+                          message: t("login.passwordMin"),
+                        },
+                      ]),
                 ]}
               >
                 <Input.Password
@@ -331,6 +358,19 @@ export default function Login({
                   }
                 />
               </Form.Item>
+
+              {!isRegister && (
+                <div className="-mt-2 mb-3 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setForgotOpen(true)}
+                    className="cursor-pointer text-sm font-semibold text-[#00863e] hover:underline disabled:opacity-50"
+                  >
+                    {t("login.forgot")}
+                  </button>
+                </div>
+              )}
 
               <Button
                 type="primary"
@@ -367,6 +407,8 @@ export default function Login({
                 {isRegister ? t("login.signIn") : t("nav.signUp")}
               </button>
             </p>
+              </>
+            )}
 
             <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-[#00863e]">
               <ShieldCheck size={15} />
