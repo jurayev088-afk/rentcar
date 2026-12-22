@@ -8,7 +8,7 @@ const STATUS_UZ: Record<string, string> = {
   BLOCKED: "Bloklangan",
   MAVJUD: "Mavjud",
   IJARADA: "Ijarada",
-  BRON_QILINGAN: "Bron qilingan",
+  BRON_QILINGAN: "Bron qilinmoqda",
   PENDING_COMPANY: "Kompaniya kutilmoqda",
   CONFIRMED: "Tasdiqlangan",
   ACTIVE: "Faol",

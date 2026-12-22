@@ -120,7 +120,7 @@ export type ApiCar = {
   rentedUntil?: string | null;
   /** PENDING_COMPANY bron */
   isBooked?: boolean;
-  /** CarStatus.PENDING yoki PENDING_COMPANY bron — “Tekshiruvda” */
+  /** CarStatus.PENDING yoki PENDING_COMPANY bron — “Bron qilinmoqda” */
   isUnderReview?: boolean;
   color?: string | null;
   plateNumber?: string | null;

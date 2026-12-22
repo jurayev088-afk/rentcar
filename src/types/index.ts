@@ -17,11 +17,11 @@ export const statusConfig = {
   },
   BRON_QILINGAN: {
     color: "processing",
-    label: "Tekshiruvda",
+    label: "Bron qilinmoqda",
   },
   PENDING: {
     color: "warning",
-    label: "Tekshiruvda",
+    label: "Bron qilinmoqda",
   },
   REJECTED: {
     color: "error",
@@ -39,7 +39,7 @@ export const statusConfig = {
 
 export const carStatus = [
   {
-    label: "Tekshiruvda",
+    label: "Bron qilinmoqda",
     value: "PENDING",
     color: "gold",
   },
@@ -54,7 +54,7 @@ export const carStatus = [
     color: "blue",
   },
   {
-    label: "Tekshiruvda",
+    label: "Bron qilinmoqda",
     value: "BRON_QILINGAN",
     color: "orange",
   },

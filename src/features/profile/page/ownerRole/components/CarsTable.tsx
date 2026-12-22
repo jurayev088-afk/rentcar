@@ -35,13 +35,16 @@ function statusKey(status: string): MessageKey {
 
 function occupancyFromBookings(carId: string, bookings: ApiBooking[]) {
   const now = Date.now();
-  const rented = bookings.some(
-    (b) =>
-      b.car?.id === carId &&
-      (b.status === "CONFIRMED" || b.status === "ACTIVE") &&
-      new Date(b.endAt).getTime() >= now,
+  const mine = bookings.filter(
+    (b) => b.car?.id === carId && new Date(b.endAt).getTime() >= now,
   );
-  return rented ? ("IJARADA" as const) : null;
+  if (mine.some((b) => b.status === "CONFIRMED" || b.status === "ACTIVE")) {
+    return "IJARADA" as const;
+  }
+  if (mine.some((b) => b.status === "PENDING_COMPANY")) {
+    return "BRON_QILINGAN" as const;
+  }
+  return null;
 }
 
 function StatusBadge({
@@ -79,13 +82,15 @@ export default function CarsTable() {
       ) {
         return mapped;
       }
-      if (item.status === "PENDING") {
-        return { ...mapped, status: "PENDING" as const };
-      }
       const occ = occupancyFromBookings(item.id, bookings);
-      if (occ) return { ...mapped, status: occ };
-      if (mapped.status === "PENDING" || mapped.status === "BRON_QILINGAN") {
-        return { ...mapped, status: "MAVJUD" as const };
+      if (occ === "IJARADA") return { ...mapped, status: "IJARADA" };
+      if (
+        item.status === "PENDING" ||
+        occ === "BRON_QILINGAN" ||
+        mapped.status === "PENDING" ||
+        mapped.status === "BRON_QILINGAN"
+      ) {
+        return { ...mapped, status: "BRON_QILINGAN" as const };
       }
       return mapped;
     });
