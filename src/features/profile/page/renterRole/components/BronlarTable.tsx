@@ -304,13 +304,7 @@ export default function BronlarTable() {
       });
     }
 
-    if (items.length === 0) {
-      items.push({
-        key: "none",
-        label: t("rb.noAction"),
-        disabled: true,
-      });
-    }
+    if (items.length === 0) return null;
 
     return (
       <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items }}>
