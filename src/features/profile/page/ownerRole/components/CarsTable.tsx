@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { Table, Empty } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useMyCars } from "@/src/hooks/use-my-cars";
+import { useCompanyBookings, type ApiBooking } from "@/src/hooks/use-bookings";
 import { formatMoney, formatRentalPeriod } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { carPrimaryImage } from "@/src/lib/media";
@@ -32,6 +33,17 @@ function statusKey(status: string): MessageKey {
   return "own.review";
 }
 
+function occupancyFromBookings(carId: string, bookings: ApiBooking[]) {
+  const now = Date.now();
+  const rented = bookings.some(
+    (b) =>
+      b.car?.id === carId &&
+      (b.status === "CONFIRMED" || b.status === "ACTIVE") &&
+      new Date(b.endAt).getTime() >= now,
+  );
+  return rented ? ("IJARADA" as const) : null;
+}
+
 function StatusBadge({
   status,
   label,
@@ -55,11 +67,29 @@ function StatusBadge({
 export default function CarsTable() {
   const { t } = useLocale();
   const { data, isLoading, isError } = useMyCars({ limit: 50 });
+  const { data: bookingsData } = useCompanyBookings();
 
-  const cars = useMemo(
-    () => (data?.items ?? []).map(mapApiCarToUi),
-    [data?.items]
-  );
+  const cars = useMemo(() => {
+    const bookings = bookingsData?.items ?? [];
+    return (data?.items ?? []).map((item) => {
+      const mapped = mapApiCarToUi(item);
+      if (
+        mapped.status === "REJECTED" ||
+        mapped.status === "INACTIVE"
+      ) {
+        return mapped;
+      }
+      if (item.status === "PENDING") {
+        return { ...mapped, status: "PENDING" as const };
+      }
+      const occ = occupancyFromBookings(item.id, bookings);
+      if (occ) return { ...mapped, status: occ };
+      if (mapped.status === "PENDING" || mapped.status === "BRON_QILINGAN") {
+        return { ...mapped, status: "MAVJUD" as const };
+      }
+      return mapped;
+    });
+  }, [data?.items, bookingsData?.items]);
 
   const columns: ColumnsType<Car> = [
     {
