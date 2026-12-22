@@ -72,7 +72,7 @@ export default function CarsTable() {
   const { data, isLoading, isError } = useMyCars({ limit: 50 });
   const { data: bookingsData } = useCompanyBookings();
 
-  const cars = useMemo(() => {
+  const cars = useMemo((): Car[] => {
     const bookings = bookingsData?.items ?? [];
     return (data?.items ?? []).map((item) => {
       const mapped = mapApiCarToUi(item);
@@ -83,7 +83,7 @@ export default function CarsTable() {
         return mapped;
       }
       const occ = occupancyFromBookings(item.id, bookings);
-      if (occ === "IJARADA") return { ...mapped, status: "IJARADA" };
+      if (occ === "IJARADA") return { ...mapped, status: "IJARADA" as const };
       if (
         item.status === "PENDING" ||
         occ === "BRON_QILINGAN" ||
