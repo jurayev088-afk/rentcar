@@ -118,7 +118,7 @@ export function mapApiCarToUi(car: ApiCar): Car {
     oldPrice: toMoneyNumber(car.oldPrice),
     price: toMoneyNumber(car.dailyPrice),
     region: car.region?.nameUz || car.region?.name || "",
-    rules: "",
+    rules: car.rules?.trim() || "",
     seats: car.seats ?? 5,
     transmission: car.transmission || "",
     year: car.year,

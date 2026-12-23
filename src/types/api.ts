@@ -128,6 +128,7 @@ export type ApiCar = {
   lat?: number | null;
   lng?: number | null;
   description?: string | null;
+  rules?: string | null;
   airCondition?: boolean | null;
   engineCapacity?: number | null;
   engineVolume?: number | string | null;
