@@ -2,17 +2,15 @@
 
 import { App } from "antd";
 import { useCallback, type MouseEvent } from "react";
-import { useUser } from "../constants/UseMeContext";
 import {
   COMPANY_PENDING_TOAST,
   isOwnerLockedPath,
 } from "../lib/company-pending";
 
 export function useCompanyPending() {
-  const { apiUser } = useUser();
   const { message } = App.useApp();
-  const pending =
-    apiUser?.role === "COMPANY" && apiUser.company?.status === "PENDING";
+  /** Registratsiyadan keyin CRM tasdiqlashisiz ishlaydi */
+  const pending = false;
 
   const warnPending = useCallback(() => {
     message.warning(COMPANY_PENDING_TOAST);
