@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   fetchStaticBrandModels,
   fetchStaticBrands,
+  isListedBrandName,
   staticCatalogQueryOptions,
   type StaticBrand,
   type StaticCarModel,
@@ -39,15 +40,18 @@ export function useBrands(params?: {
 }) {
   return useQuery({
     enabled: params?.enabled !== false,
-    queryKey: ["brands-catalog-latin", params?.search, params?.page, params?.limit],
+    queryKey: ["brands-catalog-no-daewoo", params?.search, params?.page, params?.limit],
     queryFn: async (): Promise<Paginated<ApiBrand>> => {
       const data = await fetchStaticBrands({
         page: params?.page ?? 1,
         limit: params?.limit ?? 500,
         search: params?.search,
       });
+      const items = (Array.isArray(data?.items) ? data.items : []).filter(
+        (item) => isListedBrandName(item.name),
+      );
       return {
-        items: Array.isArray(data?.items) ? data.items : [],
+        items,
         meta: data?.meta ?? { page: 1, limit: 500, total: 0, totalPages: 0 },
       };
     },

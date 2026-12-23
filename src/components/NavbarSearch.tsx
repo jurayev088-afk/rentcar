@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useBrandModels, useBrands } from "../hooks/use-brands";
 import { useRegions } from "../hooks/use-regions";
-import { isLatinCatalogName } from "../lib/static-catalog";
+import { isLatinCatalogName, isListedBrandName } from "../lib/static-catalog";
 import { brandLabel } from "../lib/media";
 import { useLocale } from "../i18n/LocaleProvider";
 import { localizedName } from "../i18n/locales";
@@ -63,7 +63,7 @@ export default function NavbarSearch({
   const brandOptions = useMemo<Option[]>(
     () =>
       brands
-        .filter((brand) => isLatinCatalogName(brand.name))
+        .filter((brand) => isListedBrandName(brand.name))
         .map((brand) => ({
           value: brand.id,
           label: brandLabel(brand.name),

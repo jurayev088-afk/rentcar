@@ -53,7 +53,9 @@ function chunkPairs<T>(items: T[]): T[][] {
 
 export default function HomeBrands({ data }: { data: HomeData }) {
   const { t } = useLocale();
-  const fromApi = data.brandCards ?? [];
+  const fromApi = (data.brandCards ?? []).filter(
+    (b) => b.brand.trim().toLowerCase() !== "daewoo",
+  );
   const brandCards = (() => {
     if (fromApi.length >= 10) return fromApi.slice(0, 5);
 
@@ -62,6 +64,7 @@ export default function HomeBrands({ data }: { data: HomeData }) {
     for (const brand of data.brands ?? []) {
       if (filled.length >= 10) break;
       if (seen.has(brand.toLowerCase())) continue;
+      if (brand.trim().toLowerCase() === "daewoo") continue;
       seen.add(brand.toLowerCase());
       filled.push({ brand, imageUrl: brandLogo(brand) || "" });
     }

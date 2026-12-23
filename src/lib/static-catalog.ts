@@ -66,9 +66,16 @@ async function staticGet<T>(
 
 /** Kirill brand/model nomlari selectda ko‘rsatilmaydi */
 const CYRILLIC_RE = /[\u0400-\u04FF]/;
+const HIDDEN_BRANDS = new Set(["daewoo"]);
 
 export function isLatinCatalogName(name: string): boolean {
   return Boolean(name?.trim()) && !CYRILLIC_RE.test(name);
+}
+
+export function isListedBrandName(name: string): boolean {
+  return (
+    isLatinCatalogName(name) && !HIDDEN_BRANDS.has(name.trim().toLowerCase())
+  );
 }
 
 export type StaticBrand = {
@@ -118,7 +125,7 @@ export async function fetchStaticBrands(params?: {
     },
   );
   const items = (data.items ?? []).filter((item) =>
-    isLatinCatalogName(item.name),
+    isListedBrandName(item.name),
   );
   return {
     ...data,
