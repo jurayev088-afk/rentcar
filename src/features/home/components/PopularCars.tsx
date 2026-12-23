@@ -24,12 +24,11 @@ export default function PopularCars({
     () =>
       (data.topCars ?? [])
         .slice(0, 20)
+        .map(mapApiCarToUi)
         .filter(
           (item) =>
-            !item.isRented && !item.isBooked && !item.isUnderReview,
-        )
-        .map(mapApiCarToUi)
-        .filter((item) => item.status === "MAVJUD"),
+            item.status !== "REJECTED" && item.status !== "INACTIVE",
+        ),
     [data.topCars],
   );
 

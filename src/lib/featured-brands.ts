@@ -6,7 +6,6 @@ export const FEATURED_BRANDS = [
   "BYD",
   "Chery",
   "Chevrolet",
-  "Daewoo",
   "GAC Aion",
   "Haval",
   "Hongqi",

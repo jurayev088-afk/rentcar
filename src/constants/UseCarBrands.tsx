@@ -60,7 +60,6 @@ export const carBrand: CarBrandType[] = [
   { label: "Mini", value: "MINI" },
   { label: "Opel", value: "OPEL" },
   { label: "Skoda", value: "SKODA" },
-  { label: "Daewoo", value: "DAEWOO" },
   { label: "Lada", value: "LADA" },
   { label: "Moskvich", value: "MOSKVICH" },
   { label: "Ravon", value: "RAVON" },

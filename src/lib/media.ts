@@ -25,7 +25,6 @@ const brandLogoByKey: Record<string, string> = {
   CHRYSLER: CAR_LOGO("chrysler"),
   CITROEN: CAR_LOGO("citroen"),
   CUPRA: CAR_LOGO("cupra"),
-  DAEWOO: CAR_LOGO("daewoo"),
   DODGE: CAR_LOGO("dodge"),
   EXEED: CAR_LOGO("exeed"),
   FERRARI: CAR_LOGO("ferrari"),

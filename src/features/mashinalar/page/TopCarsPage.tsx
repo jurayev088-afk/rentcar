@@ -14,7 +14,9 @@ export default function TopCarsPage({ data: initialData }: { data: HomeData }) {
     () =>
       (data?.topCars ?? [])
         .map(mapApiCarToUi)
-        .filter((car) => car.status === "MAVJUD"),
+        .filter(
+          (car) => car.status !== "REJECTED" && car.status !== "INACTIVE",
+        ),
     [data?.topCars],
   );
 
@@ -42,6 +44,7 @@ export default function TopCarsPage({ data: initialData }: { data: HomeData }) {
       <Cars
         cars={cars}
         filteredCars={cars}
+        showUnavailable
         isLoading={false}
         forceEmpty={cars.length === 0}
       />
