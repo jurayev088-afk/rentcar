@@ -41,23 +41,25 @@ import { carPrimaryImage } from "@/src/lib/media";
 export default function ProfileRenter() {
   const { user } = useUser();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "foydalanuvchi";
-  const bookingsQuery = useMyBookings();
+  const statsQuery = useMyBookings({ includeHidden: true });
+  const listQuery = useMyBookings();
   const { wishlist } = UseWishlist();
 
-  const bookings = bookingsQuery.data?.items ?? [];
+  const statsBookings = statsQuery.data?.items ?? [];
+  const listBookings = listQuery.data?.items ?? [];
   const favoritesCount = wishlist.length;
 
   const stats = useMemo(() => {
     const now = Date.now();
-    const active = bookings.filter(
+    const active = statsBookings.filter(
       (b) =>
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
         new Date(b.endAt).getTime() >= now,
     ).length;
-    const pending = bookings.filter(
+    const pending = listBookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
-    const spent = bookings
+    const spent = statsBookings
       .filter((b) =>
         (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
       )
@@ -66,7 +68,11 @@ export default function ProfileRenter() {
     return [
       {
         title: "Jami bronlar",
-        value: String(bookings.length),
+        value: String(
+          statsBookings.filter((b) =>
+            (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
+          ).length + pending,
+        ),
         description: "Barcha bronlaringiz",
         icon: CalendarCheck,
         tone: "bg-[#eaf6ef] text-[#00863e]",
@@ -93,36 +99,36 @@ export default function ProfileRenter() {
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
     ];
-  }, [bookings]);
+  }, [listBookings, statsBookings]);
 
   const activeBooking = useMemo(() => {
     const now = Date.now();
     const stillOpen = (endAt?: string) =>
       endAt ? new Date(endAt).getTime() >= now : false;
     return (
-      bookings.find((b) => b.status === "ACTIVE" && stillOpen(b.endAt)) ||
-      bookings.find((b) => b.status === "CONFIRMED" && stillOpen(b.endAt)) ||
+      statsBookings.find((b) => b.status === "ACTIVE" && stillOpen(b.endAt)) ||
+      statsBookings.find((b) => b.status === "CONFIRMED" && stillOpen(b.endAt)) ||
       null
     );
-  }, [bookings]);
+  }, [statsBookings]);
 
-  const recentBookings = bookings.slice(0, 5);
+  const recentBookings = listBookings.slice(0, 5);
   const expenses = useMemo(
     () =>
-      monthBucketsFromBookings(bookings, {
+      monthBucketsFromBookings(statsBookings, {
         calendarYear: new Date().getFullYear(),
       }),
-    [bookings],
+    [statsBookings],
   );
   const currentMonthSpend = expenses[expenses.length - 1]?.raw ?? 0;
-  const loading = bookingsQuery.isLoading;
+  const loading = statsQuery.isLoading;
 
   return (
     <>
       <div className="lg:hidden">
         <ProfileHub
           variant="renter"
-          listingsCount={bookingsQuery.data?.items?.length ?? 0}
+          listingsCount={listBookings.length}
           savedCount={wishlist.length}
         />
       </div>
@@ -300,7 +306,7 @@ export default function ProfileRenter() {
                 {
                   href: "/profile/renter/bronlarim",
                   title: "Mening bronlarim",
-                  desc: `${bookings.length} ta bron`,
+                  desc: `${listBookings.length} ta bron`,
                   icon: CalendarCheck,
                   tone: "bg-[#e7f3ff] text-[#1d6fb8]",
                 },

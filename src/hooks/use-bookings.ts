@@ -51,13 +51,21 @@ function withPassportPhoto(item: ApiBooking): ApiBooking {
   };
 }
 
-export function useMyBookings(opts?: { enabled?: boolean }) {
+export function useMyBookings(opts?: {
+  enabled?: boolean;
+  includeHidden?: boolean;
+}) {
+  const includeHidden = Boolean(opts?.includeHidden);
   return useQuery({
-    queryKey: ["my-bookings"],
+    queryKey: ["my-bookings", { includeHidden }],
     enabled: (opts?.enabled ?? true) && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>("/bronlar/mening", {
-        params: { page: 1, limit: 50 },
+        params: {
+          page: 1,
+          limit: 100,
+          ...(includeHidden ? { includeHidden: true } : {}),
+        },
       });
       const items = Array.isArray(data?.items) ? data.items : [];
       return {
@@ -69,14 +77,24 @@ export function useMyBookings(opts?: { enabled?: boolean }) {
   });
 }
 
-export function useCompanyBookings(opts?: { enabled?: boolean }) {
+export function useCompanyBookings(opts?: {
+  enabled?: boolean;
+  includeHidden?: boolean;
+}) {
+  const includeHidden = Boolean(opts?.includeHidden);
   return useQuery({
-    queryKey: ["company-bookings"],
+    queryKey: ["company-bookings", { includeHidden }],
     enabled: (opts?.enabled ?? true) && hasAccessToken(),
     queryFn: async () => {
       const { data } = await api.get<Paginated<ApiBooking>>(
         "/bronlar/kompaniya",
-        { params: { page: 1, limit: 50 } },
+        {
+          params: {
+            page: 1,
+            limit: 100,
+            ...(includeHidden ? { includeHidden: true } : {}),
+          },
+        },
       );
       const items = Array.isArray(data?.items) ? data.items : [];
       return {
@@ -233,6 +251,8 @@ export function useHideCompanyBookings() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["company-bookings"] });
+      qc.invalidateQueries({ queryKey: ["my-cars"] });
+      qc.invalidateQueries({ queryKey: ["cars"] });
     },
   });
 }

@@ -44,11 +44,13 @@ export default function ProfileOwner() {
   const { pending, onLockedNav } = useCompanyPending();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "egasi";
   const carsQuery = useMyCars({ limit: 50 });
-  const bookingsQuery = useCompanyBookings();
+  const statsQuery = useCompanyBookings({ includeHidden: true });
+  const listQuery = useCompanyBookings();
   const companyQuery = useMyCompany();
 
   const cars = carsQuery.data?.items ?? [];
-  const bookings = bookingsQuery.data?.items ?? [];
+  const statsBookings = statsQuery.data?.items ?? [];
+  const listBookings = listQuery.data?.items ?? [];
   const company = companyQuery.data;
 
   const stats = useMemo(() => {
@@ -56,15 +58,15 @@ export default function ProfileOwner() {
       (c) => c.status === "APPROVED" || c.status === "MAVJUD",
     ).length;
     const now = Date.now();
-    const active = bookings.filter(
+    const active = statsBookings.filter(
       (b) =>
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
         new Date(b.endAt).getTime() >= now,
     ).length;
-    const pendingCount = bookings.filter(
+    const pendingCount = listBookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
-    const income = bookings
+    const income = statsBookings
       .filter((b) =>
         (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
       )
@@ -100,18 +102,18 @@ export default function ProfileOwner() {
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
     ];
-  }, [bookings, cars]);
+  }, [cars, listBookings, statsBookings]);
 
   const chartData = useMemo(
     () =>
-      monthBucketsFromBookings(bookings, {
+      monthBucketsFromBookings(statsBookings, {
         calendarYear: new Date().getFullYear(),
       }),
-    [bookings],
+    [statsBookings],
   );
   const yearIncome = chartData.reduce((s, m) => s + m.raw, 0);
 
-  const recentBookings = bookings.slice(0, 5);
+  const recentBookings = listBookings.slice(0, 5);
   const popularCars = [...cars]
     .sort((a, b) => Number(b.bookingsCount ?? 0) - Number(a.bookingsCount ?? 0))
     .slice(0, 3);
@@ -119,7 +121,7 @@ export default function ProfileOwner() {
   const ratingAvg = toMoneyNumber(company?.ratingAvg, 0);
   const ratingCount = toMoneyNumber(company?.ratingCount, 0);
   const loading =
-    carsQuery.isLoading || bookingsQuery.isLoading || companyQuery.isLoading;
+    carsQuery.isLoading || statsQuery.isLoading || companyQuery.isLoading;
 
   return (
     <>
@@ -127,7 +129,7 @@ export default function ProfileOwner() {
         <ProfileHub
           variant="owner"
           listingsCount={carsQuery.data?.items?.length ?? 0}
-          savedCount={bookingsQuery.data?.items?.length ?? 0}
+          savedCount={listBookings.length}
         />
       </div>
 

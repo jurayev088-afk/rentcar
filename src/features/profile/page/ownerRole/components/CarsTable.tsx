@@ -83,7 +83,9 @@ export default function CarsTable() {
         return mapped;
       }
       const occ = occupancyFromBookings(item.id, bookings);
-      if (occ === "IJARADA") return { ...mapped, status: "IJARADA" as const };
+      if (item.isRented || occ === "IJARADA") {
+        return { ...mapped, status: "IJARADA" as const };
+      }
       if (
         item.status === "PENDING" ||
         occ === "BRON_QILINGAN" ||
