@@ -22,6 +22,7 @@ import {
   formatDailyKmLimit,
   formatDeposit,
   formatMoney,
+  formatMoneyAmount,
   formatRentalPeriod,
 } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
@@ -39,6 +40,7 @@ import {
   Wind,
   ShieldCheck,
   Clock,
+  Timer,
   Wallet,
   CarFront,
   CheckCircle2,
@@ -632,6 +634,15 @@ export default function CarDetails() {
                     {t("details.regionRent")}: {formatPrice(car.regionPrice)}
                   </p>
                 ) : null}
+                {car.hourlyPrice > 0 ? (
+                  <p className="relative mt-1 text-xs font-semibold text-white/80">
+                    {t("car.hourly")} {formatMoneyAmount(car.hourlyPrice)} {t("car.somHour")}
+                  </p>
+                ) : (
+                  <p className="relative mt-1 text-xs font-semibold text-white/80">
+                    {t("details.noHourly")}
+                  </p>
+                )}
                 {hasDiscount && (
                   <div className="relative mt-1.5 flex flex-wrap items-center gap-2">
                     <span className="text-xs text-white/60 line-through">
@@ -659,8 +670,17 @@ export default function CarDetails() {
                   label={t("details.regionRent")}
                   value={
                     car.regionPrice > 0
-                      ? `${formatPrice(car.regionPrice)} ${t("car.somDay")}`
+                      ? `${formatMoneyAmount(car.regionPrice)} ${t("car.somDay")}`
                       : "—"
+                  }
+                />
+                <InfoRow
+                  icon={Timer}
+                  label={t("car.hourly")}
+                  value={
+                    car.hourlyPrice > 0
+                      ? `${formatMoneyAmount(car.hourlyPrice)} ${t("car.somHour")}`
+                      : t("details.noHourly")
                   }
                 />
                 <InfoRow

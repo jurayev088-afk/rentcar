@@ -20,6 +20,11 @@ export default function CarsPage() {
     const kmRaw = searchParams.get("km");
     const km: "limit" | "unlimited" | undefined =
       kmRaw === "limit" || kmRaw === "unlimited" ? kmRaw : undefined;
+    const licenseRaw = searchParams.get("license");
+    const license: "none" | "required" | undefined =
+      licenseRaw === "none" || licenseRaw === "required"
+        ? licenseRaw
+        : undefined;
     return {
       search: searchParams.get('search') || undefined,
       regionId: searchParams.get("regionId") || undefined,
@@ -30,6 +35,7 @@ export default function CarsPage() {
       minPrice: minPrice ? Number(minPrice) : undefined,
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
       km,
+      license,
       sort: searchParams.get("sort") || "newest",
     };
   }, [searchParams]);

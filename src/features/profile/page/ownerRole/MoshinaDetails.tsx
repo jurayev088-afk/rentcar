@@ -313,6 +313,12 @@ export default function MoshinaDetails() {
                   : "—",
               ],
               [
+                t("car.hourly"),
+                car.hourlyPrice > 0
+                  ? `${formatMoneyAmount(car.hourlyPrice)} ${t("car.somHour")}`
+                  : t("details.noHourly"),
+              ],
+              [
                 t("details.license"),
                 car.licenseRequired
                   ? t("details.licenseYes")

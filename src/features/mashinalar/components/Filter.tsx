@@ -29,6 +29,7 @@ const PRICE_MAX = 15_000_000;
 const PRICE_STEP = 50_000;
 
 export type KmFilter = "all" | "limit" | "unlimited";
+export type LicenseFilter = "all" | "none" | "required";
 
 export type AppliedFilters = {
   categories: string[];
@@ -36,6 +37,7 @@ export type AppliedFilters = {
   minPrice: number;
   maxPrice: number;
   km: KmFilter;
+  license: LicenseFilter;
 };
 
 const EMPTY: AppliedFilters = {
@@ -44,6 +46,7 @@ const EMPTY: AppliedFilters = {
   minPrice: PRICE_MIN,
   maxPrice: PRICE_MAX,
   km: "all",
+  license: "all",
 };
 
 function sameList(a: string[], b: string[]) {
@@ -59,6 +62,7 @@ function activeCount(applied: AppliedFilters) {
   n += applied.brands.length;
   if (applied.minPrice !== PRICE_MIN || applied.maxPrice !== PRICE_MAX) n += 1;
   if (applied.km !== "all") n += 1;
+  if (applied.license !== "all") n += 1;
   return n;
 }
 
@@ -82,6 +86,8 @@ function buildCarsUrl(next: AppliedFilters) {
   if (next.maxPrice < PRICE_MAX) params.set("maxPrice", String(next.maxPrice));
   if (next.km === "limit") params.set("km", "limit");
   if (next.km === "unlimited") params.set("km", "unlimited");
+  if (next.license === "none") params.set("license", "none");
+  if (next.license === "required") params.set("license", "required");
 
   const qs = params.toString();
   return qs ? `/cars?${qs}` : "/cars";
@@ -106,6 +112,7 @@ export default function Filter() {
   const urlMin = searchParams.get("minPrice");
   const urlMax = searchParams.get("maxPrice");
   const urlKm = searchParams.get("km");
+  const urlLicense = searchParams.get("license");
   const urlCategoryId = searchParams.get("categoryId") || undefined;
   const [open, setOpen] = useState(false);
   const filterDrivenRef = useRef(false);
@@ -154,8 +161,14 @@ export default function Filter() {
           : urlKm === "unlimited"
             ? "unlimited"
             : "all",
+      license:
+        urlLicense === "none"
+          ? "none"
+          : urlLicense === "required"
+            ? "required"
+            : "all",
     };
-  }, [urlBrand, urlCategoryId, urlKm, urlMax, urlMin]);
+  }, [urlBrand, urlCategoryId, urlKm, urlLicense, urlMax, urlMin]);
 
   const [draftCategories, setDraftCategories] = useState<string[]>(
     initialFromUrl.categories,
@@ -168,6 +181,9 @@ export default function Filter() {
     initialFromUrl.maxPrice,
   ]);
   const [draftKm, setDraftKm] = useState<KmFilter>(initialFromUrl.km);
+  const [draftLicense, setDraftLicense] = useState<LicenseFilter>(
+    initialFromUrl.license,
+  );
   const [applied, setApplied] = useState<AppliedFilters>(initialFromUrl);
 
   const isDirty =
@@ -175,7 +191,8 @@ export default function Filter() {
     !sameList(draftBrands, applied.brands) ||
     draftPrice[0] !== applied.minPrice ||
     draftPrice[1] !== applied.maxPrice ||
-    draftKm !== applied.km;
+    draftKm !== applied.km ||
+    draftLicense !== applied.license;
 
   const appliedCount = activeCount(applied);
 
@@ -186,12 +203,13 @@ export default function Filter() {
       minPrice: draftPrice[0],
       maxPrice: draftPrice[1],
       km: draftKm,
+      license: draftLicense,
     };
     filterDrivenRef.current = true;
     setApplied(next);
     router.replace(buildCarsUrl(next));
     setOpen(false);
-  }, [draftBrands, draftCategories, draftKm, draftPrice, router]);
+  }, [draftBrands, draftCategories, draftKm, draftLicense, draftPrice, router]);
 
   // Home / tashqi URL o‘zgarsa filtrni sync
   useEffect(() => {
@@ -203,6 +221,7 @@ export default function Filter() {
     setDraftBrands(initialFromUrl.brands);
     setDraftPrice([initialFromUrl.minPrice, initialFromUrl.maxPrice]);
     setDraftKm(initialFromUrl.km);
+    setDraftLicense(initialFromUrl.license);
     setApplied(initialFromUrl);
   }, [initialFromUrl]);
 
@@ -237,6 +256,7 @@ export default function Filter() {
     setDraftBrands([]);
     setDraftPrice([PRICE_MIN, PRICE_MAX]);
     setDraftKm("all");
+    setDraftLicense("all");
     setApplied(EMPTY);
     router.replace("/cars");
   };
@@ -312,6 +332,37 @@ export default function Filter() {
                 key={value}
                 type="button"
                 onClick={() => setDraftKm(value)}
+                className={`h-9 rounded-lg border text-[12px] font-bold transition ${
+                  active
+                    ? "border-[#00863e] bg-[#00863e] text-white"
+                    : "border-[var(--h-line)] bg-[var(--h-card)] text-[var(--h-ink)]"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="border-b border-[var(--h-line)] py-3">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--h-muted)]">
+          {t("filter.license")}
+        </h3>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              ["all", t("filter.kmAll")],
+              ["none", t("filter.licenseNone")],
+              ["required", t("filter.licenseRequired")],
+            ] as const
+          ).map(([value, label]) => {
+            const active = draftLicense === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setDraftLicense(value)}
                 className={`h-9 rounded-lg border text-[12px] font-bold transition ${
                   active
                     ? "border-[#00863e] bg-[#00863e] text-white"

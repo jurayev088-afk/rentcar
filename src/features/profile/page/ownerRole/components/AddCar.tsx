@@ -332,6 +332,7 @@ type StepId =
   | "tech"
   | "place"
   | "price"
+  | "terms"
   | "photos"
   | "phone"
   | "extra";
@@ -344,6 +345,7 @@ const STEPS: { id: StepId; q: MessageKey }[] = [
   { id: "tech", q: "add.q.tech" },
   { id: "place", q: "add.q.place" },
   { id: "price", q: "add.q.price" },
+  { id: "terms", q: "add.q.terms" },
   { id: "photos", q: "add.q.photos" },
   { id: "phone", q: "add.q.phone" },
   { id: "extra", q: "add.q.extra" },
@@ -640,6 +642,7 @@ export default function AddCar() {
     phone: companyPhoneDisplay || undefined,
   });
   const [depositEnabled, setDepositEnabled] = useState(false);
+  const [hourlyEnabled, setHourlyEnabled] = useState(false);
   const [kmLimitEnabled, setKmLimitEnabled] = useState(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [saving, setSaving] = useState(false);
@@ -811,6 +814,7 @@ export default function AddCar() {
         : companyPhoneDisplay || undefined,
     });
     setDepositEnabled(Boolean(editingCar.deposit));
+    setHourlyEnabled(Boolean(editingCar.hourlyPrice && editingCar.hourlyPrice > 0));
     setKmLimitEnabled(Boolean(editingCar.dailyKmLimit && editingCar.dailyKmLimit > 0));
     setFileList(images);
     setPhoneTouched(true);
@@ -970,21 +974,23 @@ export default function AddCar() {
                 ? ` · ${t("car.regionPrice")} ${formatMoneyAmount(draft.regionPrice)}`
                 : ""
             }${
-              draft.hourlyPrice != null
+              hourlyEnabled && draft.hourlyPrice != null
                 ? ` · ${t("car.hourly")} ${formatMoneyAmount(draft.hourlyPrice)}`
-                : ""
-            }${
-              draft.licenseRequired ? "" : ` · ${t("car.bezPrava")}`
-            }${
-              kmLimitEnabled && draft.dailyKmLimit
-                ? ` · ${t("add.kmPerDay", { n: draft.dailyKmLimit })}`
-                : ""
-            }${
-              depositEnabled && draft.deposit
-                ? ` · ${t("add.depositAmt", { n: formatMoneyAmount(draft.deposit) })}`
-                : ""
+                : ` · ${t("details.noHourly")}`
             }`
           : null;
+      case "terms": {
+        const parts = [
+          draft.licenseRequired ? t("add.licenseOn") : t("car.bezPrava"),
+          kmLimitEnabled && draft.dailyKmLimit
+            ? t("add.kmPerDay", { n: draft.dailyKmLimit })
+            : t("car.unlimited"),
+          depositEnabled && draft.deposit
+            ? t("add.depositAmt", { n: formatMoneyAmount(draft.deposit) })
+            : t("car.noDeposit"),
+        ];
+        return parts.join(" · ");
+      }
       case "photos":
         return fileList.length ? t("add.photosN", { n: fileList.length }) : null;
       case "phone":
@@ -1016,9 +1022,11 @@ export default function AddCar() {
           Number(draft.price) >= 1000 &&
           draft.regionPrice != null &&
           Number(draft.regionPrice) >= 1000 &&
-          draft.hourlyPrice != null &&
-          Number(draft.hourlyPrice) >= 1000
+          (!hourlyEnabled ||
+            (draft.hourlyPrice != null && Number(draft.hourlyPrice) >= 1000))
         );
+      case "terms":
+        return true;
       case "photos":
         return true; // ixtiyoriy, lekin tavsiya
       case "phone":
@@ -1122,7 +1130,12 @@ export default function AddCar() {
       lng: validCoord(draft.lng, 180),
       dailyPrice: Number(draft.price),
       regionDailyPrice: Number(draft.regionPrice),
-      hourlyPrice: Number(draft.hourlyPrice),
+      hourlyPrice:
+        hourlyEnabled &&
+        draft.hourlyPrice != null &&
+        Number(draft.hourlyPrice) > 0
+          ? Number(draft.hourlyPrice)
+          : null,
       licenseRequired: draft.licenseRequired !== false,
       deposit:
         depositEnabled && draft.deposit != null && Number(draft.deposit) > 0
@@ -1165,8 +1178,7 @@ export default function AddCar() {
       !draft.regionId ||
       !draft.districtId ||
       draft.price == null ||
-      draft.regionPrice == null ||
-      draft.hourlyPrice == null
+      draft.regionPrice == null
     ) {
       message.error(t("add.needPlacePrice"));
       return;
@@ -1680,10 +1692,30 @@ export default function AddCar() {
                   }
                 />
               </div>
-              <div>
-                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  {t("add.priceHour")}
-                </p>
+              <div
+                className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"
+                onMouseDown={(e) => e.preventDefault()}
+                onPointerDown={(e) => e.preventDefault()}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-[#1f2d25]">
+                    {t("add.priceHour")}
+                  </p>
+                  <p className="text-[11px] text-[#6d7a73]">
+                    {t("add.priceHourOff")}
+                  </p>
+                </div>
+                <Switch
+                  checked={hourlyEnabled}
+                  onChange={(checked) => {
+                    setHourlyEnabled(checked);
+                    if (!checked) {
+                      setDraft((d) => ({ ...d, hourlyPrice: undefined }));
+                    }
+                  }}
+                />
+              </div>
+              {hourlyEnabled && (
                 <InputNumber
                   size="large"
                   className="w-full"
@@ -1707,7 +1739,7 @@ export default function AddCar() {
                     }))
                   }
                 />
-              </div>
+              )}
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
                   {t("add.minDays")}
@@ -1724,6 +1756,11 @@ export default function AddCar() {
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+
+          {step.id === "terms" && (
+            <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <div
                 className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"
                 onMouseDown={(e) => e.preventDefault()}
