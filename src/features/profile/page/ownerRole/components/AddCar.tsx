@@ -380,6 +380,7 @@ function PickList({
   loading,
   disabled,
   emptyText,
+  searchable = true,
 }: {
   items: { label: string; value: string }[];
   value?: string;
@@ -388,6 +389,7 @@ function PickList({
   loading?: boolean;
   disabled?: boolean;
   emptyText?: string;
+  searchable?: boolean;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -402,9 +404,11 @@ function PickList({
   } | null>(null);
   const selected = items.find((item) => item.value === value);
   const query = q.trim().toLowerCase();
-  const filtered = query
-    ? items.filter((item) => item.label.toLowerCase().includes(query))
-    : items;
+  const filtered =
+    searchable && query
+      ? items.filter((item) => item.label.toLowerCase().includes(query))
+      : items;
+  const visible = searchable ? filtered.slice(0, 100) : filtered;
 
   const openList = () => {
     if (open) return;
@@ -448,31 +452,47 @@ function PickList({
       ref={wrapRef}
       className={`relative ${disabled ? "pointer-events-none opacity-50" : ""}`}
     >
-      <input
-        ref={inputRef}
-        type="search"
-        inputMode="search"
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        disabled={disabled}
-        placeholder={placeholder}
-        value={open ? q : selected?.label ?? ""}
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerUp={(e) => e.stopPropagation()}
-        onFocus={openList}
-        onClick={openList}
-        onChange={(e) => {
-          setOpen(true);
-          setQ(e.target.value);
-        }}
-        className="h-11 w-full rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-[16px] text-[#1f2d25] outline-none ring-0 placeholder:text-[#9aa59e] focus:border-[#00863e]"
-      />
+      {searchable ? (
+        <input
+          ref={inputRef}
+          type="search"
+          inputMode="search"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          disabled={disabled}
+          placeholder={placeholder}
+          value={open ? q : selected?.label ?? ""}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onFocus={openList}
+          onClick={openList}
+          onChange={(e) => {
+            setOpen(true);
+            setQ(e.target.value);
+          }}
+          className="h-11 w-full rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-[16px] text-[#1f2d25] outline-none ring-0 placeholder:text-[#9aa59e] focus:border-[#00863e]"
+        />
+      ) : (
+        <button
+          type="button"
+          disabled={disabled}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => (open ? setOpen(false) : openList())}
+          className="flex h-11 w-full items-center rounded-xl border border-[#d7e8dd] bg-white px-3 pr-10 text-left text-[16px] text-[#1f2d25] outline-none focus:border-[#00863e] disabled:opacity-50"
+        >
+          <span className={selected ? "text-[#1f2d25]" : "text-[#9aa59e]"}>
+            {selected?.label ?? placeholder}
+          </span>
+        </button>
+      )}
       {open ? (
         <div
           data-pick-list
-          className="relative z-30 mt-2 max-h-[min(32dvh,220px)] overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)] [-webkit-overflow-scrolling:touch]"
+          className={`relative z-30 mt-2 overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)] [-webkit-overflow-scrolling:touch] ${
+            searchable ? "max-h-[min(32dvh,220px)]" : "max-h-[min(48dvh,360px)]"
+          }`}
           style={{ touchAction: "pan-y" }}
           onPointerDown={(e) => e.stopPropagation()}
           onPointerMove={(e) => {
@@ -491,7 +511,7 @@ function PickList({
               {emptyText || t("search.empty")}
             </p>
           ) : (
-            filtered.slice(0, 100).map((item) => {
+            visible.map((item) => {
               const active = item.value === value;
               return (
                 <button
@@ -1506,6 +1526,7 @@ export default function AddCar() {
           {step.id === "place" && (
             <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <PickList
+                searchable={false}
                 loading={regionsLoading}
                 placeholder={t("add.region")}
                 emptyText={t("add.regionEmpty")}
@@ -1524,6 +1545,7 @@ export default function AddCar() {
                 }}
               />
               <PickList
+                searchable={false}
                 loading={districtsLoading}
                 disabled={!selectedRegionId}
                 placeholder={

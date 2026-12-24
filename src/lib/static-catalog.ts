@@ -191,7 +191,9 @@ export async function fetchStaticRegions<T = unknown>(): Promise<T[]> {
 }
 
 export async function fetchStaticDistricts<T = unknown>(regionId: string) {
-  return staticGet<T[]>(`/lokatsiyalar/viloyatlar/${regionId}/tumanlar`);
+  return staticGet<T[]>(`/lokatsiyalar/viloyatlar/${regionId}/tumanlar`, {
+    v: "full-1",
+  });
 }
 
 export async function fetchStaticCategories<T = unknown>() {

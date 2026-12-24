@@ -9,7 +9,7 @@ import type { District } from "../types/api";
 
 export function useDistricts(regionId?: string) {
   return useQuery({
-    queryKey: ["districts", regionId],
+    queryKey: ["districts-full-v1", regionId],
     enabled: Boolean(regionId),
     queryFn: async () => {
       const data = await fetchStaticDistricts<District>(regionId!);
