@@ -49,6 +49,7 @@ import {
   Building2,
   Phone,
   BadgeCheck,
+  IdCard,
 } from "lucide-react";
 
 function DetailsMapFallback() {
@@ -478,6 +479,11 @@ export default function CarDetails() {
                 )}
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+                {car.licenseRequired === false ? (
+                  <span className="absolute bottom-3 left-3 z-20 rounded-full bg-[#111827]/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                    {t("car.bezPrava")}
+                  </span>
+                ) : null}
 
                 <button
                   type="button"
@@ -622,6 +628,11 @@ export default function CarDetails() {
                     {formatPrice(car.price)}
                   </h2>
                 </div>
+                {car.regionPrice > 0 ? (
+                  <p className="relative mt-1.5 text-xs font-semibold text-white/80">
+                    {t("details.regionRent")}: {formatPrice(car.regionPrice)}
+                  </p>
+                ) : null}
                 {hasDiscount && (
                   <div className="relative mt-1.5 flex flex-wrap items-center gap-2">
                     <span className="text-xs text-white/60 line-through">
@@ -643,6 +654,24 @@ export default function CarDetails() {
                   icon={Clock}
                   label={t("details.minDays")}
                   value={t("details.days", { n: car.minDays })}
+                />
+                <InfoRow
+                  icon={Wallet}
+                  label={t("details.regionRent")}
+                  value={
+                    car.regionPrice > 0
+                      ? `${formatPrice(car.regionPrice)} ${t("car.somDay")}`
+                      : "—"
+                  }
+                />
+                <InfoRow
+                  icon={IdCard}
+                  label={t("details.license")}
+                  value={
+                    car.licenseRequired
+                      ? t("details.licenseYes")
+                      : t("details.licenseNo")
+                  }
                 />
                 <InfoRow
                   icon={Gauge}

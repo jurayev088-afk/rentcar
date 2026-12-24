@@ -106,6 +106,8 @@ export function mapApiCarToUi(car: ApiCar): Car {
     color: car.color || "",
     condition: "Yaxshi",
     deposit: toMoneyNumber(car.deposit),
+    regionPrice: toMoneyNumber(car.regionDailyPrice),
+    licenseRequired: car.licenseRequired !== false,
     description: car.description || "",
     district: car.district?.nameUz || car.district?.name || "",
     engine: Number(car.engineCapacity ?? car.engineVolume ?? 0),

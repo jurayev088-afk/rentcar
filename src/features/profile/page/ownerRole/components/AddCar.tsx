@@ -313,9 +313,11 @@ type Draft = {
   lat?: number;
   lng?: number;
   price?: number;
+  regionPrice?: number;
   deposit?: number;
   minDays: number;
   dailyKmLimit?: number;
+  licenseRequired: boolean;
   description?: string;
   rules?: string;
   phone?: string;
@@ -633,6 +635,7 @@ export default function AddCar() {
     condition: "A'lo",
     minDays: 1,
     dailyKmLimit: undefined,
+    licenseRequired: true,
     phone: companyPhoneDisplay || undefined,
   });
   const [depositEnabled, setDepositEnabled] = useState(false);
@@ -791,12 +794,14 @@ export default function AddCar() {
       lat: apiEditingCar.lat ?? undefined,
       lng: apiEditingCar.lng ?? undefined,
       price: editingCar.price,
+      regionPrice: editingCar.regionPrice || undefined,
       deposit: editingCar.deposit || undefined,
       minDays: editingCar.minDays ?? 1,
       dailyKmLimit:
         editingCar.dailyKmLimit && editingCar.dailyKmLimit > 0
           ? Number(editingCar.dailyKmLimit)
           : undefined,
+      licenseRequired: editingCar.licenseRequired !== false,
       description: editingCar.description,
       rules: editingCar.rules,
       phone: editingCar.phone
@@ -959,6 +964,12 @@ export default function AddCar() {
       case "price":
         return draft.price != null
           ? `${formatMoneyAmount(draft.price)} ${t("add.somDay")}${
+              draft.regionPrice != null
+                ? ` · ${t("car.regionPrice")} ${formatMoneyAmount(draft.regionPrice)}`
+                : ""
+            }${
+              draft.licenseRequired ? "" : ` · ${t("car.bezPrava")}`
+            }${
               kmLimitEnabled && draft.dailyKmLimit
                 ? ` · ${t("add.kmPerDay", { n: draft.dailyKmLimit })}`
                 : ""
@@ -994,7 +1005,12 @@ export default function AddCar() {
       case "place":
         return Boolean(draft.regionId && draft.districtId);
       case "price":
-        return draft.price != null && Number(draft.price) >= 1000;
+        return (
+          draft.price != null &&
+          Number(draft.price) >= 1000 &&
+          draft.regionPrice != null &&
+          Number(draft.regionPrice) >= 1000
+        );
       case "photos":
         return true; // ixtiyoriy, lekin tavsiya
       case "phone":
@@ -1097,6 +1113,8 @@ export default function AddCar() {
       lat: validCoord(draft.lat, 90),
       lng: validCoord(draft.lng, 180),
       dailyPrice: Number(draft.price),
+      regionDailyPrice: Number(draft.regionPrice),
+      licenseRequired: draft.licenseRequired !== false,
       deposit:
         depositEnabled && draft.deposit != null && Number(draft.deposit) > 0
           ? Number(draft.deposit)
@@ -1134,7 +1152,12 @@ export default function AddCar() {
       setStepIndex(0);
       return;
     }
-    if (!draft.regionId || !draft.districtId || draft.price == null) {
+    if (
+      !draft.regionId ||
+      !draft.districtId ||
+      draft.price == null ||
+      draft.regionPrice == null
+    ) {
       message.error(t("add.needPlacePrice"));
       return;
     }
@@ -1621,6 +1644,34 @@ export default function AddCar() {
               </div>
               <div>
                 <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
+                  {t("add.priceRegion")}
+                </p>
+                <InputNumber
+                  size="large"
+                  className="w-full"
+                  controls={false}
+                  min={1000}
+                  placeholder={t("add.pricePh")}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  value={draft.regionPrice}
+                  formatter={(value) =>
+                    value
+                      ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+                      : ""
+                  }
+                  parser={(value) =>
+                    Number(value?.replace(/\s/g, "") || 0) as unknown as 1000
+                  }
+                  onChange={(v) =>
+                    setDraft((d) => ({
+                      ...d,
+                      regionPrice: v == null ? undefined : Number(v),
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
                   {t("add.minDays")}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -1634,6 +1685,28 @@ export default function AddCar() {
                     </Chip>
                   ))}
                 </div>
+              </div>
+              <div
+                className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"
+                onMouseDown={(e) => e.preventDefault()}
+                onPointerDown={(e) => e.preventDefault()}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-[#1f2d25]">
+                    {t("add.license")}
+                  </p>
+                  <p className="text-[11px] text-[#6d7a73]">
+                    {draft.licenseRequired
+                      ? t("add.licenseOn")
+                      : t("add.licenseOff")}
+                  </p>
+                </div>
+                <Switch
+                  checked={draft.licenseRequired}
+                  onChange={(checked) =>
+                    setDraft((d) => ({ ...d, licenseRequired: checked }))
+                  }
+                />
               </div>
               <div
                 className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"

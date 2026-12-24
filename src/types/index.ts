@@ -124,6 +124,8 @@ export interface Car {
   color: string;
   condition: string;
   deposit: number;
+  regionPrice: number;
+  licenseRequired: boolean;
   description: string;
   district: string;
   engine: number;

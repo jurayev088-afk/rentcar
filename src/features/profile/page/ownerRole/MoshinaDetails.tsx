@@ -306,6 +306,18 @@ export default function MoshinaDetails() {
           <div className="mt-5 space-y-4">
             {[
               [t("details.minDays"), t("details.days", { n: car.minDays })],
+              [
+                t("details.regionRent"),
+                car.regionPrice > 0
+                  ? `${formatMoneyAmount(car.regionPrice)} ${t("car.somDay")}`
+                  : "—",
+              ],
+              [
+                t("details.license"),
+                car.licenseRequired
+                  ? t("details.licenseYes")
+                  : t("details.licenseNo"),
+              ],
               ["Km", formatDailyKmLimit(car.dailyKmLimit)],
               [t("car.deposit").replace(":", ""), formatDeposit(car.deposit)],
               [t("details.plate"), car.number],

@@ -108,8 +108,10 @@ export type ApiCar = {
   model: string;
   year: number;
   dailyPrice: number | string;
+  regionDailyPrice?: number | string | null;
   oldPrice?: number | string | null;
   deposit?: number | string | null;
+  licenseRequired?: boolean;
   seats?: number;
   fuelType?: string;
   transmission?: string;
