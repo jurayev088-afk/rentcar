@@ -10,6 +10,7 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import SafeImage from "@/src/components/SafeImage";
+import BezPravaBadge from "@/src/components/BezPravaBadge";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useUser } from "@/src/constants/UseMeContext";
@@ -480,9 +481,7 @@ export default function CarDetails() {
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
                 {car.licenseRequired === false ? (
-                  <span className="absolute bottom-3 left-3 z-20 rounded-full bg-[#111827]/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white">
-                    {t("car.bezPrava")}
-                  </span>
+                  <BezPravaBadge size="md" className="z-20" />
                 ) : null}
 
                 <button

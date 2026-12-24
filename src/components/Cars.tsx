@@ -29,6 +29,7 @@ import {
   formatRentalPeriod,
 } from "../lib/format";
 import CarsLoadingGrid from "./CarsLoadingGrid";
+import BezPravaBadge from "./BezPravaBadge";
 import { useLocale } from "../i18n/LocaleProvider";
 
 const fallbackImage =
@@ -246,11 +247,7 @@ export function CarCard({
   ] as const;
 
   const bezPravaBadge =
-    car.licenseRequired === false ? (
-      <span className="absolute bottom-1.5 left-1.5 z-[1] rounded-full bg-[#111827]/80 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow-sm sm:bottom-2 sm:left-2 sm:px-2 sm:py-0.5 sm:text-[10px]">
-        {t("car.bezPrava")}
-      </span>
-    ) : null;
+    car.licenseRequired === false ? <BezPravaBadge size="sm" /> : null;
 
   return (
     <article

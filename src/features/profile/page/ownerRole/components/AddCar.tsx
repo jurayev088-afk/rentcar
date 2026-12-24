@@ -314,6 +314,7 @@ type Draft = {
   lng?: number;
   price?: number;
   regionPrice?: number;
+  hourlyPrice?: number;
   deposit?: number;
   minDays: number;
   dailyKmLimit?: number;
@@ -795,6 +796,7 @@ export default function AddCar() {
       lng: apiEditingCar.lng ?? undefined,
       price: editingCar.price,
       regionPrice: editingCar.regionPrice || undefined,
+      hourlyPrice: editingCar.hourlyPrice || undefined,
       deposit: editingCar.deposit || undefined,
       minDays: editingCar.minDays ?? 1,
       dailyKmLimit:
@@ -968,6 +970,10 @@ export default function AddCar() {
                 ? ` · ${t("car.regionPrice")} ${formatMoneyAmount(draft.regionPrice)}`
                 : ""
             }${
+              draft.hourlyPrice != null
+                ? ` · ${t("car.hourly")} ${formatMoneyAmount(draft.hourlyPrice)}`
+                : ""
+            }${
               draft.licenseRequired ? "" : ` · ${t("car.bezPrava")}`
             }${
               kmLimitEnabled && draft.dailyKmLimit
@@ -1009,7 +1015,9 @@ export default function AddCar() {
           draft.price != null &&
           Number(draft.price) >= 1000 &&
           draft.regionPrice != null &&
-          Number(draft.regionPrice) >= 1000
+          Number(draft.regionPrice) >= 1000 &&
+          draft.hourlyPrice != null &&
+          Number(draft.hourlyPrice) >= 1000
         );
       case "photos":
         return true; // ixtiyoriy, lekin tavsiya
@@ -1114,6 +1122,7 @@ export default function AddCar() {
       lng: validCoord(draft.lng, 180),
       dailyPrice: Number(draft.price),
       regionDailyPrice: Number(draft.regionPrice),
+      hourlyPrice: Number(draft.hourlyPrice),
       licenseRequired: draft.licenseRequired !== false,
       deposit:
         depositEnabled && draft.deposit != null && Number(draft.deposit) > 0
@@ -1156,7 +1165,8 @@ export default function AddCar() {
       !draft.regionId ||
       !draft.districtId ||
       draft.price == null ||
-      draft.regionPrice == null
+      draft.regionPrice == null ||
+      draft.hourlyPrice == null
     ) {
       message.error(t("add.needPlacePrice"));
       return;
@@ -1666,6 +1676,34 @@ export default function AddCar() {
                     setDraft((d) => ({
                       ...d,
                       regionPrice: v == null ? undefined : Number(v),
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
+                  {t("add.priceHour")}
+                </p>
+                <InputNumber
+                  size="large"
+                  className="w-full"
+                  controls={false}
+                  min={1000}
+                  placeholder={t("add.pricePh")}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  value={draft.hourlyPrice}
+                  formatter={(value) =>
+                    value
+                      ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+                      : ""
+                  }
+                  parser={(value) =>
+                    Number(value?.replace(/\s/g, "") || 0) as unknown as 1000
+                  }
+                  onChange={(v) =>
+                    setDraft((d) => ({
+                      ...d,
+                      hourlyPrice: v == null ? undefined : Number(v),
                     }))
                   }
                 />

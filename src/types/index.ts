@@ -125,6 +125,7 @@ export interface Car {
   condition: string;
   deposit: number;
   regionPrice: number;
+  hourlyPrice: number;
   licenseRequired: boolean;
   description: string;
   district: string;
