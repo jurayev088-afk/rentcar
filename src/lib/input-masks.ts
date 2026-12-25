@@ -79,3 +79,20 @@ export function toE164Uz(raw: string) {
   const d = uzPhoneDigits(raw);
   return d.length === 9 ? `+998${d}` : "";
 }
+
+/** Brauzer `tel:` havolasi — faqat raqam, bo‘sh joylarsiz */
+export function telHref(raw?: string | null): string {
+  if (!raw) return "";
+  const e164 = toE164Uz(String(raw));
+  return e164 ? `tel:${e164}` : "";
+}
+
+export function startPhoneCall(
+  event: { preventDefault: () => void; stopPropagation: () => void },
+  raw?: string | null,
+) {
+  event.preventDefault();
+  event.stopPropagation();
+  const href = telHref(raw);
+  if (href) window.location.href = href;
+}

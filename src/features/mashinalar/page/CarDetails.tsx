@@ -26,6 +26,7 @@ import {
   formatRentalPeriod,
 } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
+import { startPhoneCall, telHref } from "@/src/lib/input-masks";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import {
   ArrowLeft,
@@ -127,7 +128,7 @@ export default function CarDetails() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useUser();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   const {
     data: apiCar,
@@ -834,15 +835,16 @@ export default function CarDetails() {
           )}
         </div>
 
-        {car.phone && (
+        {telHref(car.phone) ? (
           <a
-            href={`tel:${car.phone}`}
+            href={telHref(car.phone)}
+            onClick={(e) => startPhoneCall(e, car.phone)}
             className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:border-[#00863e]/40"
           >
             <Phone size={15} />
             {t("car.call")}
           </a>
-        )}
+        ) : null}
 
         <div ref={ctaRef}>
           {isRented ? (
@@ -864,6 +866,7 @@ export default function CarDetails() {
                   {formatRentalPeriod(
                     apiCar?.rentedFrom ?? car?.rentedFrom,
                     apiCar?.rentedUntil ?? car?.rentedUntil,
+                    locale,
                   ) || t("details.retryLater")}
                 </p>
               </div>

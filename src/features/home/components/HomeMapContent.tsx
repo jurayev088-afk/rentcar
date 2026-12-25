@@ -25,6 +25,7 @@ import {
 import { findNearestCompany, groupCarsByCompany } from "@/src/lib/map-companies";
 import { pickUsableAddress } from "@/src/lib/yandex-navigation";
 import { useLocale } from "@/src/i18n/LocaleProvider";
+import { startPhoneCall, telHref } from "@/src/lib/input-masks";
 import { toNewUzbekLatin } from "@/src/i18n/toNewUzbekLatin";
 import type { YandexLngLat } from "@/src/lib/yandex-maps";
 import YandexMap, {
@@ -115,9 +116,10 @@ function CompanyMarkerContent({
                       </span>
                     </p>
                   )}
-                  {company.phone && (
+                  {telHref(company.phone) && (
                     <a
-                      href={`tel:${company.phone}`}
+                      href={telHref(company.phone)}
+                      onClick={(e) => startPhoneCall(e, company.phone)}
                       className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#00863e] no-underline hover:underline"
                     >
                       <Phone size={11} />

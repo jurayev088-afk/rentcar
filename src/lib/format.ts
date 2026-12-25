@@ -100,12 +100,74 @@ export function formatDateTimeShort(value?: string | null) {
   return `${date} ${time}`;
 }
 
+const MONTHS_FULL: Record<string, string[]> = {
+  uz: [
+    "yanvar",
+    "fevral",
+    "mart",
+    "aprel",
+    "may",
+    "iyun",
+    "iyul",
+    "avgust",
+    "sentabr",
+    "oktabr",
+    "noyabr",
+    "dekabr",
+  ],
+  "uz-cyrl": [
+    "январ",
+    "феврал",
+    "март",
+    "апрел",
+    "май",
+    "июн",
+    "июл",
+    "август",
+    "сентябр",
+    "октябр",
+    "ноябр",
+    "декабр",
+  ],
+  ru: [
+    "января",
+    "февраля",
+    "марта",
+    "апреля",
+    "мая",
+    "июня",
+    "июля",
+    "августа",
+    "сентября",
+    "октября",
+    "ноября",
+    "декабря",
+  ],
+};
+
+function formatRentalStamp(value: string, locale?: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const months = MONTHS_FULL[locale || "uz"] || MONTHS_FULL.uz;
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(
+    d.getMinutes(),
+  ).padStart(2, "0")}`;
+  return `${d.getDate()}-${months[d.getMonth()]} ${time}`;
+}
+
+/** 25-dekabr 22:00 dan 26-dekabr 22:00 gacha (yilsiz) */
 export function formatRentalPeriod(
   start?: string | null,
   end?: string | null,
+  locale?: string,
 ) {
   if (!start || !end) return "";
-  return `${formatDateTimeShort(start)} – ${formatDateTimeShort(end)}`;
+  const from = formatRentalStamp(start, locale);
+  const to = formatRentalStamp(end, locale);
+  if (!from || !to) return "";
+  if (locale === "ru") return `с ${from} до ${to}`;
+  if (locale === "uz-cyrl") return `${from} дан ${to} гача`;
+  return `${from} dan ${to} gacha`;
 }
 
 /** PENDING_COMPANY bron — ijaradagi muddat o‘rniga */

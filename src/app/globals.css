@@ -18,7 +18,7 @@ html.telegram-webapp body {
   --h-nav: rgba(255, 255, 255, 0.94);
   --h-card: #ffffff;
   --h-field: #ffffff;
-  --h-ink: #1f2d25;
+  --h-ink: #111111;
   --h-muted: #6d7a73;
   --h-line: #e5e9e7;
   --h-green: #00863e;
@@ -1099,7 +1099,7 @@ html.theme-dark {
   --h-nav: rgba(26, 27, 30, 0.94);
   --h-card: rgb(36, 38, 42);
   --h-field: rgb(36, 38, 42);
-  --h-ink: #f2f3f4;
+  --h-ink: #ffffff;
   --h-muted: #9aa0a6;
   --h-line: rgb(48, 50, 55);
   --h-green: #00863e;
@@ -1133,7 +1133,7 @@ html.theme-dark.on-home {
   --h-nav: rgba(26, 27, 30, 0.94);
   --h-card: rgb(36, 38, 42);
   --h-field: rgb(36, 38, 42);
-  --h-ink: #f2f3f4;
+  --h-ink: #ffffff;
   --h-muted: #9aa0a6;
   --h-line: rgb(48, 50, 55);
   --h-green: #00863e;
@@ -1153,7 +1153,7 @@ html.theme-dark.on-home .home-shell {
   --h-bg: rgb(26, 27, 30);
   --h-nav: rgba(26, 27, 30, 0.94);
   --h-card: rgb(36, 38, 42);
-  --h-ink: #f2f3f4;
+  --h-ink: #ffffff;
   --h-muted: #9aa0a6;
   --h-line: rgb(48, 50, 55);
   --h-green: #00863e;
@@ -1182,7 +1182,7 @@ html.theme-dark.on-home .bg-white:not(.brand-logo-plate):not(.home-keep-white) {
   --h-bg: #eff0f2;
   --h-nav: rgba(255, 255, 255, 0.94);
   --h-card: #ffffff;
-  --h-ink: #1f2d25;
+  --h-ink: #111111;
   --h-muted: #6d7a73;
   --h-line: #e5e9e7;
   --h-green: #00863e;
@@ -1200,7 +1200,7 @@ html.theme-dark.on-home .bg-white:not(.brand-logo-plate):not(.home-keep-white) {
   --h-nav: rgba(26, 27, 30, 0.94);
   --h-card: rgb(36, 38, 42);
   --h-field: rgb(36, 38, 42);
-  --h-ink: #f2f3f4;
+  --h-ink: #ffffff;
   --h-muted: #9aa0a6;
   --h-line: rgb(48, 50, 55);
   --h-green: #00863e;
@@ -1228,7 +1228,7 @@ html.theme-dark article.group h2,
 html.theme-dark article.group .text-\[\#1a1a1a\],
 .home-dark article.group h2,
 .home-dark article.group .text-\[\#1a1a1a\] {
-  color: #e8eeea !important;
+  color: #ffffff !important;
 }
 
 html.theme-dark article.group .text-\[\#8a9690\],
@@ -1328,11 +1328,15 @@ html.theme-dark .text-\[\#17211c\],
 html.theme-dark .text-\[\#3f4b44\],
 html.theme-dark .text-\[\#3a463f\],
 html.theme-dark .text-\[\#10251a\],
+html.theme-dark .text-\[\#4a5750\],
+html.theme-dark .text-\[\#1a1a1a\],
 .home-dark .text-\[\#1f2d25\],
 .home-dark .text-\[\#1c2a22\],
 .home-dark .text-\[\#29362f\],
-.home-dark .text-\[\#173c27\] {
-  color: #e8eeea !important;
+.home-dark .text-\[\#173c27\],
+.home-dark .text-\[\#4a5750\],
+.home-dark .text-\[\#1a1a1a\] {
+  color: #ffffff !important;
 }
 
 html.theme-dark .text-\[\#6d7a73\],

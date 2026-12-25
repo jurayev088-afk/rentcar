@@ -31,6 +31,7 @@ import {
 import CarsLoadingGrid from "./CarsLoadingGrid";
 import BezPravaBadge from "./BezPravaBadge";
 import { useLocale } from "../i18n/LocaleProvider";
+import { startPhoneCall, telHref } from "../lib/input-masks";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80";
@@ -95,7 +96,7 @@ export function CarCard({
   showWishlist = true,
 }: CarCardProps) {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const wishlistCtx = useContext(WishlistContext);
   const { user } = useUser();
   const isFavorite =
@@ -108,7 +109,7 @@ export function CarCard({
   const available = !occupancy;
   const occupancyNote =
     occupancy?.kind === "rented"
-      ? formatRentalPeriod(car.rentedFrom, car.rentedUntil)
+      ? formatRentalPeriod(car.rentedFrom, car.rentedUntil, locale)
       : occupancy?.kind === "inspection"
         ? t("car.waitConfirm")
         : "";
@@ -217,12 +218,15 @@ export function CarCard({
       </button>
     ) : null;
 
-  const phoneBtn = phone ? (
+  const callHref = telHref(phone);
+  const phoneBtn = callHref ? (
     <a
-      href={`tel:${phone}`}
-      onClick={(e) => e.stopPropagation()}
+      href={callHref}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onClick={(e) => startPhoneCall(e, phone)}
       aria-label={t("car.call")}
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
+      className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
     >
       <Phone size={16} />
     </a>
@@ -317,7 +321,7 @@ export function CarCard({
               </div>
             )}
           </div>
-          <p className="mt-0.5 text-[10px] leading-snug text-[#8a9690]">
+          <p className="mt-1 text-[14px] font-semibold leading-snug text-[var(--h-ink)]">
             {[car.region, car.district].filter(Boolean).join(", ") ||
               "Manzil ko‘rsatilmagan"}
           </p>
@@ -325,15 +329,15 @@ export function CarCard({
 
         {/* O‘ng: info + actions */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="m-0 line-clamp-1 text-[13px] font-extrabold uppercase leading-tight tracking-tight text-[#1a1a1a]">
+          <h2 className="m-0 line-clamp-1 text-[13px] font-extrabold uppercase leading-tight tracking-tight text-[var(--h-ink)]">
             {carName}
           </h2>
           
 
           <div className="mt-2 space-y-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">{t("car.regionPrice")}</span>
-              <span className="text-[12px] font-bold text-[#1a1a1a]">
+              <span className="text-[11px] text-[var(--h-muted)]">{t("car.regionPrice")}</span>
+              <span className="text-[12px] font-bold text-[var(--h-ink)]">
                 {car.regionPrice > 0
                   ? `${formatPrice(car.regionPrice)} ${t("car.somDay")}`
                   : "—"}
@@ -341,8 +345,8 @@ export function CarCard({
             </div>
             
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">{t("car.perDay")}</span>
-              <span className="text-[12px] font-bold text-[#1a1a1a]">
+              <span className="text-[11px] text-[var(--h-muted)]">{t("car.perDay")}</span>
+              <span className="text-[12px] font-bold text-[var(--h-ink)]">
                 {car?.price > 0
                   ? `${formatPrice(car?.price)} ${t("car.somDay")}`
                   : "—"}
@@ -350,8 +354,8 @@ export function CarCard({
             </div>
 
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[#8a9690]">{t("car.deposit")}</span>
-              <span className="text-[12px] font-bold text-[#1a1a1a]">
+              <span className="text-[11px] text-[var(--h-muted)]">{t("car.deposit")}</span>
+              <span className="text-[12px] font-bold text-[var(--h-ink)]">
                 {formatDeposit(deposit, t("car.noDeposit"), t("car.som"))}
               </span>
             </div>
@@ -471,10 +475,10 @@ export function CarCard({
         </div>
 
         <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3">
-          <h2 className="m-0 line-clamp-1 text-[15px] font-extrabold uppercase leading-tight tracking-tight text-[#1a1a1a]">
+          <h2 className="m-0 line-clamp-1 text-[15px] font-extrabold uppercase leading-tight tracking-tight text-[var(--h-ink)]">
             {carName}
           </h2>
-          <p className="mt-0.5 line-clamp-1 text-[12px] text-[#8a9690]">
+          <p className="mt-0.5 line-clamp-1 text-[12px] text-[var(--h-muted)]">
             {car.companyName || "Yoki o‘xshash avtomobil"}
           </p>
 
@@ -492,10 +496,10 @@ export function CarCard({
                 )}
                 <Icon
                   size={14}
-                  className="shrink-0 text-[#8a9690]"
+                  className="shrink-0 text-[var(--h-muted)]"
                   strokeWidth={1.75}
                 />
-                <span className="truncate text-[11px] font-medium text-[#5a675f]">
+                <span className="truncate text-[11px] font-medium text-[var(--h-muted)]">
                   {value}
                 </span>
               </div>
@@ -504,14 +508,14 @@ export function CarCard({
 
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <div className="min-w-0">
-              <p className="m-0 text-[11px] font-medium text-[#8a9690]">
+              <p className="m-0 text-[11px] font-medium text-[var(--h-muted)]">
                 {t("car.regionPrice")}
               </p>
-              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[#1a1a1a]">
+              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[var(--h-ink)]">
                 {car.regionPrice > 0 ? (
                   <>
                     {formatPrice(car.regionPrice)}{" "}
-                    <span className="text-[11px] font-semibold text-[#5a675f]">
+                    <span className="text-[11px] font-semibold text-[var(--h-muted)]">
                       {t("car.som")}
                     </span>
                   </>
@@ -521,30 +525,30 @@ export function CarCard({
               </p>
             </div>
             <div className="min-w-0 text-right">
-              <p className="m-0 text-[11px] font-medium text-[#8a9690]">
+              <p className="m-0 text-[11px] font-medium text-[var(--h-muted)]">
                 {t("car.perDay")}
               </p>
-              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[#1a1a1a]">
+              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[var(--h-ink)]">
                 {formatPrice(car.price)}{" "}
-                <span className="text-[11px] font-semibold text-[#5a675f]">
+                <span className="text-[11px] font-semibold text-[var(--h-muted)]">
                   {t("car.som")}
                 </span>
               </p>
             </div>
             <div className="min-w-0 col-span-2">
-              <p className="m-0 text-[11px] font-medium text-[#8a9690]">
+              <p className="m-0 text-[11px] font-medium text-[var(--h-muted)]">
                 {t("car.deposit")}
               </p>
-              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[#1a1a1a]">
+              <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[var(--h-ink)]">
                 {deposit > 0 ? (
                   <>
                     {formatPrice(deposit)}{" "}
-                    <span className="text-[11px] font-semibold text-[#5a675f]">
+                    <span className="text-[11px] font-semibold text-[var(--h-muted)]">
                       {t("car.som")}
                     </span>
                   </>
                 ) : (
-                  <span className="text-[12px] font-bold text-[#1a1a1a]">
+                  <span className="text-[12px] font-bold text-[var(--h-ink)]">
                     {t("car.noDeposit")}
                   </span>
                 )}

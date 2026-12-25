@@ -68,7 +68,7 @@ function StatusBadge({
 }
 
 export default function CarsTable() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { data, isLoading, isError } = useMyCars({ limit: 50 });
   const { data: bookingsData } = useCompanyBookings();
 
@@ -182,7 +182,7 @@ export default function CarsTable() {
           <StatusBadge status={status} label={t(statusKey(status))} />
           {status === "IJARADA" && record.rentedFrom && record.rentedUntil ? (
             <p className="mt-1 text-[11px] font-medium leading-4 text-[#1d6fb8]">
-              {formatRentalPeriod(record.rentedFrom, record.rentedUntil)}
+              {formatRentalPeriod(record.rentedFrom, record.rentedUntil, locale)}
             </p>
           ) : status === "PENDING" || status === "BRON_QILINGAN" ? (
             <p className="mt-1 text-[11px] font-medium leading-4 text-[#b8860b]">
@@ -290,6 +290,7 @@ export default function CarsTable() {
                           {formatRentalPeriod(
                             record.rentedFrom,
                             record.rentedUntil,
+                            locale,
                           )}
                         </p>
                       ) : record.status === "PENDING" ||
