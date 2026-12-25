@@ -4,6 +4,8 @@ export type LastCarPlace = {
   address?: string;
   lat?: number;
   lng?: number;
+  description?: string;
+  rules?: string;
 };
 
 const PREFIX = "rento:last-car-place:";
@@ -31,7 +33,11 @@ export function saveLastCarPlace(
 ) {
   if (!ownerId || typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(keyFor(ownerId), JSON.stringify(place));
+    const prev = loadLastCarPlace(ownerId) || {};
+    window.localStorage.setItem(
+      keyFor(ownerId),
+      JSON.stringify({ ...prev, ...place }),
+    );
   } catch {
     // quota / private mode
   }

@@ -65,12 +65,12 @@ function CompanyCard({
       className="group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-[var(--h-line)] bg-[var(--h-card)] no-underline shadow-[0_8px_22px_rgba(16,37,26,0.08)] active:opacity-95 sm:transition sm:hover:border-[#00863e]/50"
     >
       <div className="relative h-[118px] overflow-hidden bg-[var(--h-green-soft)] sm:h-[132px]">
-        <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-[var(--h-card)] shadow-[0_6px_16px_rgba(16,37,26,0.12)] ring-1 ring-[var(--h-line)]">
-          <CompanyLogoMark
-            logoUrl={company.logoUrl}
-            name={company.name}
-            variant="banner"
-          />
+        <div className="absolute inset-[8px] z-[1] overflow-hidden rounded-[14px] border border-[var(--h-line)] bg-white shadow-[0_8px_18px_rgba(16,37,26,0.14)]">
+            <CompanyLogoMark
+              logoUrl={company.logoUrl}
+              name={company.name}
+              variant="banner"
+            />
         </div>
 
         <span className="absolute left-2 top-2 z-[2] inline-flex items-center gap-0.5 rounded-full bg-[var(--h-card)]/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--h-green-text)] shadow-sm ring-1 ring-[#00863e]/40">

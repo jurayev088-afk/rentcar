@@ -219,7 +219,7 @@ export default function CompanyDetailPage() {
 
           <div className="relative px-3 pb-3 pt-0 sm:px-5 sm:pb-4">
             <div className="-mt-7 flex items-end gap-2.5 sm:-mt-10 sm:gap-4">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow-[0_6px_16px_rgba(16,37,26,0.16)] ring-2 ring-white sm:h-[84px] sm:w-[84px] sm:rounded-2xl">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[var(--h-line)] bg-white p-0.5 shadow-[0_6px_16px_rgba(16,37,26,0.16)] sm:h-[84px] sm:w-[84px] sm:rounded-2xl">
                 <div className="relative h-full w-full overflow-hidden rounded-lg bg-[#eef2f0] sm:rounded-xl">
                   <CompanyLogoMark
                     logoUrl={company.logoUrl}

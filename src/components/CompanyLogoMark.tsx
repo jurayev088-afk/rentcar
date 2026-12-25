@@ -45,8 +45,8 @@ export default function CompanyLogoMark({
       loading={isBanner ? "eager" : "lazy"}
       className={
         isBanner
-          ? "company-logo-img h-full w-full bg-white object-contain p-2"
-          : "company-logo-img h-full w-full bg-white object-contain p-0.5"
+          ? "company-logo-img box-border h-full w-full bg-white object-contain"
+          : "company-logo-img box-border h-full w-full bg-white object-contain"
       }
       onLoad={() => setFailed(false)}
       onError={() => setFailed(true)}

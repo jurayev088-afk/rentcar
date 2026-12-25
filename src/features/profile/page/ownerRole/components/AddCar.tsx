@@ -729,19 +729,22 @@ export default function AddCar() {
     if (isEdit || hydratedPlaceRef.current) return;
     if (!regionsData.length) return;
     const saved = loadLastCarPlace(user?.id);
-    if (!saved?.regionId) {
+    if (!saved) {
       hydratedPlaceRef.current = true;
       return;
     }
+    if (saved.regionId && !regionsData.length) return;
     hydratedPlaceRef.current = true;
-    setSelectedRegionId(saved.regionId);
+    if (saved.regionId) setSelectedRegionId(saved.regionId);
     setDraft((d) => ({
       ...d,
-      regionId: saved.regionId,
-      districtId: saved.districtId,
+      regionId: saved.regionId || d.regionId,
+      districtId: saved.districtId || d.districtId,
       address: saved.address || d.address,
       lat: saved.lat ?? d.lat,
       lng: saved.lng ?? d.lng,
+      description: d.description || saved.description,
+      rules: d.rules || saved.rules,
     }));
   }, [isEdit, regionsData, user?.id]);
 
@@ -1209,15 +1212,19 @@ export default function AddCar() {
         message.warning(t("add.coordWarn"));
       }
 
-      if (draft.regionId) {
-        saveLastCarPlace(user?.id, {
-          regionId: draft.regionId,
-          districtId: draft.districtId,
-          address: draft.address,
-          lat: draft.lat,
-          lng: draft.lng,
-        });
-      }
+      saveLastCarPlace(user?.id, {
+        ...(draft.regionId
+          ? {
+              regionId: draft.regionId,
+              districtId: draft.districtId,
+              address: draft.address,
+              lat: draft.lat,
+              lng: draft.lng,
+            }
+          : {}),
+        description: draft.description,
+        rules: draft.rules,
+      });
 
       message.success(isEdit ? t("add.updated") : t("add.created"));
       router.push("/profile/owner/moshinalarim");
@@ -1957,13 +1964,17 @@ export default function AddCar() {
                   {t("add.desc")}
                 </p>
                 <Input.TextArea
-                  rows={3}
+                  rows={4}
                   maxLength={800}
                   placeholder={t("add.descPh")}
                   value={draft.description}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, description: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    const description = e.target.value;
+                    setDraft((d) => ({ ...d, description }));
+                    if (!isEdit) {
+                      saveLastCarPlace(user?.id, { description });
+                    }
+                  }}
                 />
               </div>
               <div>
@@ -1971,13 +1982,18 @@ export default function AddCar() {
                   {t("add.rules")}
                 </p>
                 <Input.TextArea
-                  rows={2}
+                  rows={8}
+                  autoSize={{ minRows: 8, maxRows: 16 }}
                   maxLength={600}
                   placeholder={t("add.rulesPh")}
                   value={draft.rules}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, rules: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    const rules = e.target.value;
+                    setDraft((d) => ({ ...d, rules }));
+                    if (!isEdit) {
+                      saveLastCarPlace(user?.id, { rules });
+                    }
+                  }}
                 />
               </div>
               <div className="rounded-xl bg-[#eff8f2] px-3 py-2.5 text-xs leading-5 text-[#2f6b49]">

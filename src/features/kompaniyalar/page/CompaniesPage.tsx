@@ -88,7 +88,7 @@ export default function CompaniesPage() {
                 className="group relative overflow-hidden rounded-[16px] border border-[var(--h-line)] bg-[var(--h-card)] no-underline shadow-[0_8px_22px_rgba(16,37,26,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[#b9dfc6] hover:shadow-[0_20px_48px_rgba(0,134,62,0.14)] sm:rounded-[24px]"
               >
                 <div className="relative h-[118px] overflow-hidden bg-[var(--h-green-soft)] sm:h-[148px]">
-                  <div className="absolute inset-[7px] z-[1] overflow-hidden rounded-[14px] border-2 border-white shadow-[0_6px_16px_rgba(16,37,26,0.1)] ring-1 ring-[#d7e8dd] transition duration-300 group-hover:scale-[1.02] sm:inset-[10px] sm:rounded-[18px]">
+                  <div className="absolute inset-[8px] z-[1] overflow-hidden rounded-[14px] border border-[var(--h-line)] bg-white shadow-[0_8px_18px_rgba(16,37,26,0.12)] transition duration-300 group-hover:scale-[1.02] sm:inset-[10px] sm:rounded-[18px]">
                     <CompanyLogoMark
                       logoUrl={company.logoUrl}
                       name={company.name}
