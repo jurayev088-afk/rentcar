@@ -99,38 +99,60 @@ export function telHref(raw?: string | null): string {
 
 type TelegramWebAppDial = {
   initData?: string;
+  platform?: string;
   openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
 };
+
+function isTelegramMiniApp(tg?: TelegramWebAppDial) {
+  if (typeof window === "undefined") return false;
+  return (
+    Boolean(tg?.initData) ||
+    document.documentElement.classList.contains("telegram-webapp") ||
+    /Telegram/i.test(navigator.userAgent || "")
+  );
+}
+
+function telegramCallBridgeUrl(e164: string) {
+  return `${window.location.origin}/call?n=${encodeURIComponent(e164)}`;
+}
 
 /** Telegram Mini App yoki oddiy brauzerda qo‘ng‘iroq */
 export function dialPhoneNumber(
   raw?: string | null,
   event?: { preventDefault: () => void },
 ) {
-  const href = telHref(raw);
+  const e164 = toE164Uz(String(raw ?? ""));
+  const href = e164 ? `tel:${e164}` : "";
   if (!href || typeof window === "undefined") return;
 
   const tg = (
     window as unknown as { Telegram?: { WebApp?: TelegramWebAppDial } }
   ).Telegram?.WebApp;
-  const inTelegram =
-    Boolean(tg?.initData) || /Telegram/i.test(navigator.userAgent || "");
 
-  if (inTelegram) {
-    event?.preventDefault();
-    if (typeof tg?.openLink === "function") {
-      try {
-        tg.openLink(href);
-      } catch {
-        window.location.href = href;
-      }
-      return;
-    }
-    window.location.href = href;
+  if (!isTelegramMiniApp(tg)) {
+    // Oddiy brauzer: <a href="tel:"> native ishlasin
     return;
   }
 
-  // Oddiy brauzer: <a href="tel:"> native ishlasin — preventDefault qilmang
+  event?.preventDefault();
+
+  // Mini App `tel:` va openLink(tel:) ni bloklaydi.
+  // Tashqi brauzerda (Google) ishlashi uchun https orqali /call → tel:
+  if (typeof tg?.openLink === "function") {
+    try {
+      tg.openLink(telegramCallBridgeUrl(e164), { try_instant_view: false });
+      return;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  try {
+    window.open(href, "_blank");
+  } catch {
+    /* ignore */
+  }
+  window.location.href = href;
 }
 
 export function startPhoneCall(
