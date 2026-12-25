@@ -31,7 +31,7 @@ import {
 import CarsLoadingGrid from "./CarsLoadingGrid";
 import BezPravaBadge from "./BezPravaBadge";
 import { useLocale } from "../i18n/LocaleProvider";
-import { startPhoneCall, telHref } from "../lib/input-masks";
+import CallLink from "./CallLink";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80";
@@ -141,11 +141,16 @@ export function CarCard({
     [images.length],
   );
 
-  const openCar = useCallback(() => {
-    if (dragRef.current.moved || dragRef.current.swiping) return;
-    if (car.status === "REJECTED" || car.status === "INACTIVE") return;
-    router.push(`/cars/${car.id}`);
-  }, [car.id, car.status, router]);
+  const openCar = useCallback(
+    (e?: { target?: EventTarget | null }) => {
+      if (dragRef.current.moved || dragRef.current.swiping) return;
+      if (car.status === "REJECTED" || car.status === "INACTIVE") return;
+      const el = e?.target as HTMLElement | undefined;
+      if (el?.closest?.("a, button, [data-no-nav]")) return;
+      router.push(`/cars/${car.id}`);
+    },
+    [car.id, car.status, router],
+  );
 
   const bookCar = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -218,30 +223,14 @@ export function CarCard({
       </button>
     ) : null;
 
-  const callHref = telHref(phone);
-  const phoneBtn = callHref ? (
-    <a
-      href={callHref}
-      onPointerDown={(e) => e.stopPropagation()}
-      onPointerUp={(e) => e.stopPropagation()}
-      onClick={(e) => startPhoneCall(e, phone)}
-      aria-label={t("car.call")}
+  const phoneBtn = (
+    <CallLink
+      phone={phone}
+      ariaLabel={t("car.call")}
       className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
     >
       <Phone size={16} />
-    </a>
-  ) : (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        openCar();
-      }}
-      aria-label={t("car.details")}
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eaf6ef] text-[#00863e] ring-1 ring-[#c6e5d1] transition hover:bg-[#d8f0e2] active:scale-95"
-    >
-      <Phone size={16} />
-    </button>
+    </CallLink>
   );
 
   const specs = [
@@ -255,7 +244,7 @@ export function CarCard({
 
   return (
     <article
-      onClick={openCar}
+      onClick={(e) => openCar(e)}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       className={`group overflow-hidden rounded-[16px] border border-[#e8ecea] bg-white shadow-[0_6px_18px_rgba(16,37,26,0.06)] transition-all duration-300 hover:border-[#b9dfc6] hover:shadow-[0_14px_32px_rgba(0,134,62,0.12)] ${

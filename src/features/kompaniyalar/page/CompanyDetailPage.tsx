@@ -26,7 +26,7 @@ import { mapApiCarToUi } from "@/src/lib/map-car";
 import { normalizePoint, pickUsableAddress } from "@/src/lib/yandex-navigation";
 import CarLocationCard from "@/src/features/mashinalar/components/CarLocationCard";
 import { useLocale } from "@/src/i18n/LocaleProvider";
-import { startPhoneCall, telHref } from "@/src/lib/input-masks";
+import CallLink from "@/src/components/CallLink";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -257,16 +257,13 @@ export default function CompanyDetailPage() {
                 <Car className="h-3.5 w-3.5 text-[#00863e]" />
                 {t("company.carsCount", { n: totalCars })}
               </div>
-              {telHref(company.phone) && (
-                <a
-                  href={telHref(company.phone)}
-                  onClick={(e) => startPhoneCall(e, company.phone)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-[12px] font-extrabold text-white no-underline sm:flex-none sm:px-4 sm:py-2 sm:text-sm"
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  {t("company.call")}
-                </a>
-              )}
+              <CallLink
+                phone={company.phone}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00863e] px-3 py-1.5 text-[12px] font-extrabold text-white no-underline sm:flex-none sm:px-4 sm:py-2 sm:text-sm"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                {t("company.call")}
+              </CallLink>
             </div>
           </div>
         </section>

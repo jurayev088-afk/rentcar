@@ -26,7 +26,7 @@ import {
   formatRentalPeriod,
 } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
-import { startPhoneCall, telHref } from "@/src/lib/input-masks";
+import CallLink from "@/src/components/CallLink";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import {
   ArrowLeft,
@@ -835,16 +835,13 @@ export default function CarDetails() {
           )}
         </div>
 
-        {telHref(car.phone) ? (
-          <a
-            href={telHref(car.phone)}
-            onClick={(e) => startPhoneCall(e, car.phone)}
-            className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:border-[#00863e]/40"
-          >
-            <Phone size={15} />
-            {t("car.call")}
-          </a>
-        ) : null}
+        <CallLink
+          phone={car.phone}
+          className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--h-line)] bg-[var(--h-card)] py-2.5 text-sm font-bold text-[#00863e] no-underline transition hover:border-[#00863e]/40"
+        >
+          <Phone size={15} />
+          {t("car.call")}
+        </CallLink>
 
         <div ref={ctaRef}>
           {isRented ? (

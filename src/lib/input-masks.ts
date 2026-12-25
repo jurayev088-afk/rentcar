@@ -76,8 +76,18 @@ export function uzPhoneComplete(raw: string) {
 }
 
 export function toE164Uz(raw: string) {
-  const d = uzPhoneDigits(raw);
-  return d.length === 9 ? `+998${d}` : "";
+  let digits = String(raw ?? "").replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("998") && digits.length >= 12) {
+    digits = digits.slice(3);
+  } else if (
+    digits.length === 10 &&
+    (digits.startsWith("8") || digits.startsWith("0"))
+  ) {
+    digits = digits.slice(1);
+  }
+  digits = digits.slice(0, 9);
+  return digits.length === 9 ? `+998${digits}` : "";
 }
 
 /** Brauzer `tel:` havolasi — faqat raqam, bo‘sh joylarsiz */
@@ -87,12 +97,46 @@ export function telHref(raw?: string | null): string {
   return e164 ? `tel:${e164}` : "";
 }
 
+type TelegramWebAppDial = {
+  initData?: string;
+  openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
+};
+
+/** Telegram Mini App yoki oddiy brauzerda qo‘ng‘iroq */
+export function dialPhoneNumber(
+  raw?: string | null,
+  event?: { preventDefault: () => void },
+) {
+  const href = telHref(raw);
+  if (!href || typeof window === "undefined") return;
+
+  const tg = (
+    window as unknown as { Telegram?: { WebApp?: TelegramWebAppDial } }
+  ).Telegram?.WebApp;
+  const inTelegram =
+    Boolean(tg?.initData) || /Telegram/i.test(navigator.userAgent || "");
+
+  if (inTelegram) {
+    event?.preventDefault();
+    if (typeof tg?.openLink === "function") {
+      try {
+        tg.openLink(href);
+      } catch {
+        window.location.href = href;
+      }
+      return;
+    }
+    window.location.href = href;
+    return;
+  }
+
+  // Oddiy brauzer: <a href="tel:"> native ishlasin — preventDefault qilmang
+}
+
 export function startPhoneCall(
   event: { preventDefault: () => void; stopPropagation: () => void },
   raw?: string | null,
 ) {
-  event.preventDefault();
   event.stopPropagation();
-  const href = telHref(raw);
-  if (href) window.location.href = href;
+  dialPhoneNumber(raw, event);
 }
