@@ -10,7 +10,6 @@ import {
   XCircle,
   Star,
   MoreVertical,
-  Trash2,
   Building2,
   IdCard,
   FileImage,
@@ -20,7 +19,6 @@ import SafeImage from "@/src/components/SafeImage";
 import { DocImage } from "@/src/components/DocImage";
 import {
   useCancelBooking,
-  useHideMyBookings,
   useMyBookings,
   useRateBooking,
   type ApiBooking,
@@ -131,7 +129,6 @@ export default function BronlarTable() {
 
   const cancelBooking = useCancelBooking();
   const rateBooking = useRateBooking();
-  const hideBookings = useHideMyBookings();
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("BARCHASI");
@@ -167,39 +164,10 @@ export default function BronlarTable() {
     }
   };
 
-  const pendingVisible = bronlar.filter(
-    (item) => item.status === CarRenterStatus.Kutilmoqda,
-  ).length;
   const statsRows = useMemo(
     () => (statsData?.items ?? []).map(mapBooking),
     [statsData?.items],
   );
-
-  const confirmClearPage = () => {
-    if (pendingVisible === 0) {
-      message.info(t("bk.noneToClear"));
-      return;
-    }
-    modal.confirm({
-      title: t("bk.clearTitle"),
-      okText: t("bk.clearOk"),
-      cancelText: t("own.no"),
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          const result = await hideBookings.mutateAsync();
-          message.success(
-            result.hidden
-              ? t("bk.hidden", { n: result.hidden })
-              : t("bk.cleared"),
-          );
-        } catch (error: unknown) {
-          message.error(getApiErrorMessage(error, t("bk.clearFail")));
-          throw error;
-        }
-      },
-    });
-  };
 
   const handleRateSubmit = async () => {
     if (!ratingTarget) return;
@@ -513,30 +481,18 @@ export default function BronlarTable() {
           onChange={(e) => setSearch(e.target.value)}
           className="!h-10 !rounded-xl !border !border-[var(--h-line)] !bg-[var(--h-card)] !text-[13px] !text-[var(--h-ink)] !shadow-none hover:!border-[#00863e] focus-within:!border-[#00863e] focus-within:!shadow-[0_0_0_3px_rgba(0,134,62,0.12)]"
         />
-        <div className="flex gap-2">
-          <Select
-            value={filterStatus}
-            onChange={setFilterStatus}
-            className="min-w-0 flex-1 [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[var(--h-line)] [&_.ant-select-selector]:!bg-[var(--h-card)] [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
-            options={[
-              { label: t("common.all"), value: "BARCHASI" },
-              ...Object.values(CarRenterStatus).map((status) => ({
-                label: t(renterStatusKey(status)),
-                value: status,
-              })),
-            ]}
-          />
-          <Button
-            danger
-            icon={<Trash2 size={14} />}
-            loading={hideBookings.isPending}
-            disabled={pendingVisible === 0}
-            onClick={confirmClearPage}
-            className="!h-10 shrink-0 !rounded-xl !border-0 !bg-red-600 !px-3.5 !text-[12px] !font-semibold !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
-          >
-            {t("common.clear")}
-          </Button>
-        </div>
+        <Select
+          value={filterStatus}
+          onChange={setFilterStatus}
+          className="w-full [&_.ant-select-selector]:!h-10 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-[var(--h-line)] [&_.ant-select-selector]:!bg-[var(--h-card)] [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!px-3 hover:[&_.ant-select-selector]:!border-[#00863e]"
+          options={[
+            { label: t("common.all"), value: "BARCHASI" },
+            ...Object.values(CarRenterStatus).map((status) => ({
+              label: t(renterStatusKey(status)),
+              value: status,
+            })),
+          ]}
+        />
       </div>
 
       <div className="w-full min-w-0 space-y-2.5 md:hidden">

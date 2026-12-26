@@ -20,7 +20,6 @@ import {
   FileImageOutlined,
   CheckOutlined,
   CloseOutlined,
-  DeleteOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import type { MenuProps } from "antd";
@@ -28,7 +27,6 @@ import {
   useAttachBookingPassport,
   useCompanyBookings,
   useConfirmBooking,
-  useHideCompanyBookings,
   useRejectBooking,
   type ApiBooking,
 } from "@/src/hooks/use-bookings";
@@ -132,7 +130,6 @@ export default function BronlarTable() {
   const { data: statsData } = useCompanyBookings({ includeHidden: true });
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
-  const hideBookings = useHideCompanyBookings();
 
   const items = useMemo(() => {
     const list = [...(data?.items ?? [])];
@@ -223,36 +220,7 @@ export default function BronlarTable() {
     }
   };
 
-  const pendingVisible = items.filter(
-    (x) => x.status === "PENDING_COMPANY",
-  ).length;
   const statsItems = statsData?.items ?? [];
-
-  const confirmClearPage = () => {
-    if (pendingVisible === 0) {
-      message.info(t("bk.noneToClear"));
-      return;
-    }
-    modal.confirm({
-      title: t("bk.clearTitle"),
-      okText: t("bk.clearOk"),
-      cancelText: t("own.no"),
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          const result = await hideBookings.mutateAsync();
-          message.success(
-            result.hidden
-              ? t("bk.hidden", { n: result.hidden })
-              : t("bk.cleared"),
-          );
-        } catch (error: unknown) {
-          message.error(getApiErrorMessage(error, t("bk.clearFail")));
-          throw error;
-        }
-      },
-    });
-  };
 
   const getActionItems = (record: ApiBooking): MenuProps["items"] => {
     const menuItems: MenuProps["items"] = [];
@@ -532,20 +500,7 @@ export default function BronlarTable() {
           </p>
         </div>
 
-        <div className="mb-3 flex justify-end lg:mt-5">
-          <Button
-            danger
-            icon={<DeleteOutlined />}
-            loading={hideBookings.isPending}
-            disabled={pendingVisible === 0}
-            onClick={confirmClearPage}
-            className="!rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
-          >
-            {t("bk.clearList")}
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3 lg:mt-5">
           <div className="min-w-0 rounded-xl border border-[#e5e9e7] bg-[#f6faf7] px-1.5 py-2 text-center sm:rounded-2xl sm:px-4 sm:py-3 sm:text-left">
             <p className="text-[9px] leading-tight text-[#8d9892] sm:text-xs">
               {t("bookings.total")}
