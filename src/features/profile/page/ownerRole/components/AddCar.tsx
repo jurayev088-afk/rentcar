@@ -1060,7 +1060,7 @@ export default function AddCar() {
     }
     advancingRef.current = true;
     if (closeKeyboardFirst) {
-      setKeyboardOpen(false);
+      document.body.classList.remove("keyboard-open");
       window.setTimeout(() => {
         setStepIndex((i) => (i < STEPS.length - 1 ? i + 1 : i));
         advancingRef.current = false;
