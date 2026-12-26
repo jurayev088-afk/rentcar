@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 type Props = {
@@ -21,7 +20,9 @@ type Props = {
 };
 
 /**
- * Mobile horizontal snap — faqat native scroll (JS drag yo‘q → qotib qolmaydi).
+ * Mobile horizontal snap.
+ * Android: overflow-x scroller vertikal gesture ni yutib qo‘yadi —
+ * touch-action: pan-y + faqat X o‘qida JS surish.
  */
 export default function MobileSnapRow({
   children,
@@ -31,7 +32,6 @@ export default function MobileSnapRow({
   dotsClassName = "",
 }: Props) {
   const moved = useRef(false);
-  const startX = useRef(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const count = Children.count(children);
@@ -52,36 +52,100 @@ export default function MobileSnapRow({
     return () => el.removeEventListener("scroll", sync);
   }, [showDots, count]);
 
-  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    moved.current = false;
-    startX.current = e.clientX;
-  };
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
 
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (Math.abs(e.clientX - startX.current) > 10) moved.current = true;
-  };
+    let startX = 0;
+    let startY = 0;
+    let startScroll = 0;
+    let axis: "undecided" | "x" | "y" = "undecided";
+    let dragging = false;
+
+    const snapToNearest = () => {
+      const w = el.clientWidth || 1;
+      const page = Math.round(el.scrollLeft / w);
+      el.style.scrollSnapType = "";
+      el.scrollTo({ left: page * w, behavior: "smooth" });
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      startScroll = el.scrollLeft;
+      axis = "undecided";
+      dragging = false;
+      moved.current = false;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (axis === "undecided") {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (axis === "x") {
+          dragging = true;
+          moved.current = true;
+          el.style.scrollSnapType = "none";
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {
+            /* Android WebView */
+          }
+        }
+      }
+
+      if (axis !== "x") return;
+      e.preventDefault();
+      const max = Math.max(0, el.scrollWidth - el.clientWidth);
+      el.scrollLeft = Math.min(max, Math.max(0, startScroll - dx));
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (el.hasPointerCapture(e.pointerId)) {
+        try {
+          el.releasePointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+      }
+      if (dragging) snapToNearest();
+      dragging = false;
+      axis = "undecided";
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove, { passive: false });
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+
+    return () => {
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, []);
 
   return (
     <div>
       <div
         ref={scrollerRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
         onClickCapture={(e) => {
-          // Swipe bo‘lsa — link ochilmasin
           if (moved.current) {
             e.preventDefault();
             e.stopPropagation();
             moved.current = false;
           }
         }}
-        className={`flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain overscroll-y-none scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${gapClassName} ${className}`}
+        className={`flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${gapClassName} ${className}`}
         style={{
           WebkitOverflowScrolling: "touch",
-          overscrollBehavior: "none",
           overscrollBehaviorX: "contain",
-          overscrollBehaviorY: "none",
-          touchAction: "pan-x pan-y pinch-zoom",
+          touchAction: "pan-y",
         }}
       >
         {children}
