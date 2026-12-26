@@ -24,6 +24,7 @@ import type { Car, CarStatus } from "../types";
 import { useUser } from "../constants/UseMeContext";
 import { brandLabel, resolveMediaUrl } from "../lib/media";
 import {
+  formatDailyKmLimit,
   formatDeposit,
   formatMoneyAmount,
   formatRentalPeriod,
@@ -300,10 +301,10 @@ export function CarCard({
                 {images.slice(0, 5).map((_, i) => (
                   <span
                     key={i}
-                    className={`rounded-full ${
+                    className={`home-keep-white rounded-full shadow-[0_0_4px_rgba(0,0,0,0.45)] ${
                       i === activeIndex
-                        ? "h-1.5 w-1.5 bg-[#00863e]"
-                        : "h-1 w-1 bg-white/80"
+                        ? "h-1.5 w-1.5 bg-[#ffffff]"
+                        : "h-1 w-1 bg-[#ffffff]/80"
                     }`}
                   />
                 ))}
@@ -325,11 +326,9 @@ export function CarCard({
 
           <div className="mt-2 space-y-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[var(--h-muted)]">{t("car.regionPrice")}</span>
+              <span className="text-[11px] text-[var(--h-muted)]">{t("car.km")}</span>
               <span className="text-[12px] font-bold text-[var(--h-ink)]">
-                {car.regionPrice > 0
-                  ? `${formatPrice(car.regionPrice)} ${t("car.somDay")}`
-                  : "—"}
+                {formatDailyKmLimit(car.dailyKmLimit, t("car.unlimited"))}
               </span>
             </div>
             
@@ -498,19 +497,10 @@ export function CarCard({
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <div className="min-w-0">
               <p className="m-0 text-[11px] font-medium text-[var(--h-muted)]">
-                {t("car.regionPrice")}
+                {t("car.km")}
               </p>
               <p className="m-0 mt-0.5 truncate text-[15px] font-extrabold leading-tight text-[var(--h-ink)]">
-                {car.regionPrice > 0 ? (
-                  <>
-                    {formatPrice(car.regionPrice)}{" "}
-                    <span className="text-[11px] font-semibold text-[var(--h-muted)]">
-                      {t("car.som")}
-                    </span>
-                  </>
-                ) : (
-                  "—"
-                )}
+                {formatDailyKmLimit(car.dailyKmLimit, t("car.unlimited"))}
               </p>
             </div>
             <div className="min-w-0 text-right">

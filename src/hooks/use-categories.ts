@@ -12,7 +12,15 @@ export function useCategories() {
     queryKey: ["categories"],
     queryFn: async () => {
       const data = await fetchStaticCategories<Category>();
-      return Array.isArray(data) ? data : [];
+      const rows = Array.isArray(data) ? data : [];
+      return rows.filter((c) => {
+        const slug = (c.slug || "").toLowerCase();
+        const label = `${c.nameUz || ""} ${c.name || ""}`.toLowerCase();
+        if (["electric", "hybrid", "suv", "hatchback"].includes(slug)) {
+          return false;
+        }
+        return !/elektro|электр|gibrid|гибрид/.test(label);
+      });
     },
     ...staticCatalogQueryOptions,
   });

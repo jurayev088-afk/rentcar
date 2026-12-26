@@ -52,7 +52,16 @@ export function normalizeHome(data: HomeData | null | undefined): HomeData {
   return {
     topCars: Array.isArray(data?.topCars) ? data.topCars : [],
     newestCars: Array.isArray(data?.newestCars) ? data.newestCars : [],
-    categories: Array.isArray(data?.categories) ? data.categories : [],
+    categories: (Array.isArray(data?.categories) ? data.categories : []).filter(
+      (c) => {
+        const slug = (c.slug || "").toLowerCase();
+        const label = `${c.nameUz || ""} ${c.name || ""}`.toLowerCase();
+        if (["electric", "hybrid", "suv", "hatchback"].includes(slug)) {
+          return false;
+        }
+        return !/elektro|электр|gibrid|гибрид/.test(label);
+      },
+    ),
     brands: Array.isArray(data?.brands) ? data.brands : [],
     brandCards: Array.isArray(data?.brandCards) ? data.brandCards : [],
     topCompanies,

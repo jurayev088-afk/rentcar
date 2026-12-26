@@ -30,6 +30,28 @@ function validCoordinate(value: unknown, limit: number) {
 }
 
 /** Manzil matnida allaqachon bor bo‘lsa, tuman/viloyatni takrorlamaymiz */
+const FUEL_LABEL: Record<string, string> = {
+  BENZIN: "Benzin",
+  METAN: "Metan",
+  PROPAN: "Propan",
+  DIZEL: "Dizel",
+  GIBRID: "Gibrid",
+  ELEKTRO: "Elektro",
+};
+
+function collectFuels(car: ApiCar): string[] {
+  const codes = [...(car.fuelTypes ?? []), car.fuelType].filter(
+    (v): v is string => Boolean(v),
+  );
+  const labels: string[] = [];
+  for (const code of codes) {
+    const label = FUEL_LABEL[code] || FUEL_LABEL[code.toUpperCase()] || code;
+    if (!labels.includes(label)) labels.push(label);
+    if (labels.length >= 3) break;
+  }
+  return labels;
+}
+
 function appendPlace(parts: string[], value?: string | null) {
   const text = value?.trim();
   if (!text) return;
@@ -94,6 +116,8 @@ export function mapApiCarToUi(car: ApiCar): Car {
       ? imageUrls.map((url) => ({ url, originalUrl: url, thumbUrl: url }))
       : [{ url: primary, originalUrl: primary, thumbUrl: primary }];
 
+  const fuels = collectFuels(car);
+
   return {
     id: car.id,
     companyId: car.company?.id,
@@ -104,15 +128,16 @@ export function mapApiCarToUi(car: ApiCar): Car {
     brand: car.brand,
     category: car.category?.nameUz || car.category?.name || "",
     color: car.color || "",
-    condition: "Yaxshi",
     deposit: toMoneyNumber(car.deposit),
     regionPrice: toMoneyNumber(car.regionDailyPrice),
     hourlyPrice: toMoneyNumber(car.hourlyPrice),
     licenseRequired: car.licenseRequired !== false,
+    deliveryAvailable: Boolean(car.deliveryAvailable),
     description: car.description || "",
     district: car.district?.nameUz || car.district?.name || "",
     engine: Number(car.engineCapacity ?? car.engineVolume ?? 0),
-    fuel: car.fuelType || "",
+    fuel: fuels[0] || "",
+    fuels,
     images,
     minDays: car.minDays ?? 1,
     dailyKmLimit: car.dailyKmLimit ?? null,

@@ -95,22 +95,6 @@ function validCoord(value: number | undefined, limit: number): number | undefine
   return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
 }
 
-/** Mashina ranglari — qo‘lda yozish o‘rniga tayyor tanlov */
-const CAR_COLORS: { value: string; hex: string; key: MessageKey }[] = [
-  { value: "Oq", hex: "#ffffff", key: "add.color.white" },
-  { value: "Qora", hex: "#111827", key: "add.color.black" },
-  { value: "Kulrang", hex: "#9ca3af", key: "add.color.gray" },
-  { value: "Kumush", hex: "#cbd5e1", key: "add.color.silver" },
-  { value: "Ko‘k", hex: "#2563eb", key: "add.color.blue" },
-  { value: "To‘q ko‘k", hex: "#1e3a8a", key: "add.color.navy" },
-  { value: "Qizil", hex: "#dc2626", key: "add.color.red" },
-  { value: "Bordo", hex: "#7f1d1d", key: "add.color.burgundy" },
-  { value: "Yashil", hex: "#16a34a", key: "add.color.green" },
-  { value: "Sariq", hex: "#facc15", key: "add.color.yellow" },
-  { value: "Jigarrang", hex: "#92400e", key: "add.color.brown" },
-  { value: "Bej", hex: "#e7d8c9", key: "add.color.beige" },
-];
-
 const FUEL_OPTIONS: { value: string; key: MessageKey }[] = [
   { value: "Benzin", key: "add.fuel.benzin" },
   { value: "Metan", key: "add.fuel.metan" },
@@ -123,12 +107,6 @@ const FUEL_OPTIONS: { value: string; key: MessageKey }[] = [
 const GEAR_OPTIONS: { value: string; key: MessageKey }[] = [
   { value: "Avtomat", key: "add.auto" },
   { value: "Mexanika", key: "add.manual" },
-];
-
-const COND_OPTIONS: { value: string; key: MessageKey }[] = [
-  { value: "A'lo", key: "add.cond.excellent" },
-  { value: "Yaxshi", key: "add.cond.good" },
-  { value: "O'rtacha", key: "add.cond.avg" },
 ];
 
 /** "Toshkent viloyati" / "Toshkent shahri" kabi nomlarni solishtirish uchun soddalashtirish */
@@ -300,13 +278,12 @@ type Draft = {
   model?: string;
   year?: number;
   categoryId?: string;
-  color?: string;
   number?: string;
   transmission: string;
-  fuel: string;
+  fuels: string[];
+  engine?: string;
   seats: number;
   airCondition: boolean;
-  condition: string;
   regionId?: string;
   districtId?: string;
   address?: string;
@@ -319,6 +296,7 @@ type Draft = {
   minDays: number;
   dailyKmLimit?: number;
   licenseRequired: boolean;
+  deliveryAvailable: boolean;
   description?: string;
   rules?: string;
   phone?: string;
@@ -330,6 +308,7 @@ type StepId =
   | "year"
   | "look"
   | "tech"
+  | "engine"
   | "place"
   | "price"
   | "terms"
@@ -343,6 +322,7 @@ const STEPS: { id: StepId; q: MessageKey }[] = [
   { id: "year", q: "add.q.year" },
   { id: "look", q: "add.q.look" },
   { id: "tech", q: "add.q.tech" },
+  { id: "engine", q: "add.q.engine" },
   { id: "place", q: "add.q.place" },
   { id: "price", q: "add.q.price" },
   { id: "terms", q: "add.q.terms" },
@@ -632,13 +612,13 @@ export default function AddCar() {
   const [stepIndex, setStepIndex] = useState(0);
   const [draft, setDraft] = useState<Draft>({
     transmission: "Avtomat",
-    fuel: "Benzin",
+    fuels: ["Benzin"],
     seats: 5,
     airCondition: true,
-    condition: "A'lo",
     minDays: 1,
     dailyKmLimit: undefined,
     licenseRequired: true,
+    deliveryAvailable: false,
     phone: companyPhoneDisplay || undefined,
   });
   const [depositEnabled, setDepositEnabled] = useState(false);
@@ -716,6 +696,8 @@ export default function AddCar() {
   const hydratedCarIdRef = useRef<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const footerRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const hydratedPlaceRef = useRef(false);
 
   // Yangi e'lon: kompaniya telefoni kelganda to‘ldirish (foydalanuvchi o‘zgartirmagan bo‘lsa)
@@ -785,16 +767,25 @@ export default function AddCar() {
       model: editingCar.model,
       year: editingCar.year,
       categoryId: apiEditingCar.category?.id,
-      color: editingCar.color,
       number: editingCar.number
         ? plateDigitsOnly(String(editingCar.number))
         : undefined,
       transmission:
         TRANSMISSION_LABEL[editingCar.transmission] || editingCar.transmission,
-      fuel: FUEL_LABEL[editingCar.fuel] || editingCar.fuel,
+      fuels: (() => {
+        const list = (
+          editingCar.fuels?.length
+            ? editingCar.fuels
+            : [FUEL_LABEL[editingCar.fuel] || editingCar.fuel]
+        ).filter(Boolean);
+        return list.length ? list : ["Benzin"];
+      })(),
+      engine:
+        editingCar.engine != null && Number(editingCar.engine) > 0
+          ? String(editingCar.engine)
+          : undefined,
       seats: editingCar.seats ?? 5,
       airCondition: editingCar.airCondition ?? true,
-      condition: editingCar.condition || "A'lo",
       regionId,
       districtId: apiEditingCar.district?.id,
       address: editingCar.address,
@@ -810,6 +801,7 @@ export default function AddCar() {
           ? Number(editingCar.dailyKmLimit)
           : undefined,
       licenseRequired: editingCar.licenseRequired !== false,
+      deliveryAvailable: Boolean(editingCar.deliveryAvailable),
       description: editingCar.description,
       rules: editingCar.rules,
       phone: editingCar.phone
@@ -868,21 +860,61 @@ export default function AddCar() {
     };
     const onFocusOut = () => {
       window.setTimeout(() => {
-        if (!isField(document.activeElement)) setKeyboardOpen(false);
-      }, 400);
+        if (!isField(document.activeElement)) {
+          setKeyboardOpen(false);
+          lockPageScroll();
+          requestAnimationFrame(() => {
+            const scroller = scrollRef.current;
+            const current = scroller?.querySelector("[data-addcar-current]");
+            if (current instanceof HTMLElement) {
+              current.scrollIntoView({ block: "start", inline: "nearest" });
+            }
+          });
+        }
+      }, 80);
     };
 
     let padShrinkTimer = 0;
+    const resetShell = () => {
+      const scroller = scrollRef.current;
+      const footer = footerRef.current;
+      const shell = shellRef.current;
+      if (scroller) scroller.style.paddingBottom = "16px";
+      if (footer) {
+        footer.style.transform = "";
+        footer.style.paddingBottom = "";
+      }
+      if (shell) {
+        shell.style.top = "";
+        shell.style.bottom = "";
+      }
+    };
     const syncViewport = () => {
       const vv = window.visualViewport;
       if (!vv) return;
       const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       const scroller = scrollRef.current;
+      const footer = footerRef.current;
+      const shell = shellRef.current;
       if (inset > 80) {
         window.clearTimeout(padShrinkTimer);
         document.body.classList.add("keyboard-open");
         lockPageScroll();
-        if (scroller) scroller.style.paddingBottom = `${Math.round(inset) + 12}px`;
+        if (shell) {
+          shell.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
+          shell.style.bottom = `${Math.round(inset)}px`;
+        }
+        if (footer) {
+          footer.style.transform = "";
+          footer.style.paddingBottom = "8px";
+        }
+        if (scroller) scroller.style.paddingBottom = "16px";
+        requestAnimationFrame(() => {
+          const focused = document.activeElement;
+          if (focused instanceof HTMLElement) {
+            focused.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        });
         return;
       }
       padShrinkTimer = window.setTimeout(() => {
@@ -892,7 +924,7 @@ export default function AddCar() {
           : 0;
         if (nowInset > 80) return;
         document.body.classList.remove("keyboard-open");
-        if (scroller) scroller.style.paddingBottom = "16px";
+        resetShell();
       }, 400);
     };
 
@@ -906,6 +938,7 @@ export default function AddCar() {
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("add-car-open");
       document.body.classList.remove("keyboard-open");
+      resetShell();
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
       window.visualViewport?.removeEventListener("resize", syncViewport);
@@ -916,21 +949,25 @@ export default function AddCar() {
   useEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller) return;
+    const current = scroller.querySelector("[data-addcar-current]");
+    if (current instanceof HTMLElement) {
+      current.scrollIntoView({ block: "start", inline: "nearest" });
+      return;
+    }
     scroller.scrollTop = scroller.scrollHeight;
   }, [stepIndex]);
 
   const step = STEPS[stepIndex];
   const progress = ((stepIndex + 1) / STEPS.length) * 100;
   const hideThreadForKeyboard =
-    keyboardOpen &&
-    (step.id === "brand" || step.id === "model" || step.id === "place");
-
-  const colorOptions = useMemo(() => {
-    if (draft.color && !CAR_COLORS.some((c) => c.value === draft.color)) {
-      return [...CAR_COLORS, { value: draft.color, hex: "#d7ddd9", key: "add.color.gray" as MessageKey }];
-    }
-    return CAR_COLORS;
-  }, [draft.color]);
+    step.id === "look" ||
+    step.id === "tech" ||
+    step.id === "engine" ||
+    step.id === "place" ||
+    step.id === "price" ||
+    step.id === "phone" ||
+    step.id === "extra" ||
+    (keyboardOpen && (step.id === "brand" || step.id === "model"));
 
   const regionName = regionsData.find((r) => r.id === draft.regionId);
   const districtName = districtsData.find((d) => d.id === draft.districtId);
@@ -949,17 +986,27 @@ export default function AddCar() {
         return draft.model || null;
       case "year":
         return draft.year ? String(draft.year) : null;
-      case "look": {
-        const colorMeta = CAR_COLORS.find((c) => c.value === draft.color);
-        const colorName = colorMeta ? t(colorMeta.key) : draft.color;
-        const parts = [colorName, draft.number].filter(Boolean);
-        return parts.length ? parts.join(" · ") : null;
-      }
+      case "look":
+        return draft.number || t("add.skipped");
       case "tech": {
         const gear = GEAR_OPTIONS.find((x) => x.value === draft.transmission);
-        const fuel = FUEL_OPTIONS.find((x) => x.value === draft.fuel);
-        return `${gear ? t(gear.key) : draft.transmission} · ${fuel ? t(fuel.key) : draft.fuel} · ${t("add.seatsTech", { n: draft.seats ?? 5 })} · ${t("add.ac")}: ${draft.airCondition ? t("add.yes") : t("add.no")}`;
+        const fuels = (draft.fuels ?? [])
+          .map((value) => {
+            const opt = FUEL_OPTIONS.find((x) => x.value === value);
+            return opt ? t(opt.key) : value;
+          })
+          .filter(Boolean);
+        return [
+          gear ? t(gear.key) : draft.transmission,
+          fuels.join(" · ") || null,
+          t("add.seatsTech", { n: draft.seats ?? 5 }),
+          `${t("add.ac")}: ${draft.airCondition ? t("add.yes") : t("add.no")}`,
+        ]
+          .filter(Boolean)
+          .join(" · ");
       }
+      case "engine":
+        return draft.engine ? t("add.engineL", { n: draft.engine }) : null;
       case "place": {
         if (!draft.regionId) return null;
         return [
@@ -991,6 +1038,7 @@ export default function AddCar() {
           depositEnabled && draft.deposit
             ? t("add.depositAmt", { n: formatMoneyAmount(draft.deposit) })
             : t("car.noDeposit"),
+          draft.deliveryAvailable ? t("add.deliveryOn") : t("add.deliveryOff"),
         ];
         return parts.join(" · ");
       }
@@ -1014,9 +1062,11 @@ export default function AddCar() {
       case "year":
         return Boolean(draft.year);
       case "look":
-        return Boolean(draft.color);
+        return true;
       case "tech":
-        return Boolean(draft.transmission && draft.fuel);
+        return Boolean(draft.transmission && (draft.fuels?.length ?? 0) >= 1);
+      case "engine":
+        return Number(draft.engine) > 0;
       case "place":
         return Boolean(draft.regionId && draft.districtId);
       case "price":
@@ -1031,7 +1081,7 @@ export default function AddCar() {
       case "terms":
         return true;
       case "photos":
-        return true; // ixtiyoriy, lekin tavsiya
+        return fileList.length >= 1;
       case "phone":
         return Boolean(draft.phone && uzPhoneComplete(draft.phone));
       case "extra":
@@ -1054,7 +1104,10 @@ export default function AddCar() {
     preventDefault?: () => void;
     stopPropagation?: () => void;
   }) => {
-    event?.preventDefault?.();
+    const closeKeyboardFirst = step.id === "look" || step.id === "engine";
+    if (!closeKeyboardFirst) {
+      event?.preventDefault?.();
+    }
     event?.stopPropagation?.();
     if (advancingRef.current || saving) return;
     const active = document.activeElement;
@@ -1064,6 +1117,14 @@ export default function AddCar() {
       return;
     }
     advancingRef.current = true;
+    if (closeKeyboardFirst) {
+      setKeyboardOpen(false);
+      window.setTimeout(() => {
+        setStepIndex((i) => (i < STEPS.length - 1 ? i + 1 : i));
+        advancingRef.current = false;
+      }, 320);
+      return;
+    }
     goNext();
     window.setTimeout(() => {
       advancingRef.current = false;
@@ -1116,16 +1177,20 @@ export default function AddCar() {
       brand: String(draft.brand),
       model: String(draft.model),
       year: Number(draft.year),
-      color: draft.color ? String(draft.color) : undefined,
       plateNumber: draft.number
         ? plateDigitsOnly(String(draft.number)) || undefined
         : undefined,
       categoryId: draft.categoryId ? String(draft.categoryId) : undefined,
-      fuelType: FUEL_MAP[String(draft.fuel)] || "BENZIN",
+      fuelType: FUEL_MAP[String(draft.fuels?.[0])] || "BENZIN",
+      fuelTypes: (draft.fuels ?? [])
+        .map((value) => FUEL_MAP[String(value)])
+        .filter(Boolean)
+        .slice(0, 3),
       transmission: TRANSMISSION_MAP[String(draft.transmission)] || "AVTOMAT",
+      engineVolume:
+        Number(draft.engine) > 0 ? Number(draft.engine) : undefined,
       seats: draft.seats != null ? Number(draft.seats) : 5,
       airCondition: Boolean(draft.airCondition),
-      condition: draft.condition ? String(draft.condition) : undefined,
       regionId: String(draft.regionId),
       districtId: draft.districtId ? String(draft.districtId) : undefined,
       address: draft.address ? String(draft.address) : undefined,
@@ -1140,11 +1205,12 @@ export default function AddCar() {
           ? Number(draft.hourlyPrice)
           : null,
       licenseRequired: draft.licenseRequired !== false,
+      deliveryAvailable: Boolean(draft.deliveryAvailable),
       deposit:
         depositEnabled && draft.deposit != null && Number(draft.deposit) > 0
           ? Number(draft.deposit)
           : null,
-      minDays: draft.minDays != null ? Number(draft.minDays) : 1,
+      minDays: 1,
       dailyKmLimit:
         kmLimitEnabled &&
         draft.dailyKmLimit != null &&
@@ -1166,15 +1232,19 @@ export default function AddCar() {
     // oxirgi qadamdan oldin asosiy maydonlar
     for (let i = 0; i < STEPS.length - 1; i++) {
       const prev = answerText(STEPS[i].id);
-      if (STEPS[i].id === "photos") continue;
       if (STEPS[i].id === "extra") continue;
       if (!prev && STEPS[i].id !== "look") {
-        // look requires color only — already checked via flow
+        // look (plate) ixtiyoriy
       }
     }
-    if (!draft.brand || !draft.model || !draft.year || !draft.color) {
+    if (!draft.brand || !draft.model || !draft.year) {
       message.error(t("add.incomplete"));
       setStepIndex(0);
+      return;
+    }
+    if (fileList.length < 1) {
+      message.error(t("add.photosReq"));
+      setStepIndex(STEPS.findIndex((s) => s.id === "photos"));
       return;
     }
     if (
@@ -1245,6 +1315,7 @@ export default function AddCar() {
 
   return (
     <div
+      ref={shellRef}
       className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[var(--h-bg)] max-sm:fixed max-sm:inset-x-0 max-sm:top-[var(--rento-nav-h,56px)] max-sm:bottom-0 max-sm:z-40 max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[var(--h-line)] sm:bg-[var(--h-card)] sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
@@ -1313,15 +1384,9 @@ export default function AddCar() {
         onPointerCancel={() => {
           tapStartRef.current = null;
         }}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 [-webkit-overflow-scrolling:touch]"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 pt-1.5 pb-3 [-webkit-overflow-scrolling:touch]"
         style={{ paddingBottom: 16 }}
       >
-        {user?.companyName && !hideThreadForKeyboard ? (
-          <p className="text-center text-[11px] font-medium text-[#6d7a73]">
-            {user.companyName} · {t("add.simple")}
-          </p>
-        ) : null}
-
         {!hideThreadForKeyboard
           ? STEPS.slice(0, stepIndex).map((s, i) => {
               const text = answerText(s.id);
@@ -1336,6 +1401,7 @@ export default function AddCar() {
           : null}
 
         <div
+          data-addcar-current
           className="space-y-3"
           onMouseDown={keepKeyboard}
           onPointerDown={keepKeyboard}
@@ -1423,61 +1489,22 @@ export default function AddCar() {
           )}
 
           {step.id === "look" && (
-            <div className="space-y-3 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
-              <div>
-                <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  {t("add.color")}
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {colorOptions.map((color) => {
-                    const active = draft.color === color.value;
-                    const known = CAR_COLORS.find((c) => c.value === color.value);
-                    return (
-                      <button
-                        key={color.value}
-                        type="button"
-                        onClick={() =>
-                          setDraft((d) => ({ ...d, color: color.value }))
-                        }
-                        className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-[13px] font-semibold transition ${
-                          active
-                            ? "border-[#00863e] bg-[#eaf6ef] text-[#00863e]"
-                            : "border-[#e6ebe8] bg-white text-[#1f2d25] hover:border-[#c6d5cc]"
-                        }`}
-                      >
-                        <span
-                          className="h-6 w-6 shrink-0 rounded-full ring-1 ring-black/20"
-                          style={{
-                            backgroundColor: color.hex,
-                            boxShadow:
-                              "inset 0 0 0 1px rgba(255,255,255,0.35), 0 1px 3px rgba(0,0,0,0.28)",
-                          }}
-                        />
-                        <span className="truncate">
-                          {known ? t(known.key) : color.value}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div>
-                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  {t("add.plate")}
-                </p>
-                <Input
-                  size="large"
-                  placeholder="01A777AA"
-                  maxLength={8}
-                  value={draft.number}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      number: plateDigitsOnly(e.target.value),
-                    }))
-                  }
-                />
-              </div>
+            <div className="scroll-mb-4 rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
+              <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
+                {t("add.plate")}
+              </p>
+              <Input
+                size="large"
+                placeholder="01A777AA"
+                maxLength={8}
+                value={draft.number}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    number: plateDigitsOnly(e.target.value),
+                  }))
+                }
+              />
             </div>
           )}
 
@@ -1502,19 +1529,41 @@ export default function AddCar() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
+                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
                   {t("add.fuel")}
                 </p>
+                <p className="mb-2 text-[11px] leading-4 text-[#8d9892]">
+                  {t("add.fuelHint")}
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {FUEL_OPTIONS.map((opt) => (
-                    <Chip
-                      key={opt.value}
-                      active={draft.fuel === opt.value}
-                      onClick={() => setDraft((d) => ({ ...d, fuel: opt.value }))}
-                    >
-                      {t(opt.key)}
-                    </Chip>
-                  ))}
+                  {FUEL_OPTIONS.map((opt) => {
+                    const selected = (draft.fuels ?? []).includes(opt.value);
+                    return (
+                      <Chip
+                        key={opt.value}
+                        active={selected}
+                        onClick={() => {
+                          const current = draft.fuels ?? [];
+                          if (selected) {
+                            const next = current.filter((v) => v !== opt.value);
+                            if (!next.length) return;
+                            setDraft((d) => ({ ...d, fuels: next }));
+                            return;
+                          }
+                          if (current.length >= 3) {
+                            message.warning(t("add.fuelMax"));
+                            return;
+                          }
+                          setDraft((d) => ({
+                            ...d,
+                            fuels: [...(d.fuels ?? []), opt.value],
+                          }));
+                        }}
+                      >
+                        {t(opt.key)}
+                      </Chip>
+                    );
+                  })}
                 </div>
               </div>
               <div>
@@ -1522,7 +1571,7 @@ export default function AddCar() {
                   {t("add.seats")}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {[2, 4, 5, 7].map((n) => (
+                  {[2, 4, 5, 6, 7].map((n) => (
                     <Chip
                       key={n}
                       active={draft.seats === n}
@@ -1556,22 +1605,36 @@ export default function AddCar() {
                   </Chip>
                 </div>
               </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold text-[#6d7a73]">
-                  {t("add.condition")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {COND_OPTIONS.map((opt) => (
-                    <Chip
-                      key={opt.value}
-                      active={draft.condition === opt.value}
-                      onClick={() => setDraft((d) => ({ ...d, condition: opt.value }))}
-                    >
-                      {t(opt.key)}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
+            </div>
+          )}
+
+          {step.id === "engine" && (
+            <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
+              <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
+                {t("add.engine")}
+              </p>
+              <Input
+                size="large"
+                inputMode="numeric"
+                placeholder={t("add.enginePh")}
+                suffix="L"
+                className="!w-[100px]"
+                style={{ width: 100 }}
+                value={draft.engine ?? ""}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
+                  if (raw === "") {
+                    setDraft((d) => ({ ...d, engine: "" }));
+                    return;
+                  }
+                  if (/^\d{2}$/.test(raw)) {
+                    setDraft((d) => ({ ...d, engine: `${raw[0]}.${raw[1]}` }));
+                    return;
+                  }
+                  if (!/^\d(\.\d?)?$/.test(raw)) return;
+                  setDraft((d) => ({ ...d, engine: raw }));
+                }}
+              />
             </div>
           )}
 
@@ -1747,22 +1810,6 @@ export default function AddCar() {
                   }
                 />
               )}
-              <div>
-                <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                  {t("add.minDays")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {[1, 2, 3, 7].map((n) => (
-                    <Chip
-                      key={n}
-                      active={draft.minDays === n}
-                      onClick={() => setDraft((d) => ({ ...d, minDays: n }))}
-                    >
-                      {t("add.daysN", { n })}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
@@ -1885,6 +1932,28 @@ export default function AddCar() {
                   }
                 />
               )}
+              <div
+                className="flex items-center justify-between rounded-xl bg-[#f6faf7] px-3 py-2.5"
+                onMouseDown={(e) => e.preventDefault()}
+                onPointerDown={(e) => e.preventDefault()}
+              >
+                <div>
+                  <p className="text-sm font-semibold text-[#1f2d25]">
+                    {t("add.delivery")}
+                  </p>
+                  <p className="text-[11px] text-[#6d7a73]">
+                    {draft.deliveryAvailable
+                      ? t("add.deliveryOn")
+                      : t("add.deliveryOff")}
+                  </p>
+                </div>
+                <Switch
+                  checked={draft.deliveryAvailable}
+                  onChange={(checked) =>
+                    setDraft((d) => ({ ...d, deliveryAvailable: checked }))
+                  }
+                />
+              </div>
             </div>
           )}
 
@@ -1892,6 +1961,9 @@ export default function AddCar() {
             <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
               <p className="mb-3 text-xs leading-5 text-[#6d7a73]">
                 {t("add.photosHint")}
+                <span className="mt-1 block font-semibold text-[#00863e]">
+                  {t("add.photosReq")}
+                </span>
               </p>
               <Upload
                 listType="picture-card"
@@ -2007,12 +2079,11 @@ export default function AddCar() {
         <div ref={chatEndRef} />
       </div>
 
-      {/* Klaviatura ochiq — tugma yashirin; yopilganda ekranning eng ostida */}
+      {/* Klaviatura ochiq — tugma klaviatura tepasida */}
       <div
+        ref={footerRef}
         data-addcar-footer
-        className={`relative z-40 mt-auto shrink-0 border-t border-[#e8ecea] bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl ${
-          hideThreadForKeyboard ? "hidden" : ""
-        }`}
+        className="relative z-50 mt-auto shrink-0 border-t border-[#e8ecea] bg-[var(--h-card)] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
       >
         {step.id === "extra" ? (
           <Button

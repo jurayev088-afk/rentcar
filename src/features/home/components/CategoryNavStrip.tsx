@@ -20,10 +20,6 @@ const cardThemes = [
 
 function categoryHintKey(label: string): MessageKey {
   const key = label.toLowerCase();
-  if (key.includes("elektro") || key.includes("электро"))
-    return "home.hintElektro";
-  if (key.includes("gibrid") || key.includes("гибрид"))
-    return "home.hintGibrid";
   if (key.includes("premium") || key.includes("премиум"))
     return "home.hintPremium";
   if (key.includes("byudjet") || key.includes("бюджет"))
@@ -97,7 +93,12 @@ function CategoryCard({
 
 export default function CategoryNavStrip({ data }: { data: HomeData }) {
   const { t } = useLocale();
-  const categories = data.categories ?? [];
+  const categories = (data.categories ?? []).filter((c) => {
+    const slug = (c.slug || "").toLowerCase();
+    const label = `${c.nameUz || ""} ${c.name || ""}`.toLowerCase();
+    if (["electric", "hybrid", "suv", "hatchback"].includes(slug)) return false;
+    return !/elektro|электр|gibrid|гибрид/.test(label);
+  });
   const scrollerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<number | null>(null);
   const [pages, setPages] = useState(1);

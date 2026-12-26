@@ -2,8 +2,6 @@ import type { MessageKey } from "./dictionaries";
 import { localizedName, type Locale } from "./locales";
 
 const KEYS: { test: RegExp; key: MessageKey }[] = [
-  { test: /elektro|электро/, key: "cat.elektro" },
-  { test: /gibrid|гибрид/, key: "cat.gibrid" },
   { test: /premium|премиум/, key: "cat.premium" },
   { test: /byudjet|бюджет/, key: "cat.byudjet" },
   { test: /krossover|кросс/, key: "cat.krossover" },

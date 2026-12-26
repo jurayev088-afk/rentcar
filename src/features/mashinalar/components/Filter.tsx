@@ -19,8 +19,6 @@ export const carCategory = [
   { label: "Krossover", value: "KROSSOVER" },
   { label: "Miniven", value: "MINIVEN" },
   { label: "Coupe", value: "COUPE" },
-  { label: "Elektromobil", value: "ELEKTROMOBIL" },
-  { label: "Gibrid", value: "GIBRID" },
   { label: "Premium", value: "PREMIUM" },
 ];
 
@@ -99,8 +97,6 @@ const FALLBACK_CATS: { value: string; key: MessageKey }[] = [
   { value: "KROSSOVER", key: "cat.krossover" },
   { value: "MINIVEN", key: "cat.miniven" },
   { value: "COUPE", key: "cat.kupe" },
-  { value: "ELEKTROMOBIL", key: "cat.elektro" },
-  { value: "GIBRID", key: "cat.gibrid" },
   { value: "PREMIUM", key: "cat.premium" },
 ];
 

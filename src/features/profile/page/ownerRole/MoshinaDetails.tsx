@@ -9,7 +9,6 @@ import {
   Fuel,
   Settings2,
   Gauge,
-  Palette,
   Wind,
   ShieldCheck,
   Clock,
@@ -25,6 +24,7 @@ import { formatDailyKmLimit, formatDeposit, formatMoneyAmount } from "@/src/lib/
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import { categoryLabel } from "@/src/i18n/category-label";
+import FuelPills from "@/src/components/FuelPills";
 
 export default function MoshinaDetails() {
   const { t, locale } = useLocale();
@@ -64,23 +64,15 @@ export default function MoshinaDetails() {
 
   const formatPrice = (price: number | string) => formatMoneyAmount(price);
 
-  const fuelLabels: Record<string, string> = {
-    hybrid: t("add.fuel.gibrid"),
-    petrol: t("add.fuel.benzin"),
-    diesel: t("add.fuel.dizel"),
-    electric: t("add.fuel.elektro"),
-    gas: t("add.fuel.metan"),
-  };
+  const fuelPills = (
+    <FuelPills
+      labels={car.fuels?.length ? car.fuels : car.fuel ? [car.fuel] : []}
+    />
+  );
 
   const transmissionLabels: Record<string, string> = {
     automatic: t("add.auto"),
     manual: t("add.manual"),
-  };
-
-  const conditionLabels: Record<string, string> = {
-    excellent: t("md.cond.excellent"),
-    good: t("md.cond.good"),
-    normal: t("md.cond.avg"),
   };
 
   const features = [
@@ -92,7 +84,7 @@ export default function MoshinaDetails() {
     {
       icon: <Fuel />,
       label: t("md.fuelType"),
-      value: fuelLabels[car.fuel] || car.fuel,
+      value: fuelPills,
     },
     {
       icon: <Settings2 />,
@@ -110,19 +102,9 @@ export default function MoshinaDetails() {
       value: t("details.seats", { n: car.seats }),
     },
     {
-      icon: <Palette />,
-      label: t("md.color"),
-      value: car.color,
-    },
-    {
       icon: <Wind />,
       label: t("details.ac"),
       value: car.airCondition ? t("details.available") : t("details.no"),
-    },
-    {
-      icon: <ShieldCheck />,
-      label: t("md.condition"),
-      value: conditionLabels[car.condition] || car.condition,
     },
   ];
 
@@ -195,9 +177,6 @@ export default function MoshinaDetails() {
             <span className="rounded-full bg-[#eaf6ef] px-3 py-1 text-xs font-semibold text-[#00863e]">
               {car.brand}
             </span>
-            <span className="rounded-full bg-[#f3f6f4] px-3 py-1 text-xs font-semibold text-[#3f4b44]">
-              {conditionLabels[car.condition] || car.condition}
-            </span>
           </div>
 
           <h1 className="mt-4 text-2xl font-bold text-[#1f2d25] md:text-3xl">
@@ -235,7 +214,7 @@ export default function MoshinaDetails() {
               {
                 icon: Fuel,
                 label: t("details.fuel"),
-                value: fuelLabels[car.fuel] || car.fuel,
+                value: fuelPills,
               },
               {
                 icon: Users,
@@ -248,10 +227,15 @@ export default function MoshinaDetails() {
                 value: transmissionLabels[car.transmission] || car.transmission,
               },
             ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="rounded-2xl bg-[#f6faf7] p-4">
+              <div
+                key={label}
+                className={`rounded-2xl bg-[#f6faf7] p-4 ${
+                  label === t("details.fuel") ? "col-span-2" : ""
+                }`}
+              >
                 <Icon className="mb-2 text-[#00863e]" size={18} />
                 <p className="text-xs text-[#6d7a73]">{label}</p>
-                <p className="mt-1 font-bold text-[#1f2d25]">{value}</p>
+                <div className="mt-1 font-bold text-[#1f2d25]">{value}</div>
               </div>
             ))}
           </div>
@@ -276,14 +260,18 @@ export default function MoshinaDetails() {
           {features.map((item, index) => (
             <div
               key={index}
-              className="flex items-center gap-3 rounded-2xl border border-[#eef2f0] p-4 transition hover:border-[#b9dfc6] hover:bg-[#f8fbf9]"
+              className={`flex items-center gap-3 rounded-2xl border border-[#eef2f0] p-4 transition hover:border-[#b9dfc6] hover:bg-[#f8fbf9] ${
+                item.label === t("md.fuelType") ? "sm:col-span-2" : ""
+              }`}
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf6ef] text-[#00863e]">
                 {item.icon}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-[#6d7a73]">{item.label}</p>
-                <p className="mt-1 font-semibold text-[#1f2d25]">{item.value}</p>
+                <div className="mt-1 font-semibold text-[#1f2d25]">
+                  {item.value}
+                </div>
               </div>
             </div>
           ))}
@@ -305,7 +293,6 @@ export default function MoshinaDetails() {
           </div>
           <div className="mt-5 space-y-4">
             {[
-              [t("details.minDays"), t("details.days", { n: car.minDays })],
               [
                 t("details.regionRent"),
                 car.regionPrice > 0
@@ -326,6 +313,12 @@ export default function MoshinaDetails() {
               ],
               ["Km", formatDailyKmLimit(car.dailyKmLimit)],
               [t("car.deposit").replace(":", ""), formatDeposit(car.deposit)],
+              [
+                t("details.delivery"),
+                car.deliveryAvailable
+                  ? t("details.deliveryYes")
+                  : t("details.deliveryNo"),
+              ],
               [t("details.plate"), car.number],
               [t("details.address"), car.address || "—"],
             ].map(([label, value]) => (

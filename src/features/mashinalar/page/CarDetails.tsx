@@ -21,12 +21,12 @@ import { mapApiCarToUi } from "@/src/lib/map-car";
 import {
   formatDailyKmLimit,
   formatDeposit,
-  formatMoney,
   formatMoneyAmount,
   formatRentalPeriod,
 } from "@/src/lib/format";
 import { brandLabel } from "@/src/lib/media";
 import CallLink from "@/src/components/CallLink";
+import FuelPills from "@/src/components/FuelPills";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import {
   ArrowLeft,
@@ -37,10 +37,8 @@ import {
   Fuel,
   Settings2,
   Gauge,
-  Palette,
   Wind,
   ShieldCheck,
-  Clock,
   Timer,
   Wallet,
   CarFront,
@@ -54,6 +52,7 @@ import {
   Phone,
   BadgeCheck,
   IdCard,
+  Truck,
 } from "lucide-react";
 
 function DetailsMapFallback() {
@@ -70,31 +69,80 @@ const CarLocationCard = dynamic(() => import("../components/CarLocationCard"), {
   loading: () => <DetailsMapFallback />,
 });
 
-function formatPrice(price: number | string) {
-  return formatMoney(price);
+function PriceLines({
+  amount,
+  som,
+  empty,
+}: {
+  amount?: number;
+  som: string;
+  empty?: string;
+}) {
+  if (amount == null || !(Number(amount) > 0)) {
+    return (
+      <span className="block text-[11px] font-extrabold leading-4 text-[var(--h-ink)]">
+        {empty || "—"}
+      </span>
+    );
+  }
+  return (
+    <>
+      <span className="block text-[11px] font-extrabold leading-4 text-[#1f2d25]">
+        {formatMoneyAmount(amount)}
+      </span>
+      <span className="block text-[9px] font-semibold leading-3 text-[#6d7a73]">
+        {som}
+      </span>
+    </>
+  );
 }
 
 function SpecCard({
   icon: Icon,
   title,
   value,
+  wide,
+  compact,
 }: {
   icon: ComponentType<{ size?: number; className?: string }>;
   title: string;
-  value: string | number;
+  value: ReactNode;
+  wide?: boolean;
+  compact?: boolean;
 }) {
+  const plain = typeof value === "string" || typeof value === "number";
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-2.5 transition hover:border-[#00863e]/40">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
-        <Icon size={15} />
+    <div
+      className={`flex min-w-0 items-center rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] transition hover:border-[#00863e]/40 ${
+        compact ? "gap-1.5 px-1.5 py-1.5" : "gap-2.5 px-2.5 py-2.5"
+      } ${wide ? "col-span-2 sm:col-span-2" : ""}`}
+    >
+      <div
+        className={`flex shrink-0 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e] ${
+          compact ? "h-7 w-7" : "h-8 w-8"
+        }`}
+      >
+        <Icon size={compact ? 13 : 15} />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-wide text-[#8d9892]">
+        <p
+          className={`font-bold uppercase tracking-wide text-[#8d9892] ${
+            compact ? "text-[8px] leading-3" : "text-[10px]"
+          }`}
+        >
           {title}
         </p>
-        <p className="truncate text-[13px] font-extrabold text-[#1f2d25]">
-          {value || "—"}
-        </p>
+        {plain ? (
+          <p
+            className={`truncate font-extrabold text-[#1f2d25] ${
+              compact ? "text-[11px] leading-4" : "text-[13px]"
+            }`}
+          >
+            {value || "—"}
+          </p>
+        ) : (
+          <div className="mt-0.5">{value}</div>
+        )}
       </div>
     </div>
   );
@@ -104,20 +152,30 @@ function InfoRow({
   icon: Icon,
   label,
   value,
+  wrap,
 }: {
   icon: ComponentType<{ size?: number; className?: string }>;
   label: string;
   value: ReactNode;
+  wrap?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-2">
+    <div
+      className={`flex justify-between gap-2 rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] px-2.5 py-2 ${
+        wrap ? "items-start" : "items-center"
+      }`}
+    >
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#00863e] ring-1 ring-[#eaf6ef]">
           <Icon size={14} />
         </span>
         <span className="text-xs text-[#6d7a73] sm:text-sm">{label}</span>
       </div>
-      <span className="max-w-[55%] truncate text-right text-xs font-bold text-[#1f2d25] sm:text-sm">
+      <span
+        className={`max-w-[65%] text-right text-xs font-bold text-[#1f2d25] sm:text-sm ${
+          wrap ? "whitespace-normal break-words" : "truncate"
+        }`}
+      >
         {value}
       </span>
     </div>
@@ -324,17 +382,18 @@ export default function CarDetails() {
 
   const brand = brandLabel(car.brand);
   const category = car.category || t("details.category");
-  const hasDiscount = Number(car.oldPrice) > Number(car.price);
-  const discountPct = hasDiscount
-    ? Math.round(
-        ((Number(car.oldPrice) - Number(car.price)) / Number(car.oldPrice)) *
-          100,
-      )
-    : 0;
+
+  const fuelLabels =
+    car.fuels?.length ? car.fuels : car.fuel ? [car.fuel] : [];
 
   const features = [
     { icon: CalendarDays, title: t("details.year"), value: car.year },
-    { icon: Fuel, title: t("details.fuel"), value: car.fuel || "—" },
+    {
+      icon: Fuel,
+      title: t("details.fuel"),
+      value: <FuelPills labels={fuelLabels} />,
+      wide: fuelLabels.length > 1,
+    },
     {
       icon: Settings2,
       title: t("details.transmission"),
@@ -350,16 +409,10 @@ export default function CarDetails() {
       title: t("details.seatsLabel"),
       value: t("details.seats", { n: car.seats }),
     },
-    { icon: Palette, title: t("details.color"), value: car.color || "—" },
     {
       icon: Wind,
       title: t("details.ac"),
       value: car.airCondition ? t("details.available") : t("details.no"),
-    },
-    {
-      icon: ShieldCheck,
-      title: t("details.condition"),
-      value: car.condition || "—",
     },
   ];
 
@@ -422,7 +475,7 @@ export default function CarDetails() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.45fr_0.9fr] lg:gap-5">
+        <div className="grid grid-cols-1 items-start gap-4">
           {/* LEFT */}
           <div className="space-y-3.5">
             {/* Gallery */}
@@ -517,10 +570,10 @@ export default function CarDetails() {
                     {images.map((_, index) => (
                       <span
                         key={index}
-                        className={`h-1.5 rounded-full transition-all ${
+                        className={`home-keep-white h-1.5 rounded-full shadow-[0_0_6px_rgba(0,0,0,0.55)] transition-all ${
                           activeImage === index
-                            ? "w-5 bg-white"
-                            : "w-1.5 bg-white/60"
+                            ? "w-5 bg-[#ffffff]"
+                            : "w-1.5 bg-[#ffffff]/75"
                         }`}
                       />
                     ))}
@@ -529,6 +582,42 @@ export default function CarDetails() {
               </div>
 
               
+            </section>
+
+            <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-2 shadow-[0_10px_24px_rgba(16,37,26,0.04)]">
+              <div className="grid grid-cols-3 gap-1.5">
+                <SpecCard
+                  compact
+                  icon={Building2}
+                  title={t("details.priceCity")}
+                  value={
+                    <PriceLines amount={car.price} som={t("details.somKun")} />
+                  }
+                />
+                <SpecCard
+                  compact
+                  icon={MapPin}
+                  title={t("details.toRegion")}
+                  value={
+                    <PriceLines
+                      amount={car.regionPrice}
+                      som={t("details.somKun")}
+                    />
+                  }
+                />
+                <SpecCard
+                  compact
+                  icon={Timer}
+                  title={t("details.priceHour")}
+                  value={
+                    <PriceLines
+                      amount={car.hourlyPrice}
+                      som={t("details.somSoat")}
+                      empty={t("details.notOffered")}
+                    />
+                  }
+                />
+              </div>
             </section>
 
             {/* Location map (desktop) */}
@@ -560,130 +649,17 @@ export default function CarDetails() {
                     icon={item.icon}
                     title={item.title}
                     value={item.value}
+                    wide={"wide" in item ? item.wide : false}
                   />
                 ))}
               </div>
             </section>
 
-            {/* About + Rules */}
             <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
               <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                {t("details.aboutKicker")}
+                {t("details.rentalInfo")}
               </p>
-              <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
-                {t("details.aboutTitle")}
-              </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#5a675f]">
-                {car.description || t("details.noDescription")}
-              </p>
-
-              <div className="mt-3 border-t border-[#eef2f0] pt-3">
-                <div className="mb-2 flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
-                    <ShieldCheck size={16} />
-                  </div>
-                  <h3 className="text-sm font-extrabold text-[#1f2d25]">
-                    {t("details.rules")}
-                  </h3>
-                </div>
-                <p className="whitespace-pre-wrap rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 text-sm leading-6 text-[#6d7a73]">
-                  {car.rules || t("details.noRules")}
-                </p>
-                <div className="mt-2 flex items-center gap-1.5 text-xs sm:text-sm">
-                  {car.agreement ? (
-                    <>
-                      <CheckCircle2 size={15} className="text-[#00863e]" />
-                      <span className="font-semibold text-[#00863e]">
-                        {t("details.agreementOk")}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck size={15} className="text-[#8d9892]" />
-                      <span className="text-[#6d7a73]">
-                        {t("details.agreementNo")}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </section>
-          </div>
-
-          {/* RIGHT — booking card */}
-          <aside className="lg:sticky lg:top-20">
-            <div className="overflow-hidden rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] shadow-[0_14px_36px_rgba(16,37,26,0.08)] sm:rounded-[22px]">
-              <div className="relative bg-[linear-gradient(135deg,#0f1f16_0%,#00863e_100%)] px-4 py-3.5 text-white">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 opacity-30"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle at 80% 20%, rgba(255,255,255,0.35), transparent 45%)",
-                  }}
-                />
-                <p className="relative text-[10px] font-bold uppercase tracking-[1.2px] text-white/75">
-                  {t("details.dailyRent")}
-                </p>
-                <div className="relative mt-0.5 flex flex-wrap items-end gap-2">
-                  <h2 className="text-2xl font-extrabold tracking-tight sm:text-[28px]">
-                    {formatPrice(car.price)}
-                  </h2>
-                </div>
-                {car.regionPrice > 0 ? (
-                  <p className="relative mt-1.5 text-xs font-semibold text-white/80">
-                    {t("details.regionRent")}: {formatPrice(car.regionPrice)}
-                  </p>
-                ) : null}
-                {car.hourlyPrice > 0 ? (
-                  <p className="relative mt-1 text-xs font-semibold text-white/80">
-                    {t("car.hourly")} {formatMoneyAmount(car.hourlyPrice)} {t("car.somHour")}
-                  </p>
-                ) : (
-                  <p className="relative mt-1 text-xs font-semibold text-white/80">
-                    {t("details.noHourly")}
-                  </p>
-                )}
-                {hasDiscount && (
-                  <div className="relative mt-1.5 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-white/60 line-through">
-                      {formatPrice(car.oldPrice)}
-                    </span>
-                    <span className="rounded-full bg-[#ff5a7a] px-2 py-0.5 text-[10px] font-extrabold">
-                      {t("details.discount", { n: discountPct })}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-1.5 p-3.5 sm:p-4">
-                <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
-                  {t("details.rentalInfo")}
-                </p>
-
-                <InfoRow
-                  icon={Clock}
-                  label={t("details.minDays")}
-                  value={t("details.days", { n: car.minDays })}
-                />
-                <InfoRow
-                  icon={Wallet}
-                  label={t("details.regionRent")}
-                  value={
-                    car.regionPrice > 0
-                      ? `${formatMoneyAmount(car.regionPrice)} ${t("car.somDay")}`
-                      : "—"
-                  }
-                />
-                <InfoRow
-                  icon={Timer}
-                  label={t("car.hourly")}
-                  value={
-                    car.hourlyPrice > 0
-                      ? `${formatMoneyAmount(car.hourlyPrice)} ${t("car.somHour")}`
-                      : t("details.noHourly")
-                  }
-                />
+              <div className="mt-3 space-y-1.5">
                 <InfoRow
                   icon={IdCard}
                   label={t("details.license")}
@@ -711,23 +687,84 @@ export default function CarDetails() {
                   )}
                 />
                 <InfoRow
+                  icon={Truck}
+                  label={t("details.delivery")}
+                  value={
+                    car.deliveryAvailable
+                      ? t("details.deliveryYes")
+                      : t("details.deliveryNo")
+                  }
+                />
+                <InfoRow
                   icon={Hash}
                   label={t("details.plate")}
                   value={car.number || "—"}
                 />
                 <InfoRow
                   icon={MapPin}
-                  label={t("details.region")}
-                  value={car.district || car.region || "—"}
+                  wrap
+                  label={t("details.priceRegion")}
+                  value={car.region || "—"}
+                />
+                <InfoRow
+                  icon={MapPin}
+                  wrap
+                  label={t("add.district")}
+                  value={car.district || "—"}
                 />
                 <InfoRow
                   icon={FileText}
+                  wrap
                   label={t("details.address")}
                   value={car.address || "—"}
                 />
               </div>
-            </div>
-          </aside>
+            </section>
+
+            {/* About + Rules */}
+            <section className="rounded-2xl border border-[var(--h-line)] bg-[var(--h-card)] p-3.5 shadow-[0_10px_24px_rgba(16,37,26,0.04)] sm:p-4">
+              <p className="text-[10px] font-extrabold uppercase tracking-[1.2px] text-[#00863e]">
+                {t("details.aboutKicker")}
+              </p>
+              <h2 className="mt-0.5 text-base font-extrabold text-[#1f2d25] sm:text-lg">
+                {t("details.aboutTitle")}
+              </h2>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--h-ink)]">
+                {car.description || t("details.noDescription")}
+              </p>
+
+              <div className="mt-3 border-t border-[#eef2f0] pt-3">
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#00863e]">
+                    <ShieldCheck size={16} />
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#1f2d25]">
+                    {t("details.rules")}
+                  </h3>
+                </div>
+                <p className="whitespace-pre-wrap rounded-xl border border-[var(--h-line)] bg-[var(--h-card)] p-3 text-sm leading-6 text-[var(--h-ink)]">
+                  {car.rules || t("details.noRules")}
+                </p>
+                <div className="mt-2 flex items-center gap-1.5 text-xs sm:text-sm">
+                  {car.agreement ? (
+                    <>
+                      <CheckCircle2 size={15} className="text-[#00863e]" />
+                      <span className="font-semibold text-[#00863e]">
+                        {t("details.agreementOk")}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck size={15} className="text-[#8d9892]" />
+                      <span className="text-[#6d7a73]">
+                        {t("details.agreementNo")}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
 
         {/* Location map (mobil — eng pastda) */}

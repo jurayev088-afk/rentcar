@@ -12,6 +12,16 @@ html.telegram-webapp body {
   overscroll-behavior-y: none;
 }
 
+@keyframes rento-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rento-spin {
+  animation: rento-spin 0.65s linear infinite;
+}
+
 :root {
   --rento-nav-h: 56px;
   --h-bg: #eff0f2;

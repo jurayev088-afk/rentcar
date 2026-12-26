@@ -435,7 +435,7 @@ export default function BronlarTable() {
         ),
     },
     {
-      title: t("add.condition"),
+      title: t("own.status"),
       dataIndex: "status",
       key: "status",
       width: 140,

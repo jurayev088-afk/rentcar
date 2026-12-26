@@ -971,10 +971,6 @@ export default function BookingCar() {
               <h2 className="rent-bron-card__title">
                 {t("book.period")}
               </h2>
-              <p className="mb-2 text-xs text-[#6d7a73]">
-                {t("book.minDays", { n: minDays })}
-              </p>
-
               <div className="grid grid-cols-2 gap-3">
                 <Form.Item
                   name="startAt"

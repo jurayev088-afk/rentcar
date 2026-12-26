@@ -122,15 +122,16 @@ export interface Car {
   brand: string;
   category: string;
   color: string;
-  condition: string;
   deposit: number;
   regionPrice: number;
   hourlyPrice: number;
   licenseRequired: boolean;
+  deliveryAvailable?: boolean;
   description: string;
   district: string;
   engine: number;
   fuel: string;
+  fuels?: string[];
   images: any[];
   minDays: number;
   dailyKmLimit?: number | null;

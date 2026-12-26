@@ -11,6 +11,7 @@ import {
   MapPin,
   Phone,
   Star,
+  Loader2,
 } from "lucide-react";
 import Cars from "@/src/components/Cars";
 import CarsLoadingGrid from "@/src/components/CarsLoadingGrid";
@@ -310,7 +311,10 @@ export default function CompanyDetailPage() {
             {isFetchingNextPage && (
               <div className="mt-2 flex justify-center py-4">
                 <span className="inline-flex items-center gap-2 text-sm font-medium text-[#00863e]">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#d7e8dd] border-t-[#00863e]" />
+                  <Loader2
+                    className="rento-spin h-5 w-5 shrink-0 text-[#3dcf7a]"
+                    aria-hidden
+                  />
                   Yana yuklanmoqda...
                 </span>
               </div>

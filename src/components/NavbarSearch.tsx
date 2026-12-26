@@ -2,7 +2,7 @@
 
 import { ChevronLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useBrandModels, useBrands } from "../hooks/use-brands";
 import { useRegions } from "../hooks/use-regions";
 import { isLatinCatalogName, isListedBrandName } from "../lib/static-catalog";
@@ -28,6 +28,7 @@ export default function NavbarSearch({
   const [regionName, setRegionName] = useState("");
   const [brandId, setBrandId] = useState<string>();
   const [brandName, setBrandName] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const { data: regionsData, isLoading: regionsLoading } = useRegions();
   const { data: brandsData, isLoading: brandsLoading } = useBrands({
@@ -121,6 +122,17 @@ export default function NavbarSearch({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, brandId, modelsLoading, models.length]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (step === "region") {
+      inputRef.current?.blur();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      return;
+    }
+    inputRef.current?.focus();
+  }, [open, step]);
+
   const pickRegion = (item: Option) => {
     setRegionId(item.value);
     setRegionName(item.label);
@@ -187,6 +199,17 @@ export default function NavbarSearch({
     }
   };
 
+  const onFind = () => {
+    if (regionId) {
+      goCars({
+        regionId,
+        brand: brandName || undefined,
+      });
+      return;
+    }
+    setOpen(true);
+  };
+
   return (
     <div className="relative z-40 isolate">
       {open ? (
@@ -202,7 +225,14 @@ export default function NavbarSearch({
         className={`relative z-20 flex w-full min-w-0 items-center gap-2.5 rounded-2xl border border-[#e2e7e4] bg-white px-3.5 py-2.5 transition-all focus-within:border-[#00863e]/45 focus-within:shadow-[0_0_0_3px_rgba(0,134,62,0.1)] hover:border-[#c9d4ce] ${className}`}
       >
         {step === "region" ? (
-          <Search className="h-4 w-4 shrink-0 text-[#7a8780]" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="relative z-30 flex h-8 w-8 shrink-0 items-center justify-center text-[#7a8780]"
+            aria-label={t("search.pickRegion")}
+          >
+            <Search className="h-4 w-4" aria-hidden />
+          </button>
         ) : (
           <button
             type="button"
@@ -220,22 +250,42 @@ export default function NavbarSearch({
           </button>
         )}
 
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setOpen(true)}
-          placeholder={placeholder}
-          className="relative z-30 min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] font-medium text-[#1c2a22] outline-none placeholder:text-[#8d9892]"
-          autoComplete="off"
-          inputMode="search"
-        />
+        {step === "region" ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="relative z-30 min-w-0 flex-1 truncate bg-transparent p-0 text-left text-[13px] font-medium text-[#1c2a22]"
+          >
+            {regionName || (
+              <span className="text-[#8d9892]">{placeholder}</span>
+            )}
+          </button>
+        ) : (
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                onFind();
+              }
+            }}
+            placeholder={placeholder}
+            className="relative z-30 min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] font-medium text-[#1c2a22] outline-none placeholder:text-[#8d9892]"
+            autoComplete="off"
+            inputMode="search"
+            enterKeyHint="search"
+          />
+        )}
 
         <button
           type="button"
           onPointerDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            setOpen(true);
+            onFind();
           }}
           className="relative z-30 inline-flex h-7 shrink-0 items-center rounded-full bg-[#00863e] px-2.5 text-[11px] font-bold text-white"
         >
@@ -244,7 +294,7 @@ export default function NavbarSearch({
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+2px)] z-30 max-h-[min(62vh,440px)] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-white shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
+        <div className="absolute left-0 right-0 top-[calc(100%+2px)] z-[80] overflow-hidden rounded-2xl border border-[#e2e7e4] bg-[var(--h-card)] shadow-[0_16px_40px_rgba(16,37,26,0.22)]">
           {step !== "region" && regionName ? (
             <p className="truncate border-b border-[#eef2f0] px-3 py-2 text-[11px] font-semibold text-[#00863e]">
               {regionName}
@@ -260,7 +310,7 @@ export default function NavbarSearch({
             ref={(el) => {
               if (el) el.scrollTop = 0;
             }}
-            className="max-h-[min(58vh,400px)] overflow-y-auto overscroll-contain bg-white p-1.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]"
+            className="max-h-[calc(6*2.5rem)] overflow-y-auto overscroll-contain bg-[var(--h-card)] px-1.5 py-0.5 [-webkit-overflow-scrolling:touch] [touch-action:pan-y]"
           >
             {loading ? (
               <p className="px-3 py-4 text-center text-sm text-[#6d7a73]">
@@ -276,7 +326,7 @@ export default function NavbarSearch({
                   key={`${step}-${item.value}`}
                   type="button"
                   onClick={() => onPick(item)}
-                  className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-[#1c2a22] hover:bg-[#eaf6ef] active:bg-[#d7e8dd]"
+                  className="flex h-10 w-full items-center rounded-xl px-3 text-left text-[14px] font-medium text-[#1c2a22] hover:bg-[#eaf6ef] active:bg-[#d7e8dd]"
                 >
                   {item.label}
                 </button>

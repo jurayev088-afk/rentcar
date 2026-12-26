@@ -113,8 +113,10 @@ export type ApiCar = {
   oldPrice?: number | string | null;
   deposit?: number | string | null;
   licenseRequired?: boolean;
+  deliveryAvailable?: boolean;
   seats?: number;
   fuelType?: string;
+  fuelTypes?: string[];
   transmission?: string;
   status?: string;
   /** Hozir CONFIRMED/ACTIVE bron oralig‘ida */

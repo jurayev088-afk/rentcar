@@ -9,6 +9,7 @@ import MobileCategoryChips from "../components/MobileCategoryChips";
 import { useInfiniteCars } from "@/src/hooks/use-cars";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { useLocale } from "@/src/i18n/LocaleProvider";
+import { Loader2 } from "lucide-react";
 
 export default function CarsPage() {
   const { t } = useLocale();
@@ -121,7 +122,10 @@ export default function CarsPage() {
               {isFetchingNextPage && (
                 <div className="mt-2 flex justify-center py-4">
                   <span className="inline-flex items-center gap-2 text-sm font-medium text-[#00863e]">
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#d7e8dd] border-t-[#00863e]" />
+                    <Loader2
+                      className="rento-spin h-5 w-5 shrink-0 text-[#3dcf7a]"
+                      aria-hidden
+                    />
                     {t("cars.loadMore")}
                   </span>
                 </div>
