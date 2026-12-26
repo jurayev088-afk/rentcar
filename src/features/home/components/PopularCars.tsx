@@ -43,7 +43,7 @@ export default function PopularCars({
         <p className={eyebrow}>{t("home.topCars")}</p>
         <Link
           className="inline-flex cursor-pointer shrink-0 items-center gap-1.5 text-sm font-bold text-[var(--h-green-text)] no-underline hover:underline"
-          href="/top-mashinalar"
+          href="/cars"
         >
           {t("home.all")}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
