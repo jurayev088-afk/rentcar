@@ -423,11 +423,21 @@ button:disabled,
   }
 
   body.add-car-open {
-    position: fixed;
-    inset: 0;
     width: 100%;
-    height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Telegram Mini App klaviatura visualViewport ni suradi —
+     bottom:0 + top offset formani 0px qilib yuboradi. */
+  body.add-car-open .add-car-shell {
+    position: fixed;
+    top: var(--rento-nav-h, 56px);
+    right: 0;
+    left: 0;
+    bottom: auto;
+    height: calc(100svh - var(--rento-nav-h, 56px));
+    max-height: calc(100svh - var(--rento-nav-h, 56px));
   }
 }
 

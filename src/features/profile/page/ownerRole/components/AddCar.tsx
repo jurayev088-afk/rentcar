@@ -476,7 +476,7 @@ function PickList({
         <div
           data-pick-list
           className={`relative z-30 mt-2 overflow-y-auto overscroll-contain rounded-xl border border-[#d7e8dd] bg-white shadow-[0_12px_28px_rgba(16,37,26,0.14)] [-webkit-overflow-scrolling:touch] ${
-            searchable ? "max-h-[min(32dvh,220px)]" : "max-h-[min(48dvh,360px)]"
+            searchable ? "max-h-[220px]" : "max-h-[280px]"
           }`}
           style={{ touchAction: "pan-y" }}
           onPointerDown={(e) => e.stopPropagation()}
@@ -829,7 +829,6 @@ export default function AddCar() {
     router,
   ]);
 
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const tapStartRef = useRef<{
     x: number;
     y: number;
@@ -845,8 +844,7 @@ export default function AddCar() {
     document.body.classList.add("add-car-open");
 
     const isField = (el: EventTarget | null) => isFieldTarget(el);
-
-    const lockPageScroll = () => {
+    const lockWindowScroll = () => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -854,95 +852,38 @@ export default function AddCar() {
 
     const onFocusIn = (event: FocusEvent) => {
       if (!isField(event.target)) return;
-      setKeyboardOpen(true);
-      lockPageScroll();
-      requestAnimationFrame(lockPageScroll);
+      document.body.classList.add("keyboard-open");
+      lockWindowScroll();
+      requestAnimationFrame(() => {
+        lockWindowScroll();
+        const focused = event.target;
+        if (focused instanceof HTMLElement) {
+          focused.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      });
     };
     const onFocusOut = () => {
       window.setTimeout(() => {
         if (!isField(document.activeElement)) {
-          setKeyboardOpen(false);
-          lockPageScroll();
-          requestAnimationFrame(() => {
-            const scroller = scrollRef.current;
-            const current = scroller?.querySelector("[data-addcar-current]");
-            if (current instanceof HTMLElement) {
-              current.scrollIntoView({ block: "start", inline: "nearest" });
-            }
-          });
+          document.body.classList.remove("keyboard-open");
         }
-      }, 80);
+      }, 120);
     };
 
-    let padShrinkTimer = 0;
-    const resetShell = () => {
-      const scroller = scrollRef.current;
-      const footer = footerRef.current;
-      const shell = shellRef.current;
-      if (scroller) scroller.style.paddingBottom = "16px";
-      if (footer) {
-        footer.style.transform = "";
-        footer.style.paddingBottom = "";
-      }
-      if (shell) {
-        shell.style.top = "";
-        shell.style.bottom = "";
-      }
-    };
-    const syncViewport = () => {
-      const vv = window.visualViewport;
-      if (!vv) return;
-      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      const scroller = scrollRef.current;
-      const footer = footerRef.current;
-      const shell = shellRef.current;
-      if (inset > 80) {
-        window.clearTimeout(padShrinkTimer);
-        document.body.classList.add("keyboard-open");
-        lockPageScroll();
-        if (shell) {
-          shell.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
-          shell.style.bottom = `${Math.round(inset)}px`;
-        }
-        if (footer) {
-          footer.style.transform = "";
-          footer.style.paddingBottom = "8px";
-        }
-        if (scroller) scroller.style.paddingBottom = "16px";
-        requestAnimationFrame(() => {
-          const focused = document.activeElement;
-          if (focused instanceof HTMLElement) {
-            focused.scrollIntoView({ block: "nearest", inline: "nearest" });
-          }
-        });
-        return;
-      }
-      padShrinkTimer = window.setTimeout(() => {
-        const now = window.visualViewport;
-        const nowInset = now
-          ? Math.max(0, window.innerHeight - now.height - now.offsetTop)
-          : 0;
-        if (nowInset > 80) return;
-        document.body.classList.remove("keyboard-open");
-        resetShell();
-      }, 400);
-    };
+    const onViewport = () => lockWindowScroll();
 
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
-    window.visualViewport?.addEventListener("resize", syncViewport);
-    window.visualViewport?.addEventListener("scroll", syncViewport);
-    syncViewport();
+    window.visualViewport?.addEventListener("resize", onViewport);
+    window.visualViewport?.addEventListener("scroll", onViewport);
     return () => {
-      window.clearTimeout(padShrinkTimer);
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("add-car-open");
       document.body.classList.remove("keyboard-open");
-      resetShell();
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
-      window.visualViewport?.removeEventListener("resize", syncViewport);
-      window.visualViewport?.removeEventListener("scroll", syncViewport);
+      window.visualViewport?.removeEventListener("resize", onViewport);
+      window.visualViewport?.removeEventListener("scroll", onViewport);
     };
   }, []);
 
@@ -960,14 +901,15 @@ export default function AddCar() {
   const step = STEPS[stepIndex];
   const progress = ((stepIndex + 1) / STEPS.length) * 100;
   const hideThreadForKeyboard =
+    step.id === "brand" ||
+    step.id === "model" ||
     step.id === "look" ||
     step.id === "tech" ||
     step.id === "engine" ||
     step.id === "place" ||
     step.id === "price" ||
     step.id === "phone" ||
-    step.id === "extra" ||
-    (keyboardOpen && (step.id === "brand" || step.id === "model"));
+    step.id === "extra";
 
   const regionName = regionsData.find((r) => r.id === draft.regionId);
   const districtName = districtsData.find((d) => d.id === draft.districtId);
@@ -1316,7 +1258,7 @@ export default function AddCar() {
   return (
     <div
       ref={shellRef}
-      className="mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[var(--h-bg)] max-sm:fixed max-sm:inset-x-0 max-sm:top-[var(--rento-nav-h,56px)] max-sm:bottom-0 max-sm:z-40 max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[var(--h-line)] sm:bg-[var(--h-card)] sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
+      className="add-car-shell mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[var(--h-bg)] max-sm:z-40 max-sm:max-w-none sm:h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl sm:border sm:border-[var(--h-line)] sm:bg-[var(--h-card)] sm:shadow-[0_8px_24px_rgba(16,37,26,0.06)] lg:relative lg:top-auto"
     >
       {/* Header */}
       <header className="shrink-0 border-b border-[var(--h-line)] bg-[var(--h-card)] px-3 py-1.5 sm:rounded-t-2xl">
@@ -1402,7 +1344,7 @@ export default function AddCar() {
 
         <div
           data-addcar-current
-          className="space-y-3"
+          className="space-y-3 scroll-mt-2"
           onMouseDown={keepKeyboard}
           onPointerDown={keepKeyboard}
         >
