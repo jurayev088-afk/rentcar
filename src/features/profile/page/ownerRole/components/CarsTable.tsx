@@ -70,7 +70,7 @@ function StatusBadge({
 export default function CarsTable() {
   const { t, locale } = useLocale();
   const { data, isLoading, isError } = useMyCars({ limit: 50 });
-  const { data: bookingsData } = useCompanyBookings();
+  const { data: bookingsData } = useCompanyBookings({ includeHidden: true });
 
   const cars = useMemo((): Car[] => {
     const bookings = bookingsData?.items ?? [];

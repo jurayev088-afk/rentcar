@@ -56,7 +56,7 @@ export default function ProfileRenter() {
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
         new Date(b.endAt).getTime() >= now,
     ).length;
-    const pending = listBookings.filter(
+    const pending = statsBookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
     const spent = statsBookings
@@ -99,7 +99,7 @@ export default function ProfileRenter() {
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
     ];
-  }, [listBookings, statsBookings]);
+  }, [statsBookings]);
 
   const activeBooking = useMemo(() => {
     const now = Date.now();
@@ -128,7 +128,7 @@ export default function ProfileRenter() {
       <div className="lg:hidden">
         <ProfileHub
           variant="renter"
-          listingsCount={listBookings.length}
+          listingsCount={statsBookings.length}
           savedCount={wishlist.length}
         />
       </div>
@@ -306,7 +306,7 @@ export default function ProfileRenter() {
                 {
                   href: "/profile/renter/bronlarim",
                   title: "Mening bronlarim",
-                  desc: `${listBookings.length} ta bron`,
+                  desc: `${statsBookings.length} ta bron`,
                   icon: CalendarCheck,
                   tone: "bg-[#e7f3ff] text-[#1d6fb8]",
                 },

@@ -127,6 +127,7 @@ export default function BronlarTable() {
   const { message, modal } = App.useApp();
   const { t } = useLocale();
   const { data, isLoading } = useMyBookings();
+  const { data: statsData } = useMyBookings({ includeHidden: true });
 
   const cancelBooking = useCancelBooking();
   const rateBooking = useRateBooking();
@@ -166,8 +167,16 @@ export default function BronlarTable() {
     }
   };
 
+  const pendingVisible = bronlar.filter(
+    (item) => item.status === CarRenterStatus.Kutilmoqda,
+  ).length;
+  const statsRows = useMemo(
+    () => (statsData?.items ?? []).map(mapBooking),
+    [statsData?.items],
+  );
+
   const confirmClearPage = () => {
-    if (bronlar.length === 0) {
+    if (pendingVisible === 0) {
       message.info(t("bk.noneToClear"));
       return;
     }
@@ -227,17 +236,20 @@ export default function BronlarTable() {
     });
   }, [bronlar, search, filterStatus]);
 
-  const total = bronlar.length;
+  const total = statsRows.length;
 
-  const pending = bronlar.filter(
+  const pending = statsRows.filter(
     (item) => item.status === CarRenterStatus.Kutilmoqda,
   ).length;
 
-  const confirmed = bronlar.filter(
-    (item) => item.status === CarRenterStatus.Tasdiqlangan,
+  const confirmed = statsRows.filter(
+    (item) =>
+      item.status === CarRenterStatus.Tasdiqlangan ||
+      item.status === CarRenterStatus.Faol ||
+      item.status === CarRenterStatus.Yakunlangan,
   ).length;
 
-  const cancelled = bronlar.filter(
+  const cancelled = statsRows.filter(
     (item) =>
       item.status === CarRenterStatus.BekorQilingan ||
       item.status === CarRenterStatus.RadEtilgan,
@@ -518,7 +530,7 @@ export default function BronlarTable() {
             danger
             icon={<Trash2 size={14} />}
             loading={hideBookings.isPending}
-            disabled={bronlar.length === 0}
+            disabled={pendingVisible === 0}
             onClick={confirmClearPage}
             className="!h-10 shrink-0 !rounded-xl !border-0 !bg-red-600 !px-3.5 !text-[12px] !font-semibold !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
           >

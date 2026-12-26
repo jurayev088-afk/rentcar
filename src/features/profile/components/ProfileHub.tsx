@@ -127,7 +127,15 @@ export default function ProfileHub({
   const companyBookingsQuery = useCompanyBookings({
     enabled: variant === "owner",
   });
+  const companyStatsQuery = useCompanyBookings({
+    enabled: variant === "owner",
+    includeHidden: true,
+  });
   const myBookingsQuery = useMyBookings({ enabled: variant === "renter" });
+  const myStatsQuery = useMyBookings({
+    enabled: variant === "renter",
+    includeHidden: true,
+  });
   const shikoyatlarQuery = useMyShikoyatlar();
   const murojaatlarQuery = useMyMurojaatlar();
 
@@ -176,8 +184,8 @@ export default function ProfileHub({
 
   const bookingItems =
     variant === "owner"
-      ? (companyBookingsQuery.data?.items ?? [])
-      : (myBookingsQuery.data?.items ?? []);
+      ? (companyStatsQuery.data?.items ?? [])
+      : (myStatsQuery.data?.items ?? []);
 
   const finance = useMemo(() => {
     const now = Date.now();

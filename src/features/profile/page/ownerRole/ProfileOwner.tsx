@@ -63,7 +63,7 @@ export default function ProfileOwner() {
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
         new Date(b.endAt).getTime() >= now,
     ).length;
-    const pendingCount = listBookings.filter(
+    const pendingCount = statsBookings.filter(
       (b) => b.status === "PENDING_COMPANY",
     ).length;
     const income = statsBookings
@@ -102,7 +102,7 @@ export default function ProfileOwner() {
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
     ];
-  }, [cars, listBookings, statsBookings]);
+  }, [cars, statsBookings]);
 
   const chartData = useMemo(
     () =>
@@ -129,7 +129,7 @@ export default function ProfileOwner() {
         <ProfileHub
           variant="owner"
           listingsCount={carsQuery.data?.items?.length ?? 0}
-          savedCount={listBookings.length}
+          savedCount={statsBookings.length}
         />
       </div>
 

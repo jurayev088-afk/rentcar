@@ -251,8 +251,6 @@ export function useHideCompanyBookings() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["company-bookings"] });
-      qc.invalidateQueries({ queryKey: ["my-cars"] });
-      qc.invalidateQueries({ queryKey: ["cars"] });
     },
   });
 }

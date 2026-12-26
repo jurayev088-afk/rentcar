@@ -129,6 +129,7 @@ export default function BronlarTable() {
   const { message, modal } = App.useApp();
   const { t } = useLocale();
   const { data, isLoading } = useCompanyBookings();
+  const { data: statsData } = useCompanyBookings({ includeHidden: true });
   const confirmBooking = useConfirmBooking();
   const rejectBooking = useRejectBooking();
   const hideBookings = useHideCompanyBookings();
@@ -222,8 +223,13 @@ export default function BronlarTable() {
     }
   };
 
+  const pendingVisible = items.filter(
+    (x) => x.status === "PENDING_COMPANY",
+  ).length;
+  const statsItems = statsData?.items ?? [];
+
   const confirmClearPage = () => {
-    if (items.length === 0) {
+    if (pendingVisible === 0) {
       message.info(t("bk.noneToClear"));
       return;
     }
@@ -531,7 +537,7 @@ export default function BronlarTable() {
             danger
             icon={<DeleteOutlined />}
             loading={hideBookings.isPending}
-            disabled={items.length === 0}
+            disabled={pendingVisible === 0}
             onClick={confirmClearPage}
             className="!rounded-full !border-0 !bg-red-600 !text-white hover:!bg-red-700 disabled:!border-0 disabled:!bg-red-600/45 disabled:!text-white"
           >
@@ -545,7 +551,7 @@ export default function BronlarTable() {
               {t("bookings.total")}
             </p>
             <p className="mt-0.5 text-base font-bold text-[#1f2d25] sm:text-2xl">
-              {items.length}
+              {statsItems.length}
             </p>
           </div>
 
@@ -554,7 +560,7 @@ export default function BronlarTable() {
               {t("bookings.pending")}
             </p>
             <p className="mt-0.5 text-base font-bold text-[#c47a10] sm:text-2xl">
-              {items.filter((x) => x.status === "PENDING_COMPANY").length}
+              {statsItems.filter((x) => x.status === "PENDING_COMPANY").length}
             </p>
           </div>
 
@@ -563,7 +569,11 @@ export default function BronlarTable() {
               {t("st.active")}
             </p>
             <p className="mt-0.5 text-base font-bold text-[#00863e] sm:text-2xl">
-              {items.filter((x) => x.status === "CONFIRMED").length}
+              {
+                statsItems.filter(
+                  (x) => x.status === "CONFIRMED" || x.status === "ACTIVE",
+                ).length
+              }
             </p>
           </div>
 
@@ -572,7 +582,7 @@ export default function BronlarTable() {
               {t("st.completed")}
             </p>
             <p className="mt-0.5 text-base font-bold text-[#00863e] sm:text-2xl">
-              {items.filter((x) => x.status === "COMPLETED").length}
+              {statsItems.filter((x) => x.status === "COMPLETED").length}
             </p>
           </div>
         </div>
