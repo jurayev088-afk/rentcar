@@ -120,7 +120,7 @@ export function useCreateBooking() {
       passportNumber?: string;
       passportImageUrl: string;
       birthDate?: string;
-      licenseImageUrl: string;
+      licenseImageUrl?: string;
       comment?: string;
     }) => {
       const { data } = await api.post<ApiBooking>("/bronlar", {

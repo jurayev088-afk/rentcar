@@ -288,6 +288,7 @@ export default function BookingCar() {
 
   const minDays = Math.max(1, Number(apiCar?.minDays) || 1);
   const busyRanges = apiCar?.busyRanges ?? EMPTY_BUSY_RANGES;
+  const licenseRequired = apiCar?.licenseRequired !== false;
 
   const carTitle = apiCar
     ? `${brandLabel(String(apiCar.brand))} ${apiCar.model}`
@@ -643,7 +644,7 @@ export default function BookingCar() {
       return;
     }
 
-    if (fileList.length === 0) {
+    if (licenseRequired && fileList.length === 0) {
       showNotice("error", "Haydovchilik guvohnomasi rasmini yuklang");
       return;
     }
@@ -659,11 +660,14 @@ export default function BookingCar() {
         "Pasport rasmini yuklang",
         "Pasport rasmi yuklanmadi",
       );
-      const licenseImageUrl = await resolveDocUrl(
-        fileList,
-        "Haydovchilik guvohnomasi rasmini yuklang",
-        "Guvohnoma rasmi yuklanmadi",
-      );
+      const licenseImageUrl =
+        fileList.length === 0
+          ? undefined
+          : await resolveDocUrl(
+              fileList,
+              "Haydovchilik guvohnomasi rasmini yuklang",
+              "Guvohnoma rasmi yuklanmadi",
+            );
 
       const phoneE164 = toE164Uz(values.phone);
 
@@ -677,7 +681,7 @@ export default function BookingCar() {
         startAt: values.startAt.toDate().toISOString(),
         endAt: values.endAt.toDate().toISOString(),
         comment: values.comment?.trim() || undefined,
-        licenseImageUrl,
+        ...(licenseImageUrl ? { licenseImageUrl } : {}),
       });
 
       if (user?.id) {
@@ -689,7 +693,9 @@ export default function BookingCar() {
           passportImg: isProfilePhoto(passportImageUrl)
             ? ""
             : passportImageUrl,
-          pravaImg: isProfilePhoto(licenseImageUrl) ? "" : licenseImageUrl,
+          ...(licenseImageUrl && !isProfilePhoto(licenseImageUrl)
+            ? { pravaImg: licenseImageUrl }
+            : {}),
         });
       }
 
@@ -919,22 +925,30 @@ export default function BookingCar() {
 
               <Form.Item
                 name="pravaImg"
-                label={t("book.license")}
-                required
+                label={
+                  licenseRequired
+                    ? t("book.license")
+                    : t("book.licenseOptional")
+                }
+                required={licenseRequired}
                 className="!mb-0"
                 valuePropName="fileList"
                 getValueFromEvent={(e) =>
                   Array.isArray(e) ? e : e?.fileList
                 }
-                rules={[
-                  {
-                    validator: async () => {
-                      if (fileList.length === 0) {
-                        throw new Error("Guvohnoma rasmini yuklang");
-                      }
-                    },
-                  },
-                ]}
+                rules={
+                  licenseRequired
+                    ? [
+                        {
+                          validator: async () => {
+                            if (fileList.length === 0) {
+                              throw new Error("Guvohnoma rasmini yuklang");
+                            }
+                          },
+                        },
+                      ]
+                    : []
+                }
               >
                 <Upload
                   listType="picture-card"
