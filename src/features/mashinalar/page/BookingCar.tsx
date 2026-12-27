@@ -27,10 +27,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useCreateBooking, useMyBookings } from "@/src/hooks/use-bookings";
 import { touchSubmitButtonProps } from "@/src/lib/touch-submit";
 import { useCar } from "@/src/hooks/use-cars";
-import {
-  isPersistedMediaUrl,
-  uploadImageFile,
-} from "@/src/lib/upload-media";
+import { isPersistedMediaUrl } from "@/src/lib/upload-media";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import { useUser } from "@/src/constants/UseMeContext";
@@ -352,8 +349,9 @@ export default function BookingCar() {
       const { file, onSuccess, onError } = options;
       try {
         const raw = file as File;
-        const url = await uploadImageFile(raw);
-        onSuccess?.({ url });
+        const invalid = validateImageFile(raw);
+        if (invalid) throw new Error(invalid);
+        onSuccess?.({});
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Rasm serverga yuklanmadi";
@@ -410,12 +408,8 @@ export default function BookingCar() {
 
     const { start, end } = firstFreeWindow(minDays, busyRanges);
 
-    const passportUrl =
-      usableDocUrl(lastBooking?.passportImageUrl) ||
-      usableDocUrl(saved?.passportImg);
-    const licenseUrl =
-      usableDocUrl(lastBooking?.licenseImageUrl) ||
-      usableDocUrl(saved?.pravaImg);
+    const passportUrl = usableDocUrl(saved?.passportImg);
+    const licenseUrl = usableDocUrl(saved?.pravaImg);
 
     if (saved && (isProfilePhoto(saved.passportImg) || isProfilePhoto(saved.pravaImg))) {
       saveRenterBookingProfile(user.id, {
@@ -605,37 +599,16 @@ export default function BookingCar() {
       return;
     }
 
-    const resolveDocUrl = async (
+    const resolveDocFile = (
       list: UploadFile[],
       emptyMessage: string,
-      failMessage: string,
     ) => {
-      const item = list[0];
-      const raw = fileFromUpload(item);
+      const raw = fileFromUpload(list[0]);
       if (raw) {
         const invalid = validateImageFile(raw);
         if (invalid) throw new Error(invalid);
-        const uploaded = await uploadImageFile(raw);
-        if (!isPersistedMediaUrl(uploaded)) throw new Error(failMessage);
-        return uploaded;
+        return raw;
       }
-
-      const existing = persistedUrlFromUpload(item);
-      if (existing) return existing;
-
-      const preview = typeof item?.url === "string" ? item.url : "";
-      if (preview.startsWith("blob:") || preview.startsWith("data:")) {
-        const blob = await fetch(preview).then((res) => res.blob());
-        const file = new File(
-          [blob],
-          item?.name || "document.jpg",
-          { type: blob.type || "image/jpeg" },
-        );
-        const uploaded = await uploadImageFile(file);
-        if (!isPersistedMediaUrl(uploaded)) throw new Error(failMessage);
-        return uploaded;
-      }
-
       throw new Error(emptyMessage);
     };
 
@@ -655,18 +628,16 @@ export default function BookingCar() {
     setSubmitting(true);
 
     try {
-      const passportImageUrl = await resolveDocUrl(
+      const passportFile = resolveDocFile(
         passportList,
         "Pasport rasmini yuklang",
-        "Pasport rasmi yuklanmadi",
       );
-      const licenseImageUrl =
+      const licenseFile =
         fileList.length === 0
           ? undefined
-          : await resolveDocUrl(
+          : resolveDocFile(
               fileList,
               "Haydovchilik guvohnomasi rasmini yuklang",
-              "Guvohnoma rasmi yuklanmadi",
             );
 
       const phoneE164 = toE164Uz(values.phone);
@@ -677,11 +648,11 @@ export default function BookingCar() {
         lastName,
         birthDate: values.birthDate.format("YYYY-MM-DD"),
         phone: phoneE164,
-        passportImageUrl,
+        passportFile,
         startAt: values.startAt.toDate().toISOString(),
         endAt: values.endAt.toDate().toISOString(),
         comment: values.comment?.trim() || undefined,
-        ...(licenseImageUrl ? { licenseImageUrl } : {}),
+        ...(licenseFile ? { licenseFile } : {}),
       });
 
       if (user?.id) {
@@ -690,12 +661,8 @@ export default function BookingCar() {
           lastName,
           birthDate: values.birthDate.format("YYYY-MM-DD"),
           phone: phoneE164,
-          passportImg: isProfilePhoto(passportImageUrl)
-            ? ""
-            : passportImageUrl,
-          ...(licenseImageUrl && !isProfilePhoto(licenseImageUrl)
-            ? { pravaImg: licenseImageUrl }
-            : {}),
+          passportImg: "",
+          pravaImg: "",
         });
       }
 
