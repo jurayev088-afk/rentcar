@@ -6,7 +6,7 @@ import { Table, Empty } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useMyCars } from "@/src/hooks/use-my-cars";
 import { useCompanyBookings, type ApiBooking } from "@/src/hooks/use-bookings";
-import { formatMoney, formatRentalPeriod } from "@/src/lib/format";
+import { formatDeposit, formatMoney, formatRentalPeriod } from "@/src/lib/format";
 import { mapApiCarToUi } from "@/src/lib/map-car";
 import { carPrimaryImage } from "@/src/lib/media";
 import { Car } from "@/src/types";
@@ -307,15 +307,28 @@ export default function CarsTable() {
                   </div>
                 </div>
 
-                {/* Narx */}
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] p-3">
-                  <p className="text-xs font-medium text-[#6d7a73]">
-                    {t("own.dayPrice")}
-                  </p>
-
-                  <p className="text-sm font-extrabold text-[#00863e]">
-                    {formatMoney(record.price)}
-                  </p>
+                {/* Narx va garov */}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-[#f6faf7] px-3 py-2.5">
+                    <p className="text-[10px] font-medium text-[#6d7a73]">
+                      {t("own.dayPrice")}
+                    </p>
+                    <p className="mt-0.5 text-sm font-extrabold text-[#00863e]">
+                      {formatMoney(record.price)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-[#f6faf7] px-3 py-2.5">
+                    <p className="text-[10px] font-medium text-[#6d7a73]">
+                      {t("add.deposit")}
+                    </p>
+                    <p className="mt-0.5 text-sm font-extrabold text-[#00863e]">
+                      {formatDeposit(
+                        record.deposit,
+                        t("car.noDeposit"),
+                        t("car.som"),
+                      )}
+                    </p>
+                  </div>
                 </div>
               </div>
             );
