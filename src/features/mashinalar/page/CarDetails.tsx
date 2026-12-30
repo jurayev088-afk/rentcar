@@ -400,11 +400,6 @@ export default function CarDetails() {
       value: car.transmission || "—",
     },
     {
-      icon: Gauge,
-      title: t("details.engine"),
-      value: car.engine ? `${car.engine} L` : "—",
-    },
-    {
       icon: Users,
       title: t("details.seatsLabel"),
       value: t("details.seats", { n: car.seats }),

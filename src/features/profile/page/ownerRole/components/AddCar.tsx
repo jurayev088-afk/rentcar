@@ -281,7 +281,6 @@ type Draft = {
   number?: string;
   transmission: string;
   fuels: string[];
-  engine?: string;
   seats: number;
   airCondition: boolean;
   regionId?: string;
@@ -308,7 +307,6 @@ type StepId =
   | "year"
   | "look"
   | "tech"
-  | "engine"
   | "place"
   | "price"
   | "terms"
@@ -322,7 +320,6 @@ const STEPS: { id: StepId; q: MessageKey }[] = [
   { id: "year", q: "add.q.year" },
   { id: "look", q: "add.q.look" },
   { id: "tech", q: "add.q.tech" },
-  { id: "engine", q: "add.q.engine" },
   { id: "place", q: "add.q.place" },
   { id: "price", q: "add.q.price" },
   { id: "terms", q: "add.q.terms" },
@@ -780,10 +777,6 @@ export default function AddCar() {
         ).filter(Boolean);
         return list.length ? list : ["Benzin"];
       })(),
-      engine:
-        editingCar.engine != null && Number(editingCar.engine) > 0
-          ? String(editingCar.engine)
-          : undefined,
       seats: editingCar.seats ?? 5,
       airCondition: editingCar.airCondition ?? true,
       regionId,
@@ -905,7 +898,6 @@ export default function AddCar() {
     step.id === "model" ||
     step.id === "look" ||
     step.id === "tech" ||
-    step.id === "engine" ||
     step.id === "place" ||
     step.id === "price" ||
     step.id === "phone" ||
@@ -947,8 +939,6 @@ export default function AddCar() {
           .filter(Boolean)
           .join(" · ");
       }
-      case "engine":
-        return draft.engine ? t("add.engineL", { n: draft.engine }) : null;
       case "place": {
         if (!draft.regionId) return null;
         return [
@@ -1007,8 +997,6 @@ export default function AddCar() {
         return true;
       case "tech":
         return Boolean(draft.transmission && (draft.fuels?.length ?? 0) >= 1);
-      case "engine":
-        return Number(draft.engine) > 0;
       case "place":
         return Boolean(draft.regionId && draft.districtId);
       case "price":
@@ -1046,7 +1034,7 @@ export default function AddCar() {
     preventDefault?: () => void;
     stopPropagation?: () => void;
   }) => {
-    const closeKeyboardFirst = step.id === "look" || step.id === "engine";
+    const closeKeyboardFirst = step.id === "look";
     if (!closeKeyboardFirst) {
       event?.preventDefault?.();
     }
@@ -1129,8 +1117,6 @@ export default function AddCar() {
         .filter(Boolean)
         .slice(0, 3),
       transmission: TRANSMISSION_MAP[String(draft.transmission)] || "AVTOMAT",
-      engineVolume:
-        Number(draft.engine) > 0 ? Number(draft.engine) : undefined,
       seats: draft.seats != null ? Number(draft.seats) : 5,
       airCondition: Boolean(draft.airCondition),
       regionId: String(draft.regionId),
@@ -1547,36 +1533,6 @@ export default function AddCar() {
                   </Chip>
                 </div>
               </div>
-            </div>
-          )}
-
-          {step.id === "engine" && (
-            <div className="rounded-2xl border border-[#e6ebe8] bg-white p-3 shadow-sm">
-              <p className="mb-1.5 text-xs font-semibold text-[#6d7a73]">
-                {t("add.engine")}
-              </p>
-              <Input
-                size="large"
-                inputMode="numeric"
-                placeholder={t("add.enginePh")}
-                suffix="L"
-                className="!w-[100px]"
-                style={{ width: 100 }}
-                value={draft.engine ?? ""}
-                onChange={(e) => {
-                  const raw = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
-                  if (raw === "") {
-                    setDraft((d) => ({ ...d, engine: "" }));
-                    return;
-                  }
-                  if (/^\d{2}$/.test(raw)) {
-                    setDraft((d) => ({ ...d, engine: `${raw[0]}.${raw[1]}` }));
-                    return;
-                  }
-                  if (!/^\d(\.\d?)?$/.test(raw)) return;
-                  setDraft((d) => ({ ...d, engine: raw }));
-                }}
-              />
             </div>
           )}
 

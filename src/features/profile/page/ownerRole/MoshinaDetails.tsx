@@ -8,7 +8,6 @@ import {
   Users,
   Fuel,
   Settings2,
-  Gauge,
   Wind,
   ShieldCheck,
   Clock,
@@ -90,11 +89,6 @@ export default function MoshinaDetails() {
       icon: <Settings2 />,
       label: t("add.gear"),
       value: transmissionLabels[car.transmission] || car.transmission,
-    },
-    {
-      icon: <Gauge />,
-      label: t("md.engine"),
-      value: `${car.engine} L`,
     },
     {
       icon: <Users />,
