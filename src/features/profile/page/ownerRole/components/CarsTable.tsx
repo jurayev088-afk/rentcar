@@ -307,47 +307,8 @@ export default function CarsTable() {
                   </div>
                 </div>
 
-                {/* Avtomobil ma'lumotlari */}
-                <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-[#eef1ef] pt-4">
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-[#8d9892]">
-                      {t("filter.brand")}
-                    </p>
-                    <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
-                      {record.brand || "—"}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-[#8d9892]">
-                      {t("details.category")}
-                    </p>
-                    <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
-                      {record.category || "—"}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-[#8d9892]">
-                      {t("own.yearMade")}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-[#3f4b44]">
-                      {record.year || "—"}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-[#8d9892]">
-                      {t("details.plate")}
-                    </p>
-                    <p className="mt-1 break-words text-xs font-semibold text-[#3f4b44]">
-                      {record.number || "—"}
-                    </p>
-                  </div>
-                </div>
-
                 {/* Narx */}
-                <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] p-3">
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#f6faf7] p-3">
                   <p className="text-xs font-medium text-[#6d7a73]">
                     {t("own.dayPrice")}
                   </p>
