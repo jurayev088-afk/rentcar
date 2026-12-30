@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../services/api";
 import { hasAccessToken } from "../lib/auth-storage";
-import { bookingPassportSrc, resolveMediaUrl } from "../lib/media";
+import { resolveMediaUrl } from "../lib/media";
 import type { Paginated } from "../types/api";
 
 export type ApiBooking = {
@@ -20,8 +20,10 @@ export type ApiBooking = {
   phone?: string;
   passportNumber?: string | null;
   passportImageUrl?: string | null;
+  hasPassportImage?: boolean;
   birthDate?: string | null;
   licenseImageUrl?: string | null;
+  hasLicenseImage?: boolean;
   comment?: string | null;
   rejectReason?: string | null;
   ratingScore?: number | null;
@@ -38,16 +40,21 @@ export type ApiBooking = {
 };
 
 function withPassportPhoto(item: ApiBooking): ApiBooking {
-  const passport =
-    bookingPassportSrc(item) ||
-    resolveMediaUrl(item.passportImageUrl) ||
-    item.passportImageUrl ||
-    null;
   return {
     ...item,
-    passportImageUrl: passport,
-    licenseImageUrl:
-      resolveMediaUrl(item.licenseImageUrl) || item.licenseImageUrl || null,
+    passportImageUrl: null,
+    licenseImageUrl: null,
+    hasPassportImage: Boolean(item.hasPassportImage),
+    hasLicenseImage: Boolean(item.hasLicenseImage),
+    car: item.car
+      ? {
+          ...item.car,
+          images: item.car.images?.map((img) => ({
+            ...img,
+            url: resolveMediaUrl(img.url) || img.url,
+          })),
+        }
+      : item.car,
   };
 }
 
@@ -118,24 +125,28 @@ export function useCreateBooking() {
       lastName: string;
       phone: string;
       passportNumber?: string;
-      passportImageUrl: string;
+      passportFile: File;
       birthDate?: string;
-      licenseImageUrl?: string;
+      licenseFile?: File;
       comment?: string;
     }) => {
-      const { data } = await api.post<ApiBooking>("/bronlar", {
-        carId: payload.carId,
-        startAt: payload.startAt,
-        endAt: payload.endAt,
-        firstName: payload.firstName,
-        lastName: payload.lastName,
-        phone: payload.phone,
-        passportNumber: payload.passportNumber,
-        passportImageUrl: payload.passportImageUrl,
-        birthDate: payload.birthDate,
-        licenseImageUrl: payload.licenseImageUrl,
-        comment: payload.comment,
-      });
+      const form = new FormData();
+      form.append("carId", payload.carId);
+      form.append("startAt", payload.startAt);
+      form.append("endAt", payload.endAt);
+      form.append("firstName", payload.firstName);
+      form.append("lastName", payload.lastName);
+      form.append("phone", payload.phone);
+      if (payload.passportNumber) {
+        form.append("passportNumber", payload.passportNumber);
+      }
+      form.append("passport", payload.passportFile, payload.passportFile.name);
+      if (payload.birthDate) form.append("birthDate", payload.birthDate);
+      if (payload.licenseFile) {
+        form.append("license", payload.licenseFile, payload.licenseFile.name);
+      }
+      if (payload.comment) form.append("comment", payload.comment);
+      const { data } = await api.post<ApiBooking>("/bronlar", form);
       return data;
     },
     onSuccess: () => {

@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { assertFrontendStagingConfig } from "./src/lib/staging";
+
+assertFrontendStagingConfig();
 
 /** NEXT_PUBLIC_API_URL dan host (masalan Render) */
 function apiImageHosts() {
@@ -48,6 +51,30 @@ const nextConfig: NextConfig = {
         protocol: "http",
         hostname: "127.0.0.1",
         port: "3000",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3010",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "3010",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "9010",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "9010",
         pathname: "/**",
       },
       {

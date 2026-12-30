@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import SafeImage from "@/src/components/SafeImage";
-import { DocImage } from "@/src/components/DocImage";
+import { BookingDocImage } from "@/src/components/BookingDocImage";
 import {
   useCancelBooking,
   useMyBookings,
@@ -27,7 +27,7 @@ import { useMarkHubSeen } from "@/src/hooks/use-mark-hub-seen";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { bookingFingerprint } from "@/src/lib/hub-unseen";
 import { formatMoney } from "@/src/lib/format";
-import { bookingPassportSrc, resolveMediaUrl } from "@/src/lib/media";
+import { resolveMediaUrl } from "@/src/lib/media";
 import { CarRenterStatus } from "@/src/types";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import type { MessageKey } from "@/src/i18n/dictionaries";
@@ -74,9 +74,8 @@ type Row = {
   companyId?: string;
   companyName?: string;
   ratingScore?: number | null;
-  passportImageUrl?: string | null;
-  licenseImageUrl?: string | null;
-  passportNumber?: string | null;
+  hasPassportImage?: boolean;
+  hasLicenseImage?: boolean;
 };
 
 function formatDate(value?: string) {
@@ -108,16 +107,14 @@ function mapBooking(item: ApiBooking): Row {
     rawStatus: item.status,
     phone: item.company?.phone || item.phone || "-",
     image:
+      resolveMediaUrl(item.car?.images?.[0]?.url) ||
       item.car?.images?.[0]?.url ||
       "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=200&q=80",
     companyId: item.company?.id,
     companyName: item.company?.name,
     ratingScore: item.ratingScore,
-    passportImageUrl: bookingPassportSrc(item) || null,
-    licenseImageUrl: item.licenseImageUrl
-      ? resolveMediaUrl(item.licenseImageUrl)
-      : null,
-    passportNumber: item.passportNumber,
+    hasPassportImage: Boolean(item.hasPassportImage),
+    hasLicenseImage: Boolean(item.hasLicenseImage),
   };
 }
 
@@ -377,9 +374,10 @@ export default function BronlarTable() {
       key: "passport",
       width: 110,
       render: (_, record) =>
-        record.passportImageUrl ? (
-          <DocImage
-            src={record.passportImageUrl}
+        record.hasPassportImage ? (
+          <BookingDocImage
+            bookingId={record.id}
+            kind="pasport"
             alt={t("bk.passport")}
             width={48}
             height={42}
@@ -393,9 +391,10 @@ export default function BronlarTable() {
       key: "license",
       width: 120,
       render: (_, record) =>
-        record.licenseImageUrl ? (
-          <DocImage
-            src={record.licenseImageUrl}
+        record.hasLicenseImage ? (
+          <BookingDocImage
+            bookingId={record.id}
+            kind="guvohnoma"
             alt={t("bk.license")}
             width={48}
             height={42}
@@ -605,9 +604,10 @@ export default function BronlarTable() {
                       <IdCard className="h-3.5 w-3.5 text-[#00863e]" />
                       {t("bk.passport")}
                     </p>
-                    {record.passportImageUrl ? (
-                      <DocImage
-                        src={record.passportImageUrl}
+                    {record.hasPassportImage ? (
+                      <BookingDocImage
+                        bookingId={record.id}
+                        kind="pasport"
                         alt={t("bk.passport")}
                         width={200}
                         height={128}
@@ -624,9 +624,10 @@ export default function BronlarTable() {
                       <FileImage className="h-3.5 w-3.5 text-[#00863e]" />
                       {t("bk.license")}
                     </p>
-                    {record.licenseImageUrl ? (
-                      <DocImage
-                        src={record.licenseImageUrl}
+                    {record.hasLicenseImage ? (
+                      <BookingDocImage
+                        bookingId={record.id}
+                        kind="guvohnoma"
                         alt={t("bk.license")}
                         width={200}
                         height={128}

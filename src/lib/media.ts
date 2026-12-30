@@ -137,6 +137,9 @@ export function brandImage(brand: string, apiLogo?: string | null) {
 
 /** API host ( /api/v1 siz ) — lokal upload URL’larini to‘g‘rilash uchun */
 export function apiOrigin() {
+  if (process.env.NEXT_PUBLIC_APP_ENV === "staging") {
+    return "http://localhost:3010";
+  }
   const base =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
     "http://127.0.0.1:3001/api/v1";
@@ -148,6 +151,11 @@ const DEFAULT_R2_PUBLIC =
   "https://pub-0e57bd25c54a49e4a4b705109fa2a9c2.r2.dev";
 
 function mediaPublicOrigin() {
+  if (process.env.NEXT_PUBLIC_APP_ENV === "staging") {
+    const fromEnv = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") || "";
+    if (fromEnv) return fromEnv;
+    return "http://127.0.0.1:9010/rentcar-staging";
+  }
   const fromEnv = process.env.NEXT_PUBLIC_MEDIA_URL?.replace(/\/$/, "") || "";
   if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
 

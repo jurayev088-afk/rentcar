@@ -34,8 +34,8 @@ import { useMarkHubSeen } from "@/src/hooks/use-mark-hub-seen";
 import { getApiErrorMessage } from "@/src/lib/api-error";
 import { bookingFingerprint } from "@/src/lib/hub-unseen";
 import { formatMoney } from "@/src/lib/format";
-import { bookingPassportSrc, carPrimaryImage } from "@/src/lib/media";
-import { DocImage } from "@/src/components/DocImage";
+import { carPrimaryImage } from "@/src/lib/media";
+import { BookingDocImage } from "@/src/components/BookingDocImage";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import type { MessageKey } from "@/src/i18n/dictionaries";
 
@@ -68,10 +68,7 @@ function PassportSlot({
   const { t } = useLocale();
   const attach = useAttachBookingPassport();
   const inputRef = useRef<HTMLInputElement>(null);
-  const raw = record.passportImageUrl || "";
-  const src = /localhost|127\.0\.0\.1/i.test(raw)
-    ? ""
-    : bookingPassportSrc(record);
+  const src = Boolean(record.hasPassportImage);
 
   const onPick = async (file?: File) => {
     if (!file) return;
@@ -85,8 +82,9 @@ function PassportSlot({
 
   if (src) {
     return (
-      <DocImage
-        src={src}
+      <BookingDocImage
+        bookingId={record.id}
+        kind="pasport"
         alt={t("bk.passport")}
         width={wide ? 140 : 48}
         height={wide ? 72 : 42}
@@ -398,12 +396,17 @@ export default function BronlarTable() {
     },
     {
       title: t("bk.license"),
-      dataIndex: "licenseImageUrl",
       key: "licenseImageUrl",
       width: 120,
-      render: (url: string) =>
-        url ? (
-          <DocImage src={url} alt={t("bk.license")} width={48} height={42} />
+      render: (_: unknown, record: ApiBooking) =>
+        record.hasLicenseImage ? (
+          <BookingDocImage
+            bookingId={record.id}
+            kind="guvohnoma"
+            alt={t("bk.license")}
+            width={48}
+            height={42}
+          />
         ) : (
           <span className="text-xs text-[#8d9892]">Rasm yo‘q</span>
         ),
@@ -692,9 +695,10 @@ export default function BronlarTable() {
                       <FileImageOutlined className="text-[#00863e]" />
                       {t("bk.license")}
                     </p>
-                    {record.licenseImageUrl ? (
-                      <DocImage
-                        src={record.licenseImageUrl}
+                    {record.hasLicenseImage ? (
+                      <BookingDocImage
+                        bookingId={record.id}
+                        kind="guvohnoma"
                         alt={t("bk.license")}
                         width={140}
                         height={72}
