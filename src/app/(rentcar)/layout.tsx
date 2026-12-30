@@ -8,6 +8,7 @@ import LocaleProvider from "@/src/i18n/LocaleProvider";
 import UseMeContext from "@/src/constants/UseMeContext";
 import UseWishlistContext from "@/src/constants/UseWishlist";
 import TelegramWebAppInit from "@/src/components/TelegramWebAppInit";
+import StagingBanner from "@/src/components/StagingBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -56,6 +57,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col bg-[var(--h-bg)] antialiased`}
       >
         <TelegramWebAppInit />
+        <StagingBanner />
         <QueryProvider>
           <ThemeProvider>
             <LocaleProvider>

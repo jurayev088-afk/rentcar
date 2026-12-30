@@ -17,6 +17,15 @@ function pageIsLocal() {
   return isLocalHostname(window.location.hostname);
 }
 
+/** Staging RustFS (path-style): faqat loopback :9010 /rentcar-staging/uploads/ */
+function isLocalRustFsUploadUrl(parsed: URL) {
+  return (
+    isLocalHostname(parsed.hostname) &&
+    parsed.port === "9010" &&
+    parsed.pathname.startsWith("/rentcar-staging/uploads/")
+  );
+}
+
 function publicMediaUrl(url: string) {
   try {
     const apiOrigin = new URL(api.defaults.baseURL || "", "http://localhost")
@@ -57,6 +66,7 @@ export function isPersistedMediaUrl(value?: string | null): boolean {
     const hasImageExt = /\.(webp|jpe?g|png|avif|heic|heif)$/i.test(
       parsed.pathname,
     );
+    if (pageIsLocal() && isLocalRustFsUploadUrl(parsed)) return true;
     if (!onUploads && !hasImageExt) return false;
     if (isLocalHostname(parsed.hostname)) return pageIsLocal() && onUploads;
     return true;
