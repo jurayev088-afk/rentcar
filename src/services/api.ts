@@ -17,7 +17,7 @@ const api = axios.create({
 });
 
 function isPublicAuthUrl(url?: string) {
-  return /\/auth\/(kirish|royxatdan-otish|yangilash|parolni-unutish|parolni-tiklash)/.test(
+  return /\/auth\/(kirish|royxatdan-otish|yangilash|parolni-unutish|parolni-tiklash)|\/telegram\/mini-app-open/.test(
     url ?? "",
   );
 }

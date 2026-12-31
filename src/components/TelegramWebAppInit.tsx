@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportTelegramMiniAppOpen } from "../lib/telegram-webapp";
 
 type TelegramWebApp = {
   ready: () => void;
@@ -34,6 +35,7 @@ function setup(tg: TelegramWebApp) {
   } catch {
     /* ignore */
   }
+  void reportTelegramMiniAppOpen();
 }
 
 /** Telegram Mini App: swipe bilan yopilishni o‘chiradi, WebApp ni expand qiladi. */
