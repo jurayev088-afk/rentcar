@@ -230,6 +230,7 @@ export const EARNING_BOOKING_STATUSES = [
 export function monthBucketsFromBookings(
   items: {
     startAt?: string;
+    endAt?: string;
     createdAt?: string;
     totalAmount?: number | string;
     status?: string;
