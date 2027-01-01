@@ -42,7 +42,6 @@ export default function MobileBottomNav() {
     labelKey: MessageKey;
     icon: typeof Home;
     match: (p: string) => boolean;
-    center?: boolean;
     badge?: number;
   }[] = [
     {
@@ -66,7 +65,6 @@ export default function MobileBottomNav() {
       icon: CarFront,
       match: (p: string) =>
         p.startsWith("/cars") || p.startsWith("/top-mashinalar"),
-      center: true,
     },
     {
       href: user ? xabarlarPath : "/register?role=USER",
@@ -120,24 +118,12 @@ export default function MobileBottomNav() {
                 active ? "text-[#00863e]" : "text-[#7a8780]"
               }`}
             >
-              <span
-                className={`relative inline-flex items-center justify-center ${
-                  item.center
-                    ? `h-11 w-11 rounded-full ${
-                        active
-                          ? "bg-[#00863e] text-white shadow-[0_8px_18px_rgba(0,134,62,0.28)]"
-                          : "bg-[#eaf6ef] text-[#00863e]"
-                      }`
-                    : ""
-                }`}
-              >
+              <span className="relative inline-flex items-center justify-center">
                 <Icon
-                  size={item.center ? 20 : 21}
+                  size={21}
                   strokeWidth={active ? 2.3 : 1.9}
                   className={
-                    !item.center && active && item.id === "saved"
-                      ? "fill-current"
-                      : ""
+                    active && item.id === "saved" ? "fill-current" : ""
                   }
                 />
                 {!!item.badge && item.badge > 0 && (
