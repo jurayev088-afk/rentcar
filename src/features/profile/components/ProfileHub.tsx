@@ -19,7 +19,12 @@ import {
   UserRound,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
-import { useCompanyBookings, useMyBookings } from "@/src/hooks/use-bookings";
+import {
+  useCompanyBookingStats,
+  useCompanyBookings,
+  useMyBookingStats,
+  useMyBookings,
+} from "@/src/hooks/use-bookings";
 import { useCompanyPending } from "@/src/hooks/use-company-pending";
 import { useMyMurojaatlar } from "@/src/hooks/use-murojaatlar";
 import { useNotifications } from "@/src/hooks/use-notifications";
@@ -36,12 +41,9 @@ import {
   shikoyatIsAttention,
 } from "@/src/lib/hub-unseen";
 import {
-  EARNING_BOOKING_STATUSES,
+  chartFromYearOylar,
   formatMoney,
   formatMoneyAmount,
-  isInCalendarYear,
-  monthBucketsFromBookings,
-  toMoneyNumber,
 } from "@/src/lib/format";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 import CompanyPendingBanner from "./CompanyPendingBanner";
@@ -125,19 +127,15 @@ export default function ProfileHub({
   const [selectedMonth, setSelectedMonth] = useState(() =>
     new Date().getMonth(),
   );
+  const companyYearStats = useCompanyBookingStats(year, variant === "owner");
+  const myYearStats = useMyBookingStats(year, variant === "renter");
+  const yearStats =
+    variant === "owner" ? companyYearStats.data : myYearStats.data;
   useEffect(() => setHubSeenReady(true), []);
   const companyBookingsQuery = useCompanyBookings({
     enabled: variant === "owner",
   });
-  const companyStatsQuery = useCompanyBookings({
-    enabled: variant === "owner",
-    includeHidden: true,
-  });
   const myBookingsQuery = useMyBookings({ enabled: variant === "renter" });
-  const myStatsQuery = useMyBookings({
-    enabled: variant === "renter",
-    includeHidden: true,
-  });
   const shikoyatlarQuery = useMyShikoyatlar();
   const murojaatlarQuery = useMyMurojaatlar();
 
@@ -184,45 +182,17 @@ export default function ProfileHub({
     );
   }, [hubSeenReady, user?.id, shikoyatlarQuery.data?.items]);
 
-  const bookingItems =
-    variant === "owner"
-      ? (companyStatsQuery.data?.items ?? [])
-      : (myStatsQuery.data?.items ?? []);
-
   const finance = useMemo(() => {
-    const now = Date.now();
-    const earnedItems = bookingItems.filter(
-      (b) =>
-        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
-        isInCalendarYear(b.startAt, year),
-    );
-    const earned = earnedItems.reduce(
-      (sum, b) => sum + toMoneyNumber(b.totalAmount),
-      0,
-    );
-    const active = bookingItems.filter(
-      (b) =>
-        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now &&
-        isInCalendarYear(b.startAt, year),
-    ).length;
-    const pendingCount = bookingItems.filter(
-      (b) =>
-        b.status === "PENDING_COMPANY" &&
-        isInCalendarYear(b.createdAt || b.startAt, year),
-    ).length;
-    const chart = monthBucketsFromBookings(bookingItems, {
-      calendarYear: year,
-    });
+    const chart = chartFromYearOylar(yearStats?.oylar, year);
     return {
-      earned,
-      active,
-      pendingCount,
-      bookingCount: earnedItems.length + pendingCount,
+      earned: Number(yearStats?.jami ?? 0),
+      active: yearStats?.faol ?? 0,
+      pendingCount: yearStats?.kutilayotgan ?? 0,
+      bookingCount: yearStats?.bronlar ?? 0,
       chart,
       year,
     };
-  }, [bookingItems, year]);
+  }, [yearStats, year]);
 
   const yordamBadge = useMemo(() => {
     if (!hubSeenReady || !user?.id) return 0;
@@ -513,9 +483,7 @@ export default function ProfileHub({
             <>
               <div className="mt-3 rounded-2xl border border-[#b9dfc6] bg-[#eaf6ef] px-3 py-2.5">
                 <p className="m-0 text-[11px] font-bold uppercase tracking-wide text-[#00863e]">
-                  {selected
-                    ? t(`month.${selected.month}` as MessageKey)
-                    : t("stats.tapMonth")}{" "}
+                  {t(`month.${selected?.month ?? "Yan"}` as MessageKey)}{" "}
                   {finance.year}
                 </p>
                 <div className="mt-1.5">

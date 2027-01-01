@@ -58,6 +58,52 @@ function withPassportPhoto(item: ApiBooking): ApiBooking {
   };
 }
 
+export type BookingYearStats = {
+  yil: number;
+  jami: number;
+  faol: number;
+  kutilayotgan: number;
+  bronlar: number;
+  oylar: Array<{ oy: number; nomi: string; daromad: number; soni: number }>;
+};
+
+function invalidateBookingQueries(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: ["my-bookings"] });
+  void qc.invalidateQueries({ queryKey: ["company-bookings"] });
+  void qc.invalidateQueries({ queryKey: ["booking-stats"] });
+}
+
+export function useMyBookingStats(year: number, enabled = true) {
+  return useQuery({
+    queryKey: ["booking-stats", "my", year],
+    enabled: enabled && hasAccessToken(),
+    queryFn: async () => {
+      const { data } = await api.get<BookingYearStats>(
+        "/bronlar/mening/statistika",
+        { params: { yil: year } },
+      );
+      return data;
+    },
+    staleTime: 15_000,
+  });
+}
+
+export function useCompanyBookingStats(year: number, enabled = true) {
+  return useQuery({
+    queryKey: ["booking-stats", "company", year],
+    enabled: enabled && hasAccessToken(),
+    queryFn: async () => {
+      const { data } = await api.get<BookingYearStats>(
+        "/bronlar/kompaniya/statistika",
+        { params: { yil: year } },
+      );
+      return data;
+    },
+    staleTime: 15_000,
+    refetchInterval: 20_000,
+  });
+}
+
 export function useMyBookings(opts?: {
   enabled?: boolean;
   includeHidden?: boolean;
@@ -150,8 +196,7 @@ export function useCreateBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -166,8 +211,7 @@ export function useAttachBookingPassport() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -180,8 +224,7 @@ export function useConfirmBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -202,8 +245,7 @@ export function useRejectBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -216,8 +258,7 @@ export function useCancelBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -230,8 +271,7 @@ export function useCompleteBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["company-bookings"] });
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+      invalidateBookingQueries(qc);
     },
   });
 }
@@ -255,7 +295,7 @@ export function useRateBooking() {
       return data;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-bookings"] });
+      invalidateBookingQueries(qc);
       qc.invalidateQueries({ queryKey: ["home"] });
       qc.invalidateQueries({ queryKey: ["companies"] });
     },

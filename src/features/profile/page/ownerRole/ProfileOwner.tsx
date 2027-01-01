@@ -26,17 +26,15 @@ import { useUser } from "@/src/constants/UseMeContext";
 import CompanyPendingBanner from "@/src/features/profile/components/CompanyPendingBanner";
 import ProfileHub from "@/src/features/profile/components/ProfileHub";
 import YearSelect from "@/src/features/profile/components/YearSelect";
-import { useCompanyBookings } from "@/src/hooks/use-bookings";
+import { useCompanyBookingStats, useCompanyBookings } from "@/src/hooks/use-bookings";
 import { useCompanyPending } from "@/src/hooks/use-company-pending";
 import { useMyCars } from "@/src/hooks/use-my-cars";
 import { useMyCompany } from "@/src/hooks/use-my-company";
 import {
   bookingStatusLabel,
-  EARNING_BOOKING_STATUSES,
   formatDateShort,
   formatMoney,
-  isInCalendarYear,
-  monthBucketsFromBookings,
+  chartFromYearOylar,
   toMoneyNumber,
 } from "@/src/lib/format";
 import { carPrimaryImage } from "@/src/lib/media";
@@ -47,12 +45,12 @@ export default function ProfileOwner() {
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "egasi";
   const [year, setYear] = useState(() => new Date().getFullYear());
   const carsQuery = useMyCars({ limit: 50 });
-  const statsQuery = useCompanyBookings({ includeHidden: true });
+  const yearStatsQuery = useCompanyBookingStats(year);
   const listQuery = useCompanyBookings();
   const companyQuery = useMyCompany();
 
   const cars = carsQuery.data?.items ?? [];
-  const statsBookings = statsQuery.data?.items ?? [];
+  const yearStats = yearStatsQuery.data;
   const listBookings = listQuery.data?.items ?? [];
   const company = companyQuery.data;
 
@@ -60,25 +58,9 @@ export default function ProfileOwner() {
     const listedCars = cars.filter(
       (c) => c.status === "APPROVED" || c.status === "MAVJUD",
     ).length;
-    const now = Date.now();
-    const active = statsBookings.filter(
-      (b) =>
-        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now &&
-        isInCalendarYear(b.startAt, year),
-    ).length;
-    const pendingCount = statsBookings.filter(
-      (b) =>
-        b.status === "PENDING_COMPANY" &&
-        isInCalendarYear(b.createdAt || b.startAt, year),
-    ).length;
-    const income = statsBookings
-      .filter(
-        (b) =>
-          (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
-          isInCalendarYear(b.startAt, year),
-      )
-      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
+    const active = yearStats?.faol ?? 0;
+    const pendingCount = yearStats?.kutilayotgan ?? 0;
+    const income = Number(yearStats?.jami ?? 0);
 
     return [
       {
@@ -110,16 +92,13 @@ export default function ProfileOwner() {
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
     ];
-  }, [cars, statsBookings, year]);
+  }, [cars, year, yearStats]);
 
   const chartData = useMemo(
-    () =>
-      monthBucketsFromBookings(statsBookings, {
-        calendarYear: year,
-      }),
-    [statsBookings, year],
+    () => chartFromYearOylar(yearStats?.oylar, year),
+    [yearStats?.oylar, year],
   );
-  const yearIncome = chartData.reduce((s, m) => s + m.raw, 0);
+  const yearIncome = Number(yearStats?.jami ?? 0);
 
   const recentBookings = listBookings.slice(0, 5);
   const popularCars = [...cars]
@@ -129,7 +108,7 @@ export default function ProfileOwner() {
   const ratingAvg = toMoneyNumber(company?.ratingAvg, 0);
   const ratingCount = toMoneyNumber(company?.ratingCount, 0);
   const loading =
-    carsQuery.isLoading || statsQuery.isLoading || companyQuery.isLoading;
+    carsQuery.isLoading || yearStatsQuery.isLoading || companyQuery.isLoading;
 
   return (
     <>
@@ -137,7 +116,7 @@ export default function ProfileOwner() {
         <ProfileHub
           variant="owner"
           listingsCount={carsQuery.data?.items?.length ?? 0}
-          savedCount={statsBookings.length}
+          savedCount={yearStats?.bronlar ?? 0}
         />
       </div>
 

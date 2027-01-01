@@ -27,16 +27,13 @@ import { useUser } from "@/src/constants/UseMeContext";
 import { UseWishlist } from "@/src/constants/UseWishlist";
 import ProfileHub from "@/src/features/profile/components/ProfileHub";
 import YearSelect from "@/src/features/profile/components/YearSelect";
-import { useMyBookings } from "@/src/hooks/use-bookings";
+import { useMyBookingStats, useMyBookings } from "@/src/hooks/use-bookings";
 import {
   bookingStatusLabel,
-  EARNING_BOOKING_STATUSES,
   formatDateRange,
   formatDateShort,
   formatMoney,
-  isInCalendarYear,
-  monthBucketsFromBookings,
-  toMoneyNumber,
+  chartFromYearOylar,
 } from "@/src/lib/format";
 import { carPrimaryImage } from "@/src/lib/media";
 
@@ -44,6 +41,7 @@ export default function ProfileRenter() {
   const { user } = useUser();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "foydalanuvchi";
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const yearStatsQuery = useMyBookingStats(year);
   const statsQuery = useMyBookings({ includeHidden: true });
   const listQuery = useMyBookings();
   const { wishlist } = UseWishlist();
@@ -51,34 +49,17 @@ export default function ProfileRenter() {
   const statsBookings = statsQuery.data?.items ?? [];
   const listBookings = listQuery.data?.items ?? [];
   const favoritesCount = wishlist.length;
+  const yearStats = yearStatsQuery.data;
 
   const stats = useMemo(() => {
-    const now = Date.now();
-    const active = statsBookings.filter(
-      (b) =>
-        ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now &&
-        isInCalendarYear(b.startAt, year),
-    ).length;
-    const pending = statsBookings.filter(
-      (b) =>
-        b.status === "PENDING_COMPANY" &&
-        isInCalendarYear(b.createdAt || b.startAt, year),
-    ).length;
-    const confirmedInYear = statsBookings.filter(
-      (b) =>
-        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
-        isInCalendarYear(b.startAt, year),
-    );
-    const spent = confirmedInYear.reduce(
-      (sum, b) => sum + toMoneyNumber(b.totalAmount),
-      0,
-    );
+    const active = yearStats?.faol ?? 0;
+    const pending = yearStats?.kutilayotgan ?? 0;
+    const spent = Number(yearStats?.jami ?? 0);
 
     return [
       {
         title: `Jami bronlar (${year})`,
-        value: String(confirmedInYear.length + pending),
+        value: String(yearStats?.bronlar ?? 0),
         description: `${year} yil — bronlaringiz`,
         icon: CalendarCheck,
         tone: "bg-[#eaf6ef] text-[#00863e]",
@@ -105,7 +86,7 @@ export default function ProfileRenter() {
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
     ];
-  }, [statsBookings, year]);
+  }, [year, yearStats]);
 
   const activeBooking = useMemo(() => {
     const now = Date.now();
@@ -120,14 +101,11 @@ export default function ProfileRenter() {
 
   const recentBookings = listBookings.slice(0, 5);
   const expenses = useMemo(
-    () =>
-      monthBucketsFromBookings(statsBookings, {
-        calendarYear: year,
-      }),
-    [statsBookings, year],
+    () => chartFromYearOylar(yearStats?.oylar, year),
+    [yearStats?.oylar, year],
   );
-  const yearSpend = expenses.reduce((s, m) => s + m.raw, 0);
-  const loading = statsQuery.isLoading;
+  const yearSpend = Number(yearStats?.jami ?? 0);
+  const loading = statsQuery.isLoading || yearStatsQuery.isLoading;
 
   return (
     <>

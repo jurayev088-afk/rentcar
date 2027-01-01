@@ -209,6 +209,17 @@ export function isInCalendarYear(
   return !Number.isNaN(d.getTime()) && d.getFullYear() === year;
 }
 
+export function bookingTouchesYear(
+  item: { startAt?: string; createdAt?: string; endAt?: string },
+  year: number,
+): boolean {
+  return (
+    isInCalendarYear(item.startAt, year) ||
+    isInCalendarYear(item.endAt, year) ||
+    isInCalendarYear(item.createdAt, year)
+  );
+}
+
 /** Daromad / xarajat — faqat tasdiqlangan bronlar */
 export const EARNING_BOOKING_STATUSES = [
   "CONFIRMED",
@@ -268,8 +279,15 @@ export function monthBucketsFromBookings(
     if (!item.status || !statuses.has(item.status)) continue;
     const dateRaw = item.startAt || item.createdAt;
     if (!dateRaw) continue;
-    const d = new Date(dateRaw);
-    if (Number.isNaN(d.getTime())) continue;
+    const dStart = new Date(dateRaw);
+    if (Number.isNaN(dStart.getTime())) continue;
+    let d = dStart;
+    if (year != null && dStart.getFullYear() !== year && item.endAt) {
+      const dEnd = new Date(item.endAt);
+      if (!Number.isNaN(dEnd.getTime()) && dEnd.getFullYear() === year) {
+        d = dEnd;
+      }
+    }
     const bucket = byKey.get(`${d.getFullYear()}-${d.getMonth()}`);
     if (!bucket) continue;
     bucket.raw += toMoneyNumber(item.totalAmount);
@@ -287,6 +305,35 @@ export function monthBucketsFromBookings(
     raw: b.raw,
     count: b.count,
   }));
+}
+
+export function chartFromYearOylar(
+  oylar?: Array<{ nomi: string; daromad: number; soni?: number }>,
+  year?: number,
+) {
+  const byIndex = MONTHS_UZ.map((nomi, i) => {
+    const row = oylar?.[i];
+    const byName = oylar?.find((m) => m.nomi === nomi);
+    const src = row?.nomi === nomi ? row : byName;
+    return {
+      nomi,
+      daromad: Number(src?.daromad ?? 0),
+      soni: Number(src?.soni ?? 0),
+    };
+  });
+  const max = Math.max(...byIndex.map((m) => m.daromad), 1);
+  return byIndex.map((m, i) => {
+    const raw = m.daromad;
+    return {
+      month: m.nomi,
+      monthIndex: i,
+      year: year ?? 0,
+      income: Number((raw / 1_000_000).toFixed(2)),
+      amountPct: raw <= 0 ? 0 : Math.max(16, Math.round((raw / max) * 100)),
+      raw,
+      count: m.soni,
+    };
+  });
 }
 
 /** Kunlik km limiti. Bo‘sh/0 = limitsiz */
