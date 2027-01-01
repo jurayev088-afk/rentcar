@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -25,6 +25,7 @@ import {
 import { useUser } from "@/src/constants/UseMeContext";
 import CompanyPendingBanner from "@/src/features/profile/components/CompanyPendingBanner";
 import ProfileHub from "@/src/features/profile/components/ProfileHub";
+import YearSelect from "@/src/features/profile/components/YearSelect";
 import { useCompanyBookings } from "@/src/hooks/use-bookings";
 import { useCompanyPending } from "@/src/hooks/use-company-pending";
 import { useMyCars } from "@/src/hooks/use-my-cars";
@@ -34,6 +35,7 @@ import {
   EARNING_BOOKING_STATUSES,
   formatDateShort,
   formatMoney,
+  isInCalendarYear,
   monthBucketsFromBookings,
   toMoneyNumber,
 } from "@/src/lib/format";
@@ -43,6 +45,7 @@ export default function ProfileOwner() {
   const { user } = useUser();
   const { pending, onLockedNav } = useCompanyPending();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "egasi";
+  const [year, setYear] = useState(() => new Date().getFullYear());
   const carsQuery = useMyCars({ limit: 50 });
   const statsQuery = useCompanyBookings({ includeHidden: true });
   const listQuery = useCompanyBookings();
@@ -61,14 +64,19 @@ export default function ProfileOwner() {
     const active = statsBookings.filter(
       (b) =>
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now,
+        new Date(b.endAt).getTime() >= now &&
+        isInCalendarYear(b.startAt, year),
     ).length;
     const pendingCount = statsBookings.filter(
-      (b) => b.status === "PENDING_COMPANY",
+      (b) =>
+        b.status === "PENDING_COMPANY" &&
+        isInCalendarYear(b.createdAt || b.startAt, year),
     ).length;
     const income = statsBookings
-      .filter((b) =>
-        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
+      .filter(
+        (b) =>
+          (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
+          isInCalendarYear(b.startAt, year),
       )
       .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
 
@@ -83,33 +91,33 @@ export default function ProfileOwner() {
       {
         title: "Faol bronlar",
         value: String(active),
-        description: "Tasdiqlangan / faol",
+        description: `${year} yil — tasdiqlangan / faol`,
         icon: CalendarCheck,
         tone: "bg-[#e7f3ff] text-[#1d6fb8]",
       },
       {
-        title: "Jami daromad",
+        title: `Jami daromad (${year})`,
         value: formatMoney(income),
-        description: "Faqat tasdiqlangan bronlar",
+        description: `${year} yil — tasdiqlangan bronlar`,
         icon: Wallet,
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
       {
         title: "Kutilayotgan bronlar",
         value: String(pendingCount),
-        description: "Tasdiq kutayotganlar",
+        description: `${year} yil — tasdiq kutayotganlar`,
         icon: Clock,
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
     ];
-  }, [cars, statsBookings]);
+  }, [cars, statsBookings, year]);
 
   const chartData = useMemo(
     () =>
       monthBucketsFromBookings(statsBookings, {
-        calendarYear: new Date().getFullYear(),
+        calendarYear: year,
       }),
-    [statsBookings],
+    [statsBookings, year],
   );
   const yearIncome = chartData.reduce((s, m) => s + m.raw, 0);
 
@@ -171,6 +179,10 @@ export default function ProfileOwner() {
           <p className="text-sm text-[var(--h-muted)]">Dashboard yuklanmoqda...</p>
         ) : null}
 
+        <div className="flex justify-end">
+          <YearSelect value={year} onChange={setYear} />
+        </div>
+
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {stats.map((item) => {
             const Icon = item.icon;
@@ -205,7 +217,7 @@ export default function ProfileOwner() {
                 Daromadlar statistikasi
               </h2>
               <p className="mt-1 text-sm text-[var(--h-muted)]">
-                {new Date().getFullYear()} yil — 12 oy, tasdiqlangan bronlar
+                {year} yil — 12 oy, tasdiqlangan bronlar
               </p>
             </div>
 
@@ -215,7 +227,7 @@ export default function ProfileOwner() {
               </h2>
               <span className="mb-1 flex items-center gap-1 text-sm font-medium text-[#00863e]">
                 <TrendingUp size={15} />
-                {new Date().getFullYear()}
+                {year}
               </span>
             </div>
 

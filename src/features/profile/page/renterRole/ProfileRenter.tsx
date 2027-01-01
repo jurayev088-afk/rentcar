@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Bell,
@@ -26,6 +26,7 @@ import {
 import { useUser } from "@/src/constants/UseMeContext";
 import { UseWishlist } from "@/src/constants/UseWishlist";
 import ProfileHub from "@/src/features/profile/components/ProfileHub";
+import YearSelect from "@/src/features/profile/components/YearSelect";
 import { useMyBookings } from "@/src/hooks/use-bookings";
 import {
   bookingStatusLabel,
@@ -33,6 +34,7 @@ import {
   formatDateRange,
   formatDateShort,
   formatMoney,
+  isInCalendarYear,
   monthBucketsFromBookings,
   toMoneyNumber,
 } from "@/src/lib/format";
@@ -41,6 +43,7 @@ import { carPrimaryImage } from "@/src/lib/media";
 export default function ProfileRenter() {
   const { user } = useUser();
   const firstName = user?.fullName?.trim()?.split(" ")[0] || "foydalanuvchi";
+  const [year, setYear] = useState(() => new Date().getFullYear());
   const statsQuery = useMyBookings({ includeHidden: true });
   const listQuery = useMyBookings();
   const { wishlist } = UseWishlist();
@@ -54,52 +57,55 @@ export default function ProfileRenter() {
     const active = statsBookings.filter(
       (b) =>
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now,
+        new Date(b.endAt).getTime() >= now &&
+        isInCalendarYear(b.startAt, year),
     ).length;
     const pending = statsBookings.filter(
-      (b) => b.status === "PENDING_COMPANY",
+      (b) =>
+        b.status === "PENDING_COMPANY" &&
+        isInCalendarYear(b.createdAt || b.startAt, year),
     ).length;
-    const spent = statsBookings
-      .filter((b) =>
-        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
-      )
-      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
+    const confirmedInYear = statsBookings.filter(
+      (b) =>
+        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
+        isInCalendarYear(b.startAt, year),
+    );
+    const spent = confirmedInYear.reduce(
+      (sum, b) => sum + toMoneyNumber(b.totalAmount),
+      0,
+    );
 
     return [
       {
-        title: "Jami bronlar",
-        value: String(
-          statsBookings.filter((b) =>
-            (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
-          ).length + pending,
-        ),
-        description: "Barcha bronlaringiz",
+        title: `Jami bronlar (${year})`,
+        value: String(confirmedInYear.length + pending),
+        description: `${year} yil — bronlaringiz`,
         icon: CalendarCheck,
         tone: "bg-[#eaf6ef] text-[#00863e]",
       },
       {
         title: "Faol ijaralar",
         value: String(active).padStart(2, "0"),
-        description: "Tasdiqlangan / faol",
+        description: `${year} yil — tasdiqlangan / faol`,
         icon: CarFront,
         tone: "bg-[#e7f3ff] text-[#1d6fb8]",
       },
       {
         title: "Kutilayotgan",
         value: String(pending).padStart(2, "0"),
-        description: "Tasdiqlanishi kutilmoqda",
+        description: `${year} yil — tasdiq kutilmoqda`,
         icon: Clock3,
         tone: "bg-[#fff4e5] text-[#c47a10]",
       },
       {
-        title: "Jami xarajat",
+        title: `Jami xarajat (${year})`,
         value: formatMoney(spent),
-        description: "Faqat tasdiqlangan",
+        description: `${year} yil — tasdiqlangan`,
         icon: Wallet,
         tone: "bg-[#f1eefc] text-[#6b4fd3]",
       },
     ];
-  }, [statsBookings]);
+  }, [statsBookings, year]);
 
   const activeBooking = useMemo(() => {
     const now = Date.now();
@@ -116,11 +122,11 @@ export default function ProfileRenter() {
   const expenses = useMemo(
     () =>
       monthBucketsFromBookings(statsBookings, {
-        calendarYear: new Date().getFullYear(),
+        calendarYear: year,
       }),
-    [statsBookings],
+    [statsBookings, year],
   );
-  const currentMonthSpend = expenses[expenses.length - 1]?.raw ?? 0;
+  const yearSpend = expenses.reduce((s, m) => s + m.raw, 0);
   const loading = statsQuery.isLoading;
 
   return (
@@ -168,6 +174,10 @@ export default function ProfileRenter() {
         {loading ? (
           <p className="text-sm text-[var(--h-muted)]">Dashboard yuklanmoqda...</p>
         ) : null}
+
+        <div className="flex justify-end">
+          <YearSelect value={year} onChange={setYear} />
+        </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {stats.map((item) => {
@@ -420,7 +430,9 @@ export default function ProfileRenter() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[var(--h-ink)]">Xarajatlar</h2>
-                <p className="mt-1 text-sm text-[var(--h-muted)]">Oylik statistika</p>
+                <p className="mt-1 text-sm text-[var(--h-muted)]">
+                  {year} yil — 12 oy
+                </p>
               </div>
               <div className="rounded-xl bg-[#eaf6ef] p-2 text-[#00863e]">
                 <TrendingUp size={20} />
@@ -428,9 +440,11 @@ export default function ProfileRenter() {
             </div>
 
             <div className="mt-7">
-              <p className="text-sm text-[var(--h-muted)]">Joriy oy xarajatlari</p>
+              <p className="text-sm text-[var(--h-muted)]">
+                {year} yil xarajatlari
+              </p>
               <h3 className="mt-1 text-2xl font-bold text-[var(--h-ink)]">
-                {formatMoney(currentMonthSpend)}
+                {formatMoney(yearSpend)}
               </h3>
             </div>
 

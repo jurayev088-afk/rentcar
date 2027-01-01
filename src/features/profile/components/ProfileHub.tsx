@@ -17,7 +17,6 @@ import {
   Plus,
   ShieldCheck,
   UserRound,
-  Wallet,
 } from "lucide-react";
 import { useUser } from "@/src/constants/UseMeContext";
 import { useCompanyBookings, useMyBookings } from "@/src/hooks/use-bookings";
@@ -40,11 +39,13 @@ import {
   EARNING_BOOKING_STATUSES,
   formatMoney,
   formatMoneyAmount,
+  isInCalendarYear,
   monthBucketsFromBookings,
   toMoneyNumber,
 } from "@/src/lib/format";
 import { companyLogo, resolveMediaUrl } from "@/src/lib/media";
 import CompanyPendingBanner from "./CompanyPendingBanner";
+import YearSelect from "./YearSelect";
 import { useLocale } from "@/src/i18n/LocaleProvider";
 import type { MessageKey } from "@/src/i18n/dictionaries";
 
@@ -120,6 +121,7 @@ export default function ProfileHub({
   const { data: notifications } = useNotifications(Boolean(user));
   const unreadCount = notifications?.unreadCount ?? 0;
   const [hubSeenReady, setHubSeenReady] = useState(false);
+  const [year, setYear] = useState(() => new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(() =>
     new Date().getMonth(),
   );
@@ -189,25 +191,38 @@ export default function ProfileHub({
 
   const finance = useMemo(() => {
     const now = Date.now();
-    const earned = bookingItems
-      .filter((b) =>
-        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status),
-      )
-      .reduce((sum, b) => sum + toMoneyNumber(b.totalAmount), 0);
+    const earnedItems = bookingItems.filter(
+      (b) =>
+        (EARNING_BOOKING_STATUSES as readonly string[]).includes(b.status) &&
+        isInCalendarYear(b.startAt, year),
+    );
+    const earned = earnedItems.reduce(
+      (sum, b) => sum + toMoneyNumber(b.totalAmount),
+      0,
+    );
     const active = bookingItems.filter(
       (b) =>
         ["CONFIRMED", "ACTIVE"].includes(b.status) &&
-        new Date(b.endAt).getTime() >= now,
+        new Date(b.endAt).getTime() >= now &&
+        isInCalendarYear(b.startAt, year),
     ).length;
     const pendingCount = bookingItems.filter(
-      (b) => b.status === "PENDING_COMPANY",
+      (b) =>
+        b.status === "PENDING_COMPANY" &&
+        isInCalendarYear(b.createdAt || b.startAt, year),
     ).length;
-    const year = new Date().getFullYear();
     const chart = monthBucketsFromBookings(bookingItems, {
       calendarYear: year,
     });
-    return { earned, active, pendingCount, chart, year };
-  }, [bookingItems]);
+    return {
+      earned,
+      active,
+      pendingCount,
+      bookingCount: earnedItems.length + pendingCount,
+      chart,
+      year,
+    };
+  }, [bookingItems, year]);
 
   const yordamBadge = useMemo(() => {
     if (!hubSeenReady || !user?.id) return 0;
@@ -440,9 +455,15 @@ export default function ProfileHub({
               {t("stats.yearHint", { year: finance.year })}
             </p>
           </div>
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#eaf6ef] text-[#00863e]">
-            <Wallet className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </span>
+          <YearSelect
+            value={year}
+            onChange={(next) => {
+              setYear(next);
+              setSelectedMonth(
+                next === new Date().getFullYear() ? new Date().getMonth() : 0,
+              );
+            }}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -479,7 +500,7 @@ export default function ProfileHub({
               {variant === "owner" ? t("hub.cars") : t("hub.bookings")}
             </p>
             <p className="mt-1 text-[15px] font-bold leading-snug text-[#1f2d25]">
-              {variant === "owner" ? listingsCount : bookingItems.length}
+              {variant === "owner" ? listingsCount : finance.bookingCount}
             </p>
           </div>
         </div>

@@ -193,6 +193,22 @@ export function bookingStatusLabel(status?: string) {
   }
 }
 
+export function yearOptions(from = 2026): number[] {
+  const now = new Date().getFullYear();
+  const years: number[] = [];
+  for (let y = from; y <= Math.max(from, now); y += 1) years.push(y);
+  return years;
+}
+
+export function isInCalendarYear(
+  dateRaw: string | undefined,
+  year: number,
+): boolean {
+  if (!dateRaw) return false;
+  const d = new Date(dateRaw);
+  return !Number.isNaN(d.getTime()) && d.getFullYear() === year;
+}
+
 /** Daromad / xarajat — faqat tasdiqlangan bronlar */
 export const EARNING_BOOKING_STATUSES = [
   "CONFIRMED",
